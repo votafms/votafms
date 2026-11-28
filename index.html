@@ -8559,6 +8559,122 @@ limApplyAll();try{R()}catch(e){}later();
 .pv-h{margin:18px 4px 8px;font-size:16px;font-weight:900}.pv-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.pv-t{display:flex;align-items:center;gap:10px;min-width:0;padding:14px 12px;border-radius:16px;background:var(--cd);border:1px solid var(--bd);color:var(--tx);font-family:inherit;text-align:left;cursor:pointer}.pv-t>i{font-style:normal;font-size:26px;flex:none}.pv-t span{min-width:0}.pv-t small{display:block;font-size:12px;color:var(--mu)}.pv-t b{font-size:15px;overflow-wrap:anywhere}.pv-a{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:0 0 12px}.pv .nxvit{margin:0}.pv-t .coin{display:block;width:28px;height:28px}.nxsl>div,.nxpk button>div{min-width:0;width:100%}.nxsl .alk-rr,.nxpk .alk-rr{font-size:11px;letter-spacing:0;padding:2px 4px}.nxsl .alk-lgi,.nxpk .alk-lgi{width:18px;height:18px}.nxsl .alk,.nxpk .alk{zoom:.55;width:100%;min-width:0;max-width:100%;margin:0}</style>
 <style>.rarb::before,.rarb::after,.raro button::before,.raro button::after{display:none!important}.rarf{margin:8px 0 12px}.rarb,.raro button{padding:9px 14px;border-radius:12px;border:2px solid var(--rc);background:var(--cd);color:var(--tx);font-family:inherit;font-weight:800;font-size:13px;cursor:pointer}.rarb{width:100%}.raro{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.raro button{flex:1 0 28%}.raro button.on{background:var(--rc);color:#111}
 .ov .sh.nxsh{display:flex;flex-direction:column;gap:6px;height:85vh;max-height:85vh;overflow:hidden}.nxsh>*{flex:none}.nxsh .alq{width:100%}.nxsh .rarf{margin:0}.nxsh .nxpk{flex:1 1 0;min-height:0;overflow-y:auto;align-content:start;margin:4px 0}.nxbt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nxbt .btn{margin:0}</style>
+<script id="fantasyfms">
+/* ===== FANTASY FMS 2026 ===== */
+(function(){
+const LG={es:['España','🇪🇸',1,'Sweet Pain,6,320;El Menor,6,315;Marithea,6,292;Sara Socas,6,269;Ibán,6,261;Gazir,3,332;Arkano,0,252;Babi,0,243;Navas,0,230;Bélico,0,226'],
+ar:['Argentina','🇦🇷',2,'Mecha,12,610;Larrix,9,587;Exe,6,587;Dybbuk,6,585;Rife,6,584;Replik,6,575;Tobi,6,565;Abel,3,572;Facu HDR,3,561;Sophia,3,546'],
+cl:['Chile','🇨🇱',1,'Nitro,6,281;Animus,6,264;Meta,6,249;Stuart,6,246;Teorema,3,292;Kaiser,3,284;Destello,3,263;Drose,0,235;Fusok,0,214;BTI,0,195'],
+mx:['México','🇲🇽',1,'Chuty,6,349;Lobo Estepario,6,324;Skone,6,311;Rapder,6,300;Azuky,3,324;Nota Roja,3,304;Jony Beltrán,3,303;Xhavez,0,289;Kodigo,0,288;Dalia Castella,0,275'],
+co:['Colombia','🇨🇴',2,'Puppy,12,651;Aczino,12,639;Valles-T,12,626;Filósofo,6,585;Éxodo Lirical,6,579;Visionario,6,578;Reverse,3,572;Fat N,3,564;Dima,3,532;Pandora,0,558']};
+const RULES={budget:1e7,min:5e5,max:6e6,p:{vd:10,vr:7,e:5,dr:4,dd:1,mvp:3},up:{vd:3e5,vr:15e4,e:0,dr:-1e5,dd:-2e5,mvp:2e5,ptb:3000}};
+const RN={vd:'Gana directo',vr:'Gana réplica',e:'Empate',dr:'Pierde réplica',dd:'Pierde directo',mvp:'MVP',ptb:'Por cada PTB sobre/bajo la media'};
+const KS=['vd','vr','e','dr','dd'],KL=['Gana','G. rép.','Empate','P. rép.','Pierde'];
+const norm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const clone=o=>JSON.parse(JSON.stringify(o));
+function base(l){const [, ,J,txt]=LG[l],r=txt.split(';').map(x=>x.split(',')),pt=r.map(x=>+x[2]),mn=Math.min(...pt),mx=Math.max(...pt);
+ return {j:J+1,start:J+1,lock:0,closed:false,rules:clone(RULES),res:{},d:{},mcs:r.map((x,i)=>({id:l+i,n:x[0],pts:+x[1],ptb:+x[2],on:true,img:'',price:Math.round((1e6+25e5*(.65*x[1]/(6*J)+.35*(x[2]-mn)/(mx-mn)))/5e4)*5e4}))}}
+const F=S.fx={l:'es',tab:'team',cfg:{},sub:{},draft:{},code:'',group:'',rank:null,msg:'',A:null,rj:0,open:''};
+const cfg=()=>F.cfg[F.l]||base(F.l);
+function listen(l){if(F.sub[l])return;try{const fm=FB.fm;F.sub[l]=fm.onSnapshot(fm.doc(FB.db,'config','fantasy_'+l),d=>{F.cfg[l]=base(l);if(d.exists()){try{F.cfg[l]=JSON.parse(d.data().cfg)}catch(e){}}if(S.v==='fantasy'&&!F.A)R()},()=>{F.sub[l]=null})}catch(e){}}
+const money=v=>'FM$ '+Math.round(v).toLocaleString('es-ES');
+const short=v=>(v/1e6).toLocaleString('es-ES',{maximumFractionDigits:2})+' M';
+const mc=(c,id)=>c.mcs.find(m=>m.id===id);
+const val=(c,t)=>t.reduce((a,id)=>a+((mc(c,id)||{}).price||0),0);
+const mine=l=>((S.me&&S.me.fant)||{})[l]||{};
+const teamAt=(u,j)=>{const t=u.j||{},k=Object.keys(t).map(Number).filter(k=>k<=j).sort((a,b)=>b-a)[0];return k?t[k]:null};
+const locked=c=>c.closed||(c.lock&&Date.now()>=c.lock);
+function draft(){const l=((S.me&&S.me.uid)||'')+F.l;if(!F.draft[l]){const s=teamAt(mine(l),cfg().j);F.draft[l]=s?clone(s):{t:[],c:''}}return F.draft[l]}
+const saved=()=>(teamAt(mine(F.l),cfg().j)||{t:[]}).t;
+const cash=()=>{const c=cfg(),u=mine(F.l);return (u.cash==null?c.rules.budget:u.cash)+val(c,saved())-val(c,draft().t)};
+function mcPts(c,j,id){const r=(c.res[j]||{})[id];if(!r)return 0;const p=c.rules.p;return KS.reduce((a,k)=>a+(r[k]||0)*p[k],0)+(r.mvp?p.mvp:0)}
+const jPts=(c,u,j)=>{const t=teamAt(u,j);return t?t.t.reduce((a,id)=>a+mcPts(c,j,id)*(t.c===id?2:1),0):0};
+const done=c=>Object.keys(c.res).map(Number).filter(j=>j>=c.start).sort((a,b)=>a-b);
+function photo(m){if(m.img)return `<img src="${m.img}" alt="">`;let a;try{a=ALB.filter(x=>norm(x.n)===norm(m.n)&&x.img).sort((a,b)=>String(b.y).localeCompare(String(a.y)))[0]}catch(e){}return a?`<img src="${a.img}" alt="">`:`<span>${esc(m.n.slice(0,2).toUpperCase())}</span>`}
+async function save(patch){const fm=FB.fm;await fm.updateDoc(fm.doc(FB.db,'users',S.me.uid),patch)}
+const setL=(l,o)=>{S.me.fant={...(S.me.fant||{}),[l]:{...mine(l),...o}}};
+const err=e=>'No se pudo guardar ('+((e&&(e.code||e.message))||e)+')';
+
+window.fxGo=()=>{F.msg='';F.A=null;go('fantasy')};
+window.fxL=l=>{Object.assign(F,{l,msg:'',group:'',rank:null,A:null,open:''});R();if(F.tab==='rank')fxRank()};
+window.fxTab=t=>{F.tab=t;F.msg='';R();if(t==='rank')fxRank()};
+window.fxPick=id=>{if(locked(cfg()))return;const d=draft(),i=d.t.indexOf(id);F.msg='';
+ if(i>=0){d.t.splice(i,1);if(d.c===id)d.c=''}else if(d.t.length>=5)F.msg='Ya tienes 5 MCs.';else if(mc(cfg(),id).price>cash())F.msg='No te alcanza el dinero.';else d.t.push(id);R()};
+window.fxCap=id=>{if(!locked(cfg())){draft().c=id;R()}};
+window.fxSave=async()=>{const c=cfg(),l=F.l,d=draft();if(!S.me){F.msg='Inicia sesión para jugar.';return R()}
+ if(!F.cfg[l])F.msg='Aún cargando, intenta de nuevo.';else if(locked(c))F.msg='El mercado está cerrado.';else if(d.t.length!==5||!d.t.includes(d.c))F.msg='Elige 5 MCs y un capitán.';else if(cash()<0)F.msg='Te pasas del presupuesto.';
+ else{const money_=cash(),t=clone(d);try{await save({[`fant.${l}.cash`]:money_,[`fant.${l}.j.${c.j}`]:t});setL(l,{cash:money_,j:{...(mine(l).j||{}),[c.j]:t}});F.msg='✓ Plantilla guardada'}catch(e){F.msg=err(e)}}R()};
+async function addCode(code){const codes=(S.me.fant&&S.me.fant.codes)||[],n=[...new Set([...codes,code])];await save({'fant.codes':n});S.me.fant={...(S.me.fant||{}),codes:n}}
+window.fxNew=async()=>{if(!S.me)return;const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789',code=F.l.toUpperCase()+'-'+Array.from({length:6},()=>a[Math.random()*a.length|0]).join('');try{await addCode(code);F.group=code;fxRank()}catch(e){F.msg=err(e);R()}};
+window.fxJoin=async()=>{if(!S.me)return;const code=F.code.trim().toUpperCase(),l=code.slice(0,2).toLowerCase();F.msg='';
+ if(!/^(ES|AR|CL|MX|CO)-[A-Z0-9]{6}$/.test(code)){F.msg='Código no válido.';return R()}
+ try{const fm=FB.fm,q=await fm.getDocs(fm.query(fm.collection(FB.db,'users'),fm.where('fant.codes','array-contains',code)));if(q.empty){F.msg='No existe un Fantasy con ese código.';return R()}await addCode(code);F.l=l;F.group=code;F.code='';listen(l);fxRank()}catch(e){F.msg=err(e);R()}};
+window.fxRank=async code=>{const codes=((S.me&&S.me.fant&&S.me.fant.codes)||[]).filter(x=>x.startsWith(F.l.toUpperCase()));F.group=code||(codes.includes(F.group)?F.group:codes[0]||'');F.rank=null;R();if(!F.group)return;const g=F.group;
+ try{const fm=FB.fm,q=await fm.getDocs(fm.query(fm.collection(FB.db,'users'),fm.where('fant.codes','array-contains',g)));if(g!==F.group)return;F.rank=q.docs.map(d=>{const x=d.data();return {uid:d.id,u:x.u||'Usuario',f:(x.fant||{})[F.l]||{}}})}catch(e){F.msg=err(e);F.rank=[]}R()};
+window.fxCopy=()=>{try{navigator.clipboard.writeText(F.group);F.msg='✓ Código copiado'}catch(e){}R()};
+
+/* ---- Panel de administrador ---- */
+window.fxAdm=()=>{if(!isAdmin())return;if(!F.cfg[F.l]){listen(F.l);F.msg='Aún cargando, intenta de nuevo.';return R()}F.A=clone(cfg());F.rj=F.A.j;F.msg='';R()};
+window.fxA=(path,v)=>{const k=path.split('.'),last=k.pop();let o=F.A;k.forEach(x=>o=o[x]=o[x]||{});o[last]=v};
+window.fxImg=(i,f)=>{if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=180;const s=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/4,s,s,0,0,180,180);F.A.mcs[i].img=c.toDataURL('image/jpeg',.75);URL.revokeObjectURL(u);R()};im.src=u};
+window.fxAdd=()=>{F.A.mcs.push({id:F.l+Date.now().toString(36),n:'Nuevo MC',price:1e6,on:true,img:'',pts:0,ptb:0});R()};
+async function publish(c,ok){if(!isAdmin())return;try{const s=JSON.stringify(c);if(s.length>95e4)throw new Error('las fotos pesan demasiado');const fm=FB.fm;await fm.setDoc(fm.doc(FB.db,'config','fantasy_'+F.l),{cfg:s,ts:Date.now(),by:S.me.uid});F.cfg[F.l]=c;F.A=clone(c);F.msg=ok}catch(e){F.msg=err(e)}R()}
+window.fxSaveA=()=>publish(clone(F.A),'✓ Cambios publicados');
+window.fxResults=()=>{const c=clone(F.A),j=F.rj,r=c.res[j]||{},played=c.mcs.filter(m=>r[m.id]&&(KS.some(k=>r[m.id][k])||r[m.id].ptb));
+ if(!played.length){F.msg='Carga al menos un resultado.';return R()}
+ if(!confirm('¿Publicar la jornada '+j+'? Se actualizan puntos y precios.'))return;
+ const pt=played.map(m=>r[m.id].ptb||0).filter(Boolean),avg=pt.reduce((a,b)=>a+b,0)/(pt.length||1),u=c.rules.up,old=c.d[j]||{},nd={};
+ c.mcs.forEach(m=>{const x=r[m.id];let delta=0;if(played.includes(m))delta=KS.reduce((a,k)=>a+(x[k]||0)*u[k],0)+(x.mvp?u.mvp:0)+(x.ptb?(x.ptb-avg)*u.ptb:0);const b=m.price-(old[m.id]||0);m.price=Math.round(Math.min(c.rules.max,Math.max(c.rules.min,b+delta))/1e4)*1e4;nd[m.id]=m.price-b});
+ c.d[j]=nd;if(j===c.j){c.j++;c.lock=0;c.closed=false;F.rj=c.j}publish(c,'✓ Jornada '+j+' publicada')};
+
+/* ---- Vistas ---- */
+const inp=(path,v,type='number')=>`<input type="${type}" value="${esc(String(v??''))}" oninput="fxA('${path}',${type==='number'?'+this.value':'this.value'})">`;
+function admV(){const A=F.A,j=F.rj,r=A.res[j]||{},dt=A.lock?new Date(A.lock-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16):'';
+ const box=(k,t,b)=>`<div class="fx-box"><button class="fx-sum" onclick="S.fx.open=S.fx.open==='${k}'?'':'${k}';R()">${t}<i>${F.open===k?'▴':'▾'}</i></button>${F.open===k?b:''}</div>`;
+ return `${box('j','📅 Jornada y cierre',`<label>Próxima jornada ${inp('j',A.j)}</label><label>Cuenta puntos desde la jornada ${inp('start',A.start)}</label><label>Cierre del mercado (tu hora)<input type="datetime-local" value="${dt}" onchange="fxA('lock',this.value?new Date(this.value).getTime():0)"></label><label class="fx-ck"><input type="checkbox" ${A.closed?'checked':''} onchange="fxA('closed',this.checked)"> Cerrar mercado ahora</label>`)}
+ ${box('r','📊 Resultados',`<label>Jornada<input type="number" min="1" value="${j}" onchange="S.fx.rj=+this.value;R()"></label>${A.mcs.filter(m=>m.on||r[m.id]).map(m=>`<div class="fx-res"><b>${esc(m.n)}</b><div>${KS.map((k,i)=>`<label>${KL[i]}${inp(`res.${j}.${m.id}.${k}`,(r[m.id]||{})[k]||'')}</label>`).join('')}<label>PTB${inp(`res.${j}.${m.id}.ptb`,(r[m.id]||{}).ptb||'')}</label></div><label class="fx-ck"><input type="checkbox" ${(r[m.id]||{}).mvp?'checked':''} onchange="fxA('res.${j}.${m.id}.mvp',this.checked)"> MVP</label></div>`).join('')}<button class="fx-go" onclick="fxResults()">Publicar jornada ${j}</button>`)}
+ ${box('m','🎤 MCs, precios y fotos',A.mcs.map((m,i)=>`<div class="fx-ed"><label class="fx-ph">${photo(m)}<input type="file" accept="image/*" hidden onchange="fxImg(${i},this.files[0])"></label><div>${inp(`mcs.${i}.n`,m.n,'text')}${inp(`mcs.${i}.price`,m.price)}<label class="fx-ck"><input type="checkbox" ${m.on?'checked':''} onchange="fxA('mcs.${i}.on',this.checked)"> Disponible</label></div></div>`).join('')+`<button class="fx-b" onclick="fxAdd()">＋ Añadir MC</button>`)}
+ ${box('g','⚙️ Economía y puntos',`<label>Presupuesto inicial ${inp('rules.budget',A.rules.budget)}</label><label>Precio mínimo ${inp('rules.min',A.rules.min)}</label><label>Precio máximo ${inp('rules.max',A.rules.max)}</label><h4>Puntos</h4>${Object.keys(A.rules.p).map(k=>`<label>${RN[k]}${inp('rules.p.'+k,A.rules.p[k])}</label>`).join('')}<h4>Cambio de precio (FM$)</h4>${Object.keys(A.rules.up).map(k=>`<label>${RN[k]}${inp('rules.up.'+k,A.rules.up[k])}</label>`).join('')}`)}
+ <button class="fx-go" onclick="fxSaveA()">Guardar cambios</button><button class="fx-b" onclick="S.fx.A=null;S.fx.msg='';R()">Salir del panel</button>`}
+function card(c,m,body){const dl=done(c),last=dl.length?(c.d[dl[dl.length-1]]||{})[m.id]:0;return `<div class="fx-ph">${photo(m)}</div><b>${esc(m.n)}</b><small>${short(m.price)}${last?` <em class="${last>0?'up':'dn'}">${last>0?'▲':'▼'}${short(Math.abs(last))}</em>`:''}</small>${body||''}`}
+function teamV(c){const d=draft(),lk=locked(c),slots=[0,1,2,3,4].map(i=>{const m=mc(c,d.t[i]);return m?`<div class="fx-slot ${d.c===m.id?'cap':''}">${card(c,m,`<div class="fx-two"><button onclick="fxCap('${m.id}')" ${lk?'disabled':''}>${d.c===m.id?'⭐ x2':'Capitán'}</button><button onclick="fxPick('${m.id}')" ${lk?'disabled':''} aria-label="Vender">✕</button></div>`)}</div>`:`<button class="fx-slot empty" onclick="fxTab('market')">＋<small>Fichar</small></button>`}).join('');
+ const hist=done(c).map(j=>`<span>J${j}<b>${jPts(c,mine(F.l),j)}</b></span>`).join('');
+ return `<div class="fx-pitch">${slots}</div>${lk?'':'<button class="fx-go" onclick="fxSave()">Guardar plantilla</button>'}${hist?`<div class="fx-hist">${hist}</div>`:''}`}
+function marketV(c){const d=draft();return `<div class="fx-list">${c.mcs.filter(m=>m.on||d.t.includes(m.id)).sort((a,b)=>b.price-a.price).map(m=>{const has=d.t.includes(m.id),tot=done(c).reduce((a,j)=>a+mcPts(c,j,m.id),0);return `<div class="fx-row">${card(c,m)}<span>${tot} pts Fantasy<br>Tabla inicial: ${m.pts} pts · ${m.ptb} PTB</span><button class="${has?'sell':''}" onclick="fxPick('${m.id}')" ${locked(c)?'disabled':''}>${has?'Vender':'Fichar'}</button></div>`}).join('')}</div>`}
+function rankV(c){const codes=((S.me&&S.me.fant&&S.me.fant.codes)||[]).filter(x=>x.startsWith(F.l.toUpperCase())),dl=done(c),lj=dl[dl.length-1];
+ const rows=(F.rank||[]).map(x=>({...x,last:lj?jPts(c,x.f,lj):0,tot:dl.reduce((a,j)=>a+jPts(c,x.f,j),0)})).sort((a,b)=>b.tot-a.tot||b.last-a.last);
+ const team=x=>{const t=teamAt(x.f,locked(c)||x.uid===S.me.uid?c.j:(lj||0));return t&&(locked(c)||lj||x.uid===S.me.uid)?t.t.map(id=>{const m=mc(c,id);return m?esc(m.n)+(t.c===id?' ⭐':''):''}).join(' · '):'Oculto hasta el cierre'};
+ return `<div class="fx-join"><input placeholder="Código" value="${esc(F.code)}" oninput="S.fx.code=this.value" maxlength="9"><button onclick="fxJoin()">Entrar</button><button onclick="fxNew()">Crear</button></div>
+ ${codes.length?`<div class="fx-chips">${codes.map(x=>`<button class="${x===F.group?'on':''}" onclick="fxRank('${x}')">${x}</button>`).join('')}</div><button class="fx-b" onclick="fxCopy()">📋 Copiar ${F.group}</button>`:''}
+ ${F.group?(F.rank?`<div class="fx-tb"><div class="h"><i>#</i><span>Jugador</span><b>${lj?'J'+lj:'Jor.'}</b><b>Total</b></div>${rows.map((x,i)=>`<details class="${S.me&&x.uid===S.me.uid?'me':''}"><summary><i>${i+1}</i><span>${esc(x.u)}</span><b>${x.last}</b><b>${x.tot}</b></summary><p>${team(x)}</p></details>`).join('')}</div>`:'<div class="fx-note">Cargando…</div>'):'<div class="fx-note">Crea tu Fantasy o entra con un código.</div>'}`}
+function fantasyV(){listen(F.l);const c=cfg(),L=LG[F.l];
+ const head=`<div class="fx-chips">${Object.entries(LG).map(([k,v])=>`<button class="${k===F.l?'on':''}" onclick="fxL('${k}')">${v[1]} ${v[0]}</button>`).join('')}</div>`;
+ const msg=F.msg?`<div class="fx-msg">${esc(F.msg)}</div>`:'';
+ let body;
+ if(F.A&&isAdmin())body=admV();else if(!S.me)body='<div class="fx-note">Inicia sesión para jugar.</div>';else{
+  const st=locked(c)?'🔒 Mercado cerrado':c.lock?'⏳ Cierra '+new Date(c.lock).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'🟢 Mercado abierto';
+  body=`<div class="fx-top"><div><small>Disponible</small><b>${money(cash())}</b></div><div><small>Jornada ${c.j}</small><b>${st}</b></div></div><div class="fx-tabs">${[['team','Mi plantilla'],['market','Mercado'],['rank','Clasificación']].map(([k,t])=>`<button class="${F.tab===k?'on':''}" onclick="fxTab('${k}')">${t}</button>`).join('')}</div>${msg}${F.tab==='team'?teamV(c):F.tab==='market'?marketV(c):rankV(c)}${isAdmin()?'<button class="fx-b" onclick="fxAdm()">🛠 Panel Fantasy</button>':''}`}
+ return `<div class="fx"><h2>Fantasy FMS ${L[0]} ${L[1]}</h2>${head}${F.A?msg:''}${body}</div>`}
+VIEW.fantasy=fantasyV;
+const banner='<button class="fx-banner" onclick="fxGo()"><i>🏆</i><span><b>Fantasy FMS</b><small>Arma tu plantilla de 5</small></span><i>›</i></button>';
+const _nav=navH;navH=function(){let h=_nav.apply(this,arguments);const on=S.v==='fantasy';if(on)h=h.replace(/class="on"/g,'class=""').replace(/ aria-current="page"/g,'');
+ const btn=`<button class="${on?'on':''}" onclick="fxGo()" aria-label="Fantasy"${on?' aria-current="page"':''}><span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></span><span class="nl">Fantasy</span></button>`;
+ const i=h.indexOf("go('perfil')"),k=i<0?-1:h.lastIndexOf('<button',i);return k<0?h+btn:h.slice(0,k)+btn+h.slice(k)};
+const _a=VIEW.admin;VIEW.admin=function(){return (isAdmin()?'<button class="fx-banner" onclick="fxGo()"><i>🛠</i><span><b>Panel Fantasy</b></span><i>›</i></button>':'')+_a.apply(this,arguments)};
+const css=`.fx{max-width:720px;margin:0 auto}.fx button,.fx input{font-family:inherit}.fx button::before,.fx button::after,.fx-banner::before,.fx-banner::after{display:none!important}
+.fx button{border:1px solid var(--bd);border-radius:12px;background:var(--cd);color:var(--tx);font-weight:800;padding:9px 12px;cursor:pointer}.fx button:disabled{opacity:.45}.fx button.on,.fx .fx-go{background:var(--ac);color:#111;border-color:transparent}.fx .fx-go,.fx .fx-b{width:100%;margin-top:10px}
+.fx-banner{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0;padding:14px 16px;border:0;border-radius:18px;background:linear-gradient(120deg,#6D28D9,#DB2777);color:#fff;font-family:inherit;text-align:left;cursor:pointer}.fx-banner i{font-style:normal;font-size:26px}.fx-banner span{flex:1}.fx-banner b{display:block;font-size:17px;color:#fff}.fx-banner small{color:#fff}
+.fx-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:8px 0}.fx-chips button{white-space:nowrap;flex:none}.fx-top{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fx-top>div{padding:11px;border-radius:14px;background:var(--cd);border:1px solid var(--bd)}.fx-top small{display:block;color:var(--mu)}.fx-top b{font-size:14px}.fx-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:10px 0}.fx .fx-tabs button{padding:9px 2px;font-size:13px}
+.fx-pitch{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.fx-slot{grid-column:span 2;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 5px;border-radius:16px;background:var(--cd);border:2px solid var(--bd);text-align:center}.fx-slot:nth-child(4){grid-column:2/span 2}.fx .fx-slot.empty{justify-content:center;min-height:150px;border-style:dashed;font-size:26px}.fx-slot.cap{border-color:#FACC15;box-shadow:0 0 14px rgba(250,204,21,.5)}
+.fx-ph{width:68px;height:68px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#4C1D95;color:#fff;font-weight:900;flex:none}.fx-ph img{width:100%;height:100%;object-fit:cover;object-position:top}.fx-slot b{font-size:13px;max-width:100%;overflow-wrap:anywhere}.fx small{font-size:11px}.fx em{font-style:normal}.fx .up{color:#22C55E}.fx .dn{color:#F87171}.fx-two{display:flex;gap:3px}.fx .fx-two button{padding:4px 6px;font-size:11px}
+.fx-row{display:grid;grid-template-columns:68px 1fr auto;column-gap:10px;align-items:center;padding:9px;margin-bottom:8px;border-radius:16px;background:var(--cd);border:1px solid var(--bd)}.fx-row .fx-ph{grid-row:span 3}.fx-row>b,.fx-row>small,.fx-row>span{grid-column:2}.fx-row>span{font-size:11px;color:var(--mu)}.fx-row>button{grid-column:3;grid-row:1/span 3}.fx .fx-row .sell{background:#B91C1C;color:#fff}
+.fx-hist{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.fx-hist span{padding:8px 14px;border-radius:12px;background:var(--cd);text-align:center;font-size:12px}.fx-hist b{display:block;font-size:18px}.fx-join{display:grid;grid-template-columns:1fr auto auto;gap:6px}.fx input[type=text],.fx input[type=number],.fx input[type=datetime-local],.fx-join input{width:100%;min-width:0;padding:9px;border-radius:10px;border:1px solid var(--bd);background:var(--cd2);color:var(--tx)}
+.fx-tb{margin-top:10px}.fx-tb .h,.fx-tb summary{display:grid;grid-template-columns:28px 1fr 46px 52px;gap:6px;padding:11px 9px;align-items:center;list-style:none}.fx-tb .h{font-size:11px;color:var(--mu)}.fx-tb i{font-style:normal}.fx-tb b{text-align:right}.fx-tb details{background:var(--cd);border-radius:12px;margin-bottom:5px}.fx-tb details.me{outline:2px solid var(--ac)}.fx-tb p{margin:0;padding:0 12px 11px;font-size:12px;color:var(--mu)}
+.fx-note,.fx-msg{margin:10px 0;padding:12px;border-radius:12px;background:var(--cd);text-align:center}.fx-box{margin-top:10px;padding:8px;border-radius:14px;border:1px solid var(--bd)}.fx .fx-sum{width:100%;display:flex;justify-content:space-between}.fx-box>label,.fx-res label{display:block;margin-top:8px;font-size:12px}.fx .fx-ck{display:flex;gap:6px;align-items:center}.fx-res{padding:10px 0;border-bottom:1px solid var(--bd)}.fx-res>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fx-ed{display:flex;gap:10px;margin-top:10px}.fx-ed>div{flex:1;display:grid;gap:5px}`;
+const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+try{R()}catch(e){}
+})();
+</script>
 </body></html>
 
 
