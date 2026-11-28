@@ -8574,44 +8574,58 @@ const norm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerC
 const clone=o=>JSON.parse(JSON.stringify(o));
 function base(l){const [, ,J,txt]=LG[l],r=txt.split(';').map(x=>x.split(',')),pt=r.map(x=>+x[2]),mn=Math.min(...pt),mx=Math.max(...pt);
  return {j:J+1,start:J+1,lock:0,closed:false,rules:clone(RULES),res:{},d:{},mcs:r.map((x,i)=>({id:l+i,n:x[0],pts:+x[1],ptb:+x[2],on:true,img:'',price:Math.round((1e6+25e5*(.65*x[1]/(6*J)+.35*(x[2]-mn)/(mx-mn)))/5e4)*5e4}))}}
-const F=S.fx={l:'es',tab:'team',cfg:{},sub:{},draft:{},code:'',group:'',rank:null,msg:'',A:null,rj:0,open:''};
+const F=S.fx={s:'home',l:'es',g:'',tab:'rank',cfg:{},sub:{},draft:{},code:'',name:'',desc:'',rank:null,sel:'t',msg:'',A:null,rj:0,open:'',busy:false};
 const cfg=()=>F.cfg[F.l]||base(F.l);
-function listen(l){if(F.sub[l])return;try{const fm=FB.fm;F.sub[l]=fm.onSnapshot(fm.doc(FB.db,'config','fantasy_'+l),d=>{F.cfg[l]=base(l);if(d.exists()){try{F.cfg[l]=JSON.parse(d.data().cfg)}catch(e){}}if(S.v==='fantasy'&&!F.A)R()},()=>{F.sub[l]=null})}catch(e){}}
+function listen(l){if(F.sub[l])return;try{const fm=FB.fm;F.sub[l]=fm.onSnapshot(fm.doc(FB.db,'config','fantasy_'+l),d=>{F.cfg[l]=base(l);if(d.exists()){try{F.cfg[l]=JSON.parse(d.data().cfg)}catch(e){}}if(S.v==='fantasy'&&!F.A&&!['new','join'].includes(F.s))R()},()=>{F.sub[l]=null})}catch(e){}}
 const money=v=>'FM$ '+Math.round(v).toLocaleString('es-ES');
 const short=v=>(v/1e6).toLocaleString('es-ES',{maximumFractionDigits:2})+' M';
 const mc=(c,id)=>c.mcs.find(m=>m.id===id);
 const val=(c,t)=>t.reduce((a,id)=>a+((mc(c,id)||{}).price||0),0);
-const mine=l=>((S.me&&S.me.fant)||{})[l]||{};
-const teamAt=(u,j)=>{const t=u.j||{},k=Object.keys(t).map(Number).filter(k=>k<=j).sort((a,b)=>b-a)[0];return k?t[k]:null};
+const COL={es:'#FF4B55',ar:'#38BDF8',cl:'#4F7DFF',mx:'#22C55E',co:'#F59E0B'};
+const fant=()=>(S.me&&S.me.fant)||{};
+const mine=(g=F.g)=>(fant().g||{})[g];
+const teamAt=(u,j)=>{const t=(u&&u.j)||{},k=Object.keys(t).map(Number).filter(k=>k<=j).sort((a,b)=>b-a)[0];return k?t[k]:null};
 const locked=c=>c.closed||(c.lock&&Date.now()>=c.lock);
-function draft(){const l=((S.me&&S.me.uid)||'')+F.l;if(!F.draft[l]){const s=teamAt(mine(l),cfg().j);F.draft[l]=s?clone(s):{t:[],c:''}}return F.draft[l]}
-const saved=()=>(teamAt(mine(F.l),cfg().j)||{t:[]}).t;
-const cash=()=>{const c=cfg(),u=mine(F.l);return (u.cash==null?c.rules.budget:u.cash)+val(c,saved())-val(c,draft().t)};
+const openJ=c=>locked(c)?c.j+1:c.j;
+function draft(){const k=((S.me&&S.me.uid)||'')+F.g;if(!F.draft[k]){const t=teamAt(mine(),cfg().j+1);F.draft[k]=t?clone(t):{t:[],c:''}}return F.draft[k]}
+const saved=()=>(teamAt(mine(),cfg().j+1)||{t:[]}).t;
+const cash=()=>{const c=cfg(),u=mine()||{};return (u.cash||0)+val(c,saved())-val(c,draft().t)};
 function mcPts(c,j,id){const r=(c.res[j]||{})[id];if(!r)return 0;const p=c.rules.p;return KS.reduce((a,k)=>a+(r[k]||0)*p[k],0)+(r.mvp?p.mvp:0)}
 const jPts=(c,u,j)=>{const t=teamAt(u,j);return t?t.t.reduce((a,id)=>a+mcPts(c,j,id)*(t.c===id?2:1),0):0};
 const done=c=>Object.keys(c.res).map(Number).filter(j=>j>=c.start).sort((a,b)=>a-b);
 function photo(m){if(m.img)return `<img src="${m.img}" alt="">`;let a;try{a=ALB.filter(x=>norm(x.n)===norm(m.n)&&x.img).sort((a,b)=>String(b.y).localeCompare(String(a.y)))[0]}catch(e){}return a?`<img src="${a.img}" alt="">`:`<span>${esc(m.n.slice(0,2).toUpperCase())}</span>`}
-async function save(patch){const fm=FB.fm;await fm.updateDoc(fm.doc(FB.db,'users',S.me.uid),patch)}
-const setL=(l,o)=>{S.me.fant={...(S.me.fant||{}),[l]:{...mine(l),...o}}};
+/* Equipo aleatorio pero equilibrado: todos arrancan con el mismo patrimonio */
+function randomTeam(c){const p=c.mcs.filter(m=>m.on),B=c.rules.budget,top=[...p].sort((a,b)=>b.price-a.price).slice(0,3).map(m=>m.id),all=[];
+ (function go_(i,t,v){if(t.length===5){if(v<=B)all.push({t,v});return}for(let k=i;k<p.length;k++)go_(k+1,[...t,p[k].id],v+p[k].price)})(0,[],0);
+ if(!all.length)return null;let ok=all.filter(x=>{const n=x.t.filter(id=>top.includes(id)).length;return x.v>=B*.85&&x.v<=B*.97&&n>=1&&n<=2});
+ if(!ok.length)ok=all.sort((a,b)=>Math.abs(a.v-B*.92)-Math.abs(b.v-B*.92)).slice(0,10);
+ const x=ok[Math.random()*ok.length|0];return {t:x.t,c:[...x.t].sort((a,b)=>mc(c,b).price-mc(c,a).price)[0],cash:B-x.v}}
 const err=e=>'No se pudo guardar ('+((e&&(e.code||e.message))||e)+')';
-
-window.fxGo=()=>{F.msg='';F.A=null;go('fantasy')};
-window.fxL=l=>{Object.assign(F,{l,msg:'',group:'',rank:null,A:null,open:''});R();if(F.tab==='rank')fxRank()};
+const to=(s,o)=>{Object.assign(F,{s,msg:''},o||{});R();window.scrollTo(0,0)};
+window.fxGo=()=>{F.A=null;F.s='home';F.msg='';go('fantasy')};
+window.fxTo=s=>to(s);
+window.fxComp=l=>{listen(l);to('mode',{l})};
+const query=async g=>{const fm=FB.fm,q=await fm.getDocs(fm.query(fm.collection(FB.db,'users'),fm.where('fant.codes','array-contains',g)));return q.docs.map(d=>{const x=d.data(),ft=x.fant||{};return {uid:d.id,u:x.u||'Usuario',f:(ft.g||{})[g]||null}}).filter(x=>x.f)};
+window.fxOpen=g=>{const l=g.slice(0,2).toLowerCase();listen(l);to('lg',{g,l,tab:'rank',sel:'t'});fxRank()};
+window.fxRank=async()=>{const g=F.g;F.rank=null;R();try{const r=await query(g);if(g!==F.g)return;F.rank=r}catch(e){F.rank=[];F.msg=err(e)}R()};
+window.fxCreate=()=>{if(F.name.trim().length<3){F.msg='El nombre necesita al menos 3 letras.';return R()}
+ const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789',g=F.l.toUpperCase()+'-'+Array.from({length:6},()=>a[Math.random()*a.length|0]).join('');to('shirt',{g,join:{name:F.name.trim().slice(0,30),desc:F.desc.trim().slice(0,200),own:true}})};
+async function enter(g,meta){const l=g.slice(0,2).toLowerCase();listen(l);if(mine(g))return fxOpen(g);to('shirt',{g,l,join:meta})}
+window.fxJoin=async()=>{const g=F.code.trim().toUpperCase();if(!/^(ES|AR|CL|MX|CO)-[A-Z0-9]{6}$/.test(g)){F.msg='Código no válido.';return R()}
+ try{const r=await query(g);if(!r.length){F.msg='No existe una liga con ese código.';return R()}const o=r.find(x=>x.f.own)||r[0];F.code='';enter(g,{name:o.f.name,desc:o.f.desc||'',own:false})}catch(e){F.msg=err(e);R()}};
+window.fxGeneral=()=>enter(F.l.toUpperCase()+'-GENERAL',{name:'Liga general',desc:'',own:false});
+window.fxReceive=async()=>{if(F.busy)return;if(!F.cfg[F.l]){listen(F.l);F.msg='Aún cargando, intenta de nuevo.';return R()}const c=cfg(),t=randomTeam(c);if(!t){F.msg='No hay un equipo posible con este presupuesto.';return R()}
+ F.busy=true;const g=F.g,o={...F.join,cash:t.cash,j:{[openJ(c)]:{t:t.t,c:t.c}}},codes=[...new Set([...(fant().codes||[]),g])];
+ try{const fm=FB.fm;await fm.updateDoc(fm.doc(FB.db,'users',S.me.uid),{[`fant.g.${g}`]:o,'fant.codes':codes});S.me.fant={...fant(),codes,g:{...(fant().g||{}),[g]:o}};F.busy=false;to('present')}catch(e){F.busy=false;F.msg=err(e);R()}};
 window.fxTab=t=>{F.tab=t;F.msg='';R();if(t==='rank')fxRank()};
 window.fxPick=id=>{if(locked(cfg()))return;const d=draft(),i=d.t.indexOf(id);F.msg='';
- if(i>=0){d.t.splice(i,1);if(d.c===id)d.c=''}else if(d.t.length>=5)F.msg='Ya tienes 5 MCs.';else if(mc(cfg(),id).price>cash())F.msg='No te alcanza el dinero.';else d.t.push(id);R()};
+ if(i>=0){d.t.splice(i,1);if(d.c===id)d.c=''}else if(d.t.length>=5)F.msg='Primero vende un MC.';else if(mc(cfg(),id).price>cash())F.msg='No te alcanza el saldo.';else d.t.push(id);R()};
 window.fxCap=id=>{if(!locked(cfg())){draft().c=id;R()}};
-window.fxSave=async()=>{const c=cfg(),l=F.l,d=draft();if(!S.me){F.msg='Inicia sesión para jugar.';return R()}
- if(!F.cfg[l])F.msg='Aún cargando, intenta de nuevo.';else if(locked(c))F.msg='El mercado está cerrado.';else if(d.t.length!==5||!d.t.includes(d.c))F.msg='Elige 5 MCs y un capitán.';else if(cash()<0)F.msg='Te pasas del presupuesto.';
- else{const money_=cash(),t=clone(d);try{await save({[`fant.${l}.cash`]:money_,[`fant.${l}.j.${c.j}`]:t});setL(l,{cash:money_,j:{...(mine(l).j||{}),[c.j]:t}});F.msg='✓ Plantilla guardada'}catch(e){F.msg=err(e)}}R()};
-async function addCode(code){const codes=(S.me.fant&&S.me.fant.codes)||[],n=[...new Set([...codes,code])];await save({'fant.codes':n});S.me.fant={...(S.me.fant||{}),codes:n}}
-window.fxNew=async()=>{if(!S.me)return;const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789',code=F.l.toUpperCase()+'-'+Array.from({length:6},()=>a[Math.random()*a.length|0]).join('');try{await addCode(code);F.group=code;fxRank()}catch(e){F.msg=err(e);R()}};
-window.fxJoin=async()=>{if(!S.me)return;const code=F.code.trim().toUpperCase(),l=code.slice(0,2).toLowerCase();F.msg='';
- if(!/^(ES|AR|CL|MX|CO)-[A-Z0-9]{6}$/.test(code)){F.msg='Código no válido.';return R()}
- try{const fm=FB.fm,q=await fm.getDocs(fm.query(fm.collection(FB.db,'users'),fm.where('fant.codes','array-contains',code)));if(q.empty){F.msg='No existe un Fantasy con ese código.';return R()}await addCode(code);F.l=l;F.group=code;F.code='';listen(l);fxRank()}catch(e){F.msg=err(e);R()}};
-window.fxRank=async code=>{const codes=((S.me&&S.me.fant&&S.me.fant.codes)||[]).filter(x=>x.startsWith(F.l.toUpperCase()));F.group=code||(codes.includes(F.group)?F.group:codes[0]||'');F.rank=null;R();if(!F.group)return;const g=F.group;
- try{const fm=FB.fm,q=await fm.getDocs(fm.query(fm.collection(FB.db,'users'),fm.where('fant.codes','array-contains',g)));if(g!==F.group)return;F.rank=q.docs.map(d=>{const x=d.data();return {uid:d.id,u:x.u||'Usuario',f:(x.fant||{})[F.l]||{}}})}catch(e){F.msg=err(e);F.rank=[]}R()};
-window.fxCopy=()=>{try{navigator.clipboard.writeText(F.group);F.msg='✓ Código copiado'}catch(e){}R()};
+window.fxSave=async()=>{const c=cfg(),g=F.g,d=draft();
+ if(!F.cfg[F.l])F.msg='Aún cargando, intenta de nuevo.';else if(locked(c))F.msg='El mercado está cerrado.';else if(d.t.length!==5||!d.t.includes(d.c))F.msg='Elige 5 MCs y un capitán.';else if(cash()<0)F.msg='Te pasas del saldo.';
+ else{const m=cash(),t=clone(d);try{const fm=FB.fm;await fm.updateDoc(fm.doc(FB.db,'users',S.me.uid),{[`fant.g.${g}.cash`]:m,[`fant.g.${g}.j.${c.j}`]:t});const u=mine();u.cash=m;u.j={...u.j,[c.j]:t};F.msg='✓ Equipo guardado'}catch(e){F.msg=err(e)}}R()};
+window.fxCopy=()=>{try{navigator.clipboard.writeText(F.g);F.msg='✓ Código copiado'}catch(e){}R()};
+window.fxShare=()=>{const text='Únete a mi liga de Fantasy FMS con el código '+F.g+' · https://votafms.github.io/votafms/';if(navigator.share)navigator.share({text}).catch(()=>{});else fxCopy()};
 
 /* ---- Panel de administrador ---- */
 window.fxAdm=()=>{if(!isAdmin())return;if(!F.cfg[F.l]){listen(F.l);F.msg='Aún cargando, intenta de nuevo.';return R()}F.A=clone(cfg());F.rj=F.A.j;F.msg='';R()};
@@ -8637,24 +8651,39 @@ function admV(){const A=F.A,j=F.rj,r=A.res[j]||{},dt=A.lock?new Date(A.lock-new 
  ${box('g','⚙️ Economía y puntos',`<label>Presupuesto inicial ${inp('rules.budget',A.rules.budget)}</label><label>Precio mínimo ${inp('rules.min',A.rules.min)}</label><label>Precio máximo ${inp('rules.max',A.rules.max)}</label><h4>Puntos</h4>${Object.keys(A.rules.p).map(k=>`<label>${RN[k]}${inp('rules.p.'+k,A.rules.p[k])}</label>`).join('')}<h4>Cambio de precio (FM$)</h4>${Object.keys(A.rules.up).map(k=>`<label>${RN[k]}${inp('rules.up.'+k,A.rules.up[k])}</label>`).join('')}`)}
  <button class="fx-go" onclick="fxSaveA()">Guardar cambios</button><button class="fx-b" onclick="S.fx.A=null;S.fx.msg='';R()">Salir del panel</button>`}
 function card(c,m,body){const dl=done(c),last=dl.length?(c.d[dl[dl.length-1]]||{})[m.id]:0;return `<div class="fx-ph">${photo(m)}</div><b>${esc(m.n)}</b><small>${short(m.price)}${last?` <em class="${last>0?'up':'dn'}">${last>0?'▲':'▼'}${short(Math.abs(last))}</em>`:''}</small>${body||''}`}
+const msgH=()=>F.msg?`<div class="fx-msg">${esc(F.msg)}</div>`:'';
+const opt=(ic,t,d,on,col)=>`<button class="fx-opt" style="--o:${col||'var(--k)'}" onclick="${on}"><span><b>${t}</b><small>${d}</small></span><i>${ic}</i></button>`;
+const hd=(t,back)=>`<div class="fx-hd">${back?`<button onclick="fxTo('${back}')" aria-label="Volver">‹</button>`:''}<h2>${t}</h2></div>`;
+const bal=(c,t,money_)=>`<div class="fx-bal"><div><small>VALOR EQUIPO</small><b>${money(val(c,t))}</b></div><div><small>SALDO</small><b>${money(money_)}</b></div></div>`;
 function teamV(c){const d=draft(),lk=locked(c),slots=[0,1,2,3,4].map(i=>{const m=mc(c,d.t[i]);return m?`<div class="fx-slot ${d.c===m.id?'cap':''}">${card(c,m,`<div class="fx-two"><button onclick="fxCap('${m.id}')" ${lk?'disabled':''}>${d.c===m.id?'⭐ x2':'Capitán'}</button><button onclick="fxPick('${m.id}')" ${lk?'disabled':''} aria-label="Vender">✕</button></div>`)}</div>`:`<button class="fx-slot empty" onclick="fxTab('market')">＋<small>Fichar</small></button>`}).join('');
- const hist=done(c).map(j=>`<span>J${j}<b>${jPts(c,mine(F.l),j)}</b></span>`).join('');
- return `<div class="fx-pitch">${slots}</div>${lk?'':'<button class="fx-go" onclick="fxSave()">Guardar plantilla</button>'}${hist?`<div class="fx-hist">${hist}</div>`:''}`}
-function marketV(c){const d=draft();return `<div class="fx-list">${c.mcs.filter(m=>m.on||d.t.includes(m.id)).sort((a,b)=>b.price-a.price).map(m=>{const has=d.t.includes(m.id),tot=done(c).reduce((a,j)=>a+mcPts(c,j,m.id),0);return `<div class="fx-row">${card(c,m)}<span>${tot} pts Fantasy<br>Tabla inicial: ${m.pts} pts · ${m.ptb} PTB</span><button class="${has?'sell':''}" onclick="fxPick('${m.id}')" ${locked(c)?'disabled':''}>${has?'Vender':'Fichar'}</button></div>`}).join('')}</div>`}
-function rankV(c){const codes=((S.me&&S.me.fant&&S.me.fant.codes)||[]).filter(x=>x.startsWith(F.l.toUpperCase())),dl=done(c),lj=dl[dl.length-1];
- const rows=(F.rank||[]).map(x=>({...x,last:lj?jPts(c,x.f,lj):0,tot:dl.reduce((a,j)=>a+jPts(c,x.f,j),0)})).sort((a,b)=>b.tot-a.tot||b.last-a.last);
- const team=x=>{const t=teamAt(x.f,locked(c)||x.uid===S.me.uid?c.j:(lj||0));return t&&(locked(c)||lj||x.uid===S.me.uid)?t.t.map(id=>{const m=mc(c,id);return m?esc(m.n)+(t.c===id?' ⭐':''):''}).join(' · '):'Oculto hasta el cierre'};
- return `<div class="fx-join"><input placeholder="Código" value="${esc(F.code)}" oninput="S.fx.code=this.value" maxlength="9"><button onclick="fxJoin()">Entrar</button><button onclick="fxNew()">Crear</button></div>
- ${codes.length?`<div class="fx-chips">${codes.map(x=>`<button class="${x===F.group?'on':''}" onclick="fxRank('${x}')">${x}</button>`).join('')}</div><button class="fx-b" onclick="fxCopy()">📋 Copiar ${F.group}</button>`:''}
- ${F.group?(F.rank?`<div class="fx-tb"><div class="h"><i>#</i><span>Jugador</span><b>${lj?'J'+lj:'Jor.'}</b><b>Total</b></div>${rows.map((x,i)=>`<details class="${S.me&&x.uid===S.me.uid?'me':''}"><summary><i>${i+1}</i><span>${esc(x.u)}</span><b>${x.last}</b><b>${x.tot}</b></summary><p>${team(x)}</p></details>`).join('')}</div>`:'<div class="fx-note">Cargando…</div>'):'<div class="fx-note">Crea tu Fantasy o entra con un código.</div>'}`}
-function fantasyV(){listen(F.l);const c=cfg(),L=LG[F.l];
- const head=`<div class="fx-chips">${Object.entries(LG).map(([k,v])=>`<button class="${k===F.l?'on':''}" onclick="fxL('${k}')">${v[1]} ${v[0]}</button>`).join('')}</div>`;
- const msg=F.msg?`<div class="fx-msg">${esc(F.msg)}</div>`:'';
- let body;
- if(F.A&&isAdmin())body=admV();else if(!S.me)body='<div class="fx-note">Inicia sesión para jugar.</div>';else{
-  const st=locked(c)?'🔒 Mercado cerrado':c.lock?'⏳ Cierra '+new Date(c.lock).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'🟢 Mercado abierto';
-  body=`<div class="fx-top"><div><small>Disponible</small><b>${money(cash())}</b></div><div><small>Jornada ${c.j}</small><b>${st}</b></div></div><div class="fx-tabs">${[['team','Mi plantilla'],['market','Mercado'],['rank','Clasificación']].map(([k,t])=>`<button class="${F.tab===k?'on':''}" onclick="fxTab('${k}')">${t}</button>`).join('')}</div>${msg}${F.tab==='team'?teamV(c):F.tab==='market'?marketV(c):rankV(c)}${isAdmin()?'<button class="fx-b" onclick="fxAdm()">🛠 Panel Fantasy</button>':''}`}
- return `<div class="fx"><h2>Fantasy FMS ${L[0]} ${L[1]}</h2>${head}${F.A?msg:''}${body}</div>`}
+ return `${bal(c,d.t,cash())}<div class="fx-pitch">${slots}</div>${lk?'':'<button class="fx-go" onclick="fxSave()">Guardar equipo</button>'}`}
+function marketV(c){const d=draft();return `${bal(c,d.t,cash())}<div class="fx-list">${[...c.mcs].filter(m=>m.on||d.t.includes(m.id)).sort((a,b)=>b.price-a.price).map(m=>{const has=d.t.includes(m.id),tot=done(c).reduce((a,j)=>a+mcPts(c,j,m.id),0);return `<div class="fx-row">${card(c,m)}<span>${tot} pts Fantasy · ${m.ptb} PTB inicial</span><button class="${has?'sell':'buy'}" onclick="fxPick('${m.id}')" ${locked(c)?'disabled':''}>${has?'Vender':'Fichar'}</button></div>`}).join('')}</div>${locked(c)?'':'<button class="fx-go" onclick="fxSave()">Guardar equipo</button>'}`}
+function rankV(c){const dl=done(c),sel=F.sel;
+ const rows=(F.rank||[]).map(x=>({...x,p:sel==='t'?dl.reduce((a,j)=>a+jPts(c,x.f,j),0):jPts(c,x.f,+sel),v:val(c,(teamAt(x.f,c.j+1)||{t:[]}).t)})).sort((a,b)=>b.p-a.p||b.v-a.v);
+ const team=x=>{const me=x.uid===S.me.uid,jj=sel!=='t'?+sel:me||locked(c)?c.j+(me?1:0):dl[dl.length-1],t=teamAt(x.f,jj||0);return t?`<div class="fx-mini">${t.t.map(id=>{const m=mc(c,id);return m?`<div><div class="fx-ph">${photo(m)}</div><small>${esc(m.n)}${t.c===id?' ⭐':''}</small></div>`:''}).join('')}</div>`:'<p>Oculto hasta el cierre del mercado</p>'};
+ return `<div class="fx-filter"><select onchange="S.fx.sel=this.value;R()"><option value="t">Total</option>${dl.map(j=>`<option value="${j}" ${sel==j?'selected':''}>Jornada ${j}</option>`).join('')}</select><button onclick="fxRank()">↻</button></div>
+ ${F.rank?rows.map((x,i)=>`<details class="fx-mem ${x.uid===S.me.uid?'me':''}"><summary><i>${i+1}</i><span class="fx-av">${esc(x.u.slice(0,1).toUpperCase())}${x.f.own?'<em>★</em>':''}</span><span><b>${esc(x.u)}</b><small>${money(x.v)}</small></span><strong>${x.p}<small>PTS</small></strong></summary>${team(x)}</details>`).join(''):'<div class="fx-note">Cargando…</div>'}
+ ${F.g.endsWith('GENERAL')?'':'<button class="fx-b" onclick="fxTo(\'invite\')">👥 Invitar amigos</button>'}`}
+function actV(c){const dl=done(c).reverse();return dl.length?dl.map(j=>`<div class="fx-box"><div class="fx-jh"><b>Jornada ${j}</b><strong>${jPts(c,mine(),j)} pts</strong></div>${Object.entries(c.d[j]||{}).filter(x=>x[1]&&mc(c,x[0])).sort((a,b)=>b[1]-a[1]).map(([id,v])=>`<div class="fx-mv"><span>${esc(mc(c,id).n)}</span><em class="${v>0?'up':'dn'}">${v>0?'▲':'▼'} ${money(Math.abs(v))}</em></div>`).join('')}</div>`).join(''):'<div class="fx-note">Aún no hay jornadas publicadas.</div>'}
+const hoodie=l=>`<svg class="fx-hoodie" viewBox="0 0 240 250" aria-hidden="true"><path d="M82 46Q82 6 120 6T158 46L200 66Q218 76 224 104L236 190L200 198L184 128V240H56V128L40 198L4 190L16 104Q22 76 40 66Z" fill="#15131f" stroke="${COL[l]}" stroke-width="4" stroke-linejoin="round"/><path d="M88 48Q90 18 120 18T152 48Q140 76 120 78Q100 76 88 48Z" fill="#05040a" stroke="${COL[l]}" stroke-width="3"/><path d="M106 76v34M134 76v34" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M78 188h84l14 34H64Z" fill="none" stroke="${COL[l]}" stroke-width="3"/><text x="120" y="142" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="30" fill="#fff">FANTASY</text><text x="120" y="172" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="28" fill="${COL[l]}">FMS</text></svg>`;
+function homeV(){const g=fant().g||{},keys=Object.keys(g);
+ return `${msgH()}<div class="fx-hero"><small>🎤 FREESTYLE</small><h1>FANTASY <span>FMS</span></h1></div>${hd('Mis ligas')}${keys.map(k=>{const l=k.slice(0,2).toLowerCase();return opt(LG[l][1],esc(g[k].name),'FMS '+LG[l][0],`fxOpen('${k}')`,COL[l])}).join('')||'<div class="fx-note">Todavía no estás en ninguna liga.</div>'}<button class="fx-go" onclick="fxTo('comp')">＋ Nueva liga</button>${isAdmin()?'<button class="fx-b" onclick="fxAdm()">🛠 Panel Fantasy</button>':''}`}
+function leagueV(c){const u=mine();if(!u)return homeV();const st=locked(c)?'🔒 Mercado cerrado':c.lock?'⏳ Cierra '+new Date(c.lock).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'🟢 Mercado abierto';
+ return `<div class="fx-lh"><button onclick="fxTo('home')" aria-label="Mis ligas">‹</button><div><b>FMS ${LG[F.l][0]} <span>${esc(u.name)}</span></b><small>Jornada ${c.j} · ${st}</small></div>${F.g.endsWith('GENERAL')?'':'<button onclick="fxTo(\'invite\')" aria-label="Invitar">👤＋</button>'}</div>${u.desc?`<small class="fx-desc">${esc(u.desc)}</small>`:''}
+ <div class="fx-tabs">${[['rank','📊','Clasificación'],['team','🎤','Equipo'],['market','💼','Mercado'],['act','📋','Actividad']].map(([k,ic,t])=>`<button class="${F.tab===k?'on':''}" onclick="fxTab('${k}')"><i>${ic}</i>${t}</button>`).join('')}</div>${msgH()}${{rank:rankV,team:teamV,market:marketV,act:actV}[F.tab](c)}`}
+function fantasyV(){if(F.A)listen(F.l);const c=cfg(),l=F.l;let b;
+ if(F.A&&isAdmin())b=`${hd('Panel Fantasy')}<div class="fx-chips">${Object.entries(LG).map(([k,v])=>`<button class="${k===l?'on':''}" onclick="fxAdmL('${k}')">${v[1]} ${v[0]}</button>`).join('')}</div>${msgH()}${admV()}`;
+ else if(!S.me)b=`${hd('Fantasy FMS')}<div class="fx-note">Inicia sesión para jugar.</div>`;
+ else if(F.s==='comp')b=hd('Elige tu FMS','home')+Object.entries(LG).map(([k,v])=>opt(v[1],'FMS '+v[0],'Crea o únete a una liga',`fxComp('${k}')`,COL[k])).join('');
+ else if(F.s==='mode')b=`${hd('FMS '+LG[l][0],'comp')}${opt('🏆','<em>Crea</em> una liga','Invita a tus amigos y compite contra ellos',"fxTo('new')")}${opt('🤝','<em>Únete</em> a un amigo','Entra con su código',"fxTo('join')")}${opt('🌎','<em>Compite</em> contra todos','Clasificación general','fxGeneral()','#4F7DFF')}`;
+ else if(F.s==='new')b=`${hd('Tu liga','mode')}${msgH()}<input class="fx-in" maxlength="30" placeholder="Nombre de la liga" value="${esc(F.name)}" oninput="S.fx.name=this.value"><textarea class="fx-in" rows="3" maxlength="200" placeholder="Descripción (opcional)" oninput="S.fx.desc=this.value">${esc(F.desc)}</textarea><button class="fx-go" onclick="fxCreate()">Continuar</button>`;
+ else if(F.s==='join')b=`${hd('Únete','mode')}${msgH()}<input class="fx-in fx-codein" maxlength="9" placeholder="ES-XXXXXX" value="${esc(F.code)}" oninput="S.fx.code=this.value"><button class="fx-go" onclick="fxJoin()">Entrar</button>`;
+ else if(F.s==='shirt')b=`${hd(esc(F.join.name),'home')}${msgH()}${hoodie(l)}<button class="fx-go" onclick="fxReceive()">Recibir equipo</button>`;
+ else if(F.s==='present'){const u=mine(),t=teamAt(u,c.j+1);b=`${hd('Presentación del equipo')}<div class="fx-who"><span class="fx-av">${esc(S.me.u.slice(0,1).toUpperCase())}</span><b>${esc(S.me.u)}</b></div>${bal(c,t.t,u.cash)}<div class="fx-pitch fx-deal">${t.t.map((id,i)=>`<div class="fx-slot ${t.c===id?'cap':''}" style="animation-delay:${i*.18}s">${card(c,mc(c,id))}</div>`).join('')}</div><button class="fx-go" onclick="${F.join&&F.join.own?"fxTo('invite')":`fxOpen('${F.g}')`}">Continuar</button>`}
+ else if(F.s==='invite')b=`${hd('Invita a tus amigos')}${msgH()}<div class="fx-code"><small>CÓDIGO DE ACCESO</small><b>${F.g}</b><div><button onclick="fxCopy()">Copiar</button><button onclick="fxShare()">Compartir ↗</button></div></div><button class="fx-go" onclick="fxOpen('${F.g}')">Continuar</button>`;
+ else if(F.s==='lg')b=leagueV(c);else b=homeV();
+ return `<div class="fx" style="--k:${F.s==='home'&&!F.A?'#C026D3':COL[l]}">${b}</div>`}
+window.fxAdmL=l=>{F.l=l;F.A=null;listen(l);if(F.cfg[l])fxAdm();else{F.msg='Cargando, abre el panel de nuevo.';F.s='home';R()}};
 VIEW.fantasy=fantasyV;
 const banner='<button class="fx-banner" onclick="fxGo()"><i>🏆</i><span><b>Fantasy FMS</b><small>Arma tu plantilla de 5</small></span><i>›</i></button>';
 const _nav=navH;navH=function(){let h=_nav.apply(this,arguments);const on=S.v==='fantasy';if(on)h=h.replace(/class="on"/g,'class=""').replace(/ aria-current="page"/g,'');
@@ -8672,6 +8701,21 @@ const css=`.fx{max-width:720px;margin:0 auto}.fx button,.fx input{font-family:in
 .fx-tb{margin-top:10px}.fx-tb .h,.fx-tb summary{display:grid;grid-template-columns:28px 1fr 46px 52px;gap:6px;padding:11px 9px;align-items:center;list-style:none}.fx-tb .h{font-size:11px;color:var(--mu)}.fx-tb i{font-style:normal}.fx-tb b{text-align:right}.fx-tb details{background:var(--cd);border-radius:12px;margin-bottom:5px}.fx-tb details.me{outline:2px solid var(--ac)}.fx-tb p{margin:0;padding:0 12px 11px;font-size:12px;color:var(--mu)}
 .fx-note,.fx-msg{margin:10px 0;padding:12px;border-radius:12px;background:var(--cd);text-align:center}.fx-box{margin-top:10px;padding:8px;border-radius:14px;border:1px solid var(--bd)}.fx .fx-sum{width:100%;display:flex;justify-content:space-between}.fx-box>label,.fx-res label{display:block;margin-top:8px;font-size:12px}.fx .fx-ck{display:flex;gap:6px;align-items:center}.fx-res{padding:10px 0;border-bottom:1px solid var(--bd)}.fx-res>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fx-ed{display:flex;gap:10px;margin-top:10px}.fx-ed>div{flex:1;display:grid;gap:5px}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+const css2=`.fx{--cd:#1a1830;--cd2:#242142;--bd:#34305c;--tx:#fff;--mu:#a7a3c7;--ac:var(--k);color:#fff;background:radial-gradient(circle at 110% 0,color-mix(in srgb,var(--k) 35%,transparent),transparent 45%),radial-gradient(circle at -20% 70%,#2a2350,transparent 50%),#07060f;border-radius:22px;padding:14px 12px 20px;min-height:70vh}.fx h1,.fx h2,.fx b,.fx strong{color:#fff}.fx button.on,.fx .fx-go{background:var(--k);color:#fff}.fx .fx-go{min-height:50px;font-size:16px;margin-top:16px}
+.fx-hero{padding:20px 16px;border-radius:18px;background:linear-gradient(120deg,#6D28D9,#DB2777)}.fx-hero h1{margin:0;font:900 38px/1 Impact,'Arial Black',sans-serif;letter-spacing:1px}.fx-hero span{color:#FDE047}
+.fx-hd{display:flex;align-items:center;gap:10px;margin:14px 0}.fx-hd h2{margin:0;font-size:23px}.fx .fx-hd button,.fx .fx-lh button{font-size:22px;padding:4px 13px}
+.fx .fx-opt{display:flex;align-items:center;width:100%;min-height:84px;margin-bottom:12px;padding:14px 16px;text-align:left;background:linear-gradient(100deg,#fff 70%,#e9e7f5);color:#111;border:0;border-left:6px solid var(--o);border-radius:12px}.fx-opt span{flex:1;min-width:0}.fx .fx-opt b{display:block;color:#111;font-size:18px}.fx-opt em{color:var(--o)}.fx .fx-opt small{color:#555;font-size:12px;font-weight:600}.fx-opt i{font-style:normal;font-size:34px}
+.fx .fx-in{width:100%;margin-bottom:10px;padding:15px;border:0;border-bottom:3px solid var(--k);border-radius:10px 10px 0 0;background:#242142;color:#fff;font-family:inherit;font-size:16px}.fx .fx-codein{text-align:center;text-transform:uppercase;font-size:24px;letter-spacing:3px}
+.fx-hoodie{display:block;width:85%;max-width:330px;margin:20px auto;filter:drop-shadow(0 18px 30px color-mix(in srgb,var(--k) 55%,transparent));animation:fxfl 3s ease-in-out infinite}@keyframes fxfl{50%{transform:translateY(-10px) rotate(1.5deg)}}@keyframes fxin{from{opacity:0;transform:translateY(30px) rotateY(90deg)}}.fx-deal .fx-slot{animation:fxin .6s both}html.no-anim .fx *{animation:none!important}
+.fx-who{display:flex;align-items:center;gap:12px;padding:10px 12px;background:#1a1830;border-radius:12px}.fx-bal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.fx-bal>div{padding:10px 12px;border-radius:12px;background:#1a1830}.fx-bal small{display:block;color:#a7a3c7}.fx-bal b{font-size:14px}
+.fx-pitch{padding:12px 8px;border-radius:18px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 22px,transparent 22px 44px),linear-gradient(180deg,#141126,color-mix(in srgb,var(--k) 35%,#141126))}.fx .fx-slot{background:#1d1a35}.fx-slot b{background:#fff;color:#111!important;border-radius:6px;width:100%;padding:3px}
+.fx-lh{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:3px solid var(--k)}.fx-lh div{flex:1;min-width:0;text-align:center}.fx-lh span{color:var(--k)}.fx-lh small{display:block;color:#a7a3c7}.fx-desc{display:block;margin-top:8px;text-align:center;color:#a7a3c7}
+.fx .fx-tabs{grid-template-columns:repeat(4,1fr)}.fx .fx-tabs button{display:flex;flex-direction:column;align-items:center;font-size:10.5px;gap:3px}.fx-tabs i{font-style:normal;font-size:18px}
+.fx-filter{display:flex;justify-content:space-between;margin-bottom:8px}.fx select{padding:10px 14px;border:0;border-radius:10px;background:#242142;color:#fff;font-weight:800}
+.fx-mem{margin-bottom:6px;border-radius:12px;background:#fff;color:#111;overflow:hidden}.fx-mem summary{display:grid;grid-template-columns:22px 44px 1fr auto;gap:10px;align-items:center;padding:12px 10px;list-style:none}.fx-mem i{font-style:normal;font-weight:900}.fx .fx-mem b{color:#111;display:block;overflow-wrap:anywhere}.fx-mem summary small{color:#777;display:block}.fx .fx-mem strong{color:#16a34a;font-size:24px;text-align:right}.fx-mem.me{outline:3px solid var(--k)}.fx-mem p{margin:0;padding:0 12px 12px;font-size:12px}
+.fx-av{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--k);color:#fff;font-weight:900}.fx-av em{position:absolute;top:-4px;left:-4px;color:#FACC15;font-style:normal}.fx-mini{display:flex;justify-content:space-around;gap:4px;padding:10px 4px;background:#1a1830;text-align:center}.fx-mini>div{flex:1;min-width:0}.fx-mini .fx-ph{width:46px;height:46px;margin:auto}.fx-mini small{color:#fff;overflow-wrap:anywhere}
+.fx-row .fx-ph{border:2px solid var(--k)}.fx .fx-row .buy{background:var(--k)}.fx-jh,.fx-mv{display:flex;justify-content:space-between;padding:6px}.fx-code{text-align:center;padding:30px 10px}.fx-code>b{display:block;margin:14px;font-size:32px;letter-spacing:3px}.fx-code div{display:flex;gap:10px;justify-content:center}`;
+const st2=document.createElement('style');st2.textContent=css2;document.head.appendChild(st2);
 try{R()}catch(e){}
 })();
 </script>
