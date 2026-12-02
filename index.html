@@ -8685,8 +8685,10 @@ const canHx=()=>!!(S.me&&(S.admin||S.hxOk));window.canHx=canHx;
 const F=()=>FB.fm,D=()=>FB.db,rref=c=>F().doc(D(),'hx_rooms',c);
 const gen=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=A[Math.floor(Math.random()*A.length)];return s};
 const num=x=>{const n=parseFloat(String(x==null?'':x).replace(',','.'));return isNaN(n)?null:n};
-const seasons=()=>{const m={};Object.keys(SEASON_OPTS).forEach(lg=>SEASON_OPTS[lg].forEach(o=>(m[o[0]]=m[o[0]]||[]).push(lg)));return Object.keys(m).sort((a,b)=>b-a).map(y=>[y,L.filter(l=>m[y].includes(l.i)).map(l=>l.i)])};
-function pick(){const s=seasons();if(!H.season||!s.some(x=>x[0]===H.season))H.season=s[0][0];const lgs=s.find(x=>x[0]===H.season)[1];if(!lgs.includes(H.lg))H.lg=lgs[0];return {s,lgs}}
+const hxLgs=()=>L.filter(l=>(SEASON_OPTS[l.i]||[]).length).map(l=>l.i);
+const hxSeas=lg=>(SEASON_OPTS[lg]||[]).map(o=>o[0]).sort((a,b)=>b-a);
+const hxSL=y=>y==='2021'?'2021/22':y;
+function pick(){const lgs=hxLgs();if(!H.lg||!lgs.includes(H.lg))H.lg=lgs[0];const s=hxSeas(H.lg);if(!H.season||!s.includes(H.season))H.season=s[0];return {s,lgs}}
 /* --- tabla: promedio del grupo, igual que Comunidad (directa 3/0 · réplica 2/1 · empate 1/1 · PTB desempata) --- */
 function table(vs){const B={};vs.forEach(v=>(B[v.bk]=B[v.bk]||[]).push(v));const T={};
  const add=n=>T[nrm(n)]=T[nrm(n)]||{n,pts:0,w:0,l:0,ptb:0,j:0};
@@ -8705,7 +8707,7 @@ window.hxJoin=async()=>{if(!canHx())return;const c=((document.getElementById('hx
  try{const d=await F().getDoc(rref(c));if(!d.exists()){H.err='No existe ningún grupo con ese código.';return R()}await F().setDoc(rref(c),{m:{[S.me.uid]:S.me.u||'?'}},{merge:true});setRoom({code:c,n:d.data().n||'Grupo'})}catch(e){H.err='No se pudo unir. ¿Publicaste las reglas nuevas de Firestore?';R()}};
 window.hxLeave=()=>{if(!confirm('¿Salir de este grupo? Tus votos subidos se quedan.'))return;H.room=null;try{localStorage.removeItem('vfms_hxroom')}catch(e){}R()};
 window.hxCopy=()=>{try{navigator.clipboard.writeText(H.room.code);H.msg='Código copiado: '+H.room.code}catch(e){H.msg='Código: '+H.room.code}R()};
-window.hxSeason=s=>{H.season=s;H.lg=null;H.up=null;R()};window.hxLg=l=>{H.lg=l;H.up=null;R()};
+window.hxSeason=s=>{H.season=s;H.up=null;R()};window.hxLg=l=>{H.lg=l;H.up=null;R()};
 async function load(){const k=H.season+'|'+H.lg;if(!H.room)return;H.loading=1;
  try{const q=await F().getDocs(F().query(F().collection(D(),'hx_rooms',H.room.code,'votes'),F().where('sl','==',k)));if(k===H.season+'|'+H.lg){H.votes=q.docs.map(d=>({id:d.id,...d.data()}));H.loaded=k}}
  catch(e){H.err='No se pudieron leer las votaciones. ¿Publicaste las reglas nuevas?';H.loaded=k}H.loading=0;R()}
@@ -8755,7 +8757,7 @@ function view(){const hero=`<div class="hxh"><h2>${IC} ${NAME}</h2><p>Todas las 
  const [a1,a2]=accentOf(l),mem=Object.values(H.members||{});
  const bl=Object.values(bats).map(g=>{const f=g[0],avg=x=>g.reduce((t,v)=>t+(nrm(v.a)===nrm(f.a)?v[x]:v[x==='ta'?'tb':'ta']),0)/g.length,mine=g.find(v=>v.uid===S.me.uid);
   return `<div class="hxb"><div><b>${esc(f.a)} vs ${esc(f.b)}</b><small>PTB medio ${fmt(Math.round(avg('ta')*10)/10)} – ${fmt(Math.round(avg('tb')*10)/10)} · ${g.length}/${mem.length||g.length} votaron: ${g.map(v=>esc(v.u)).join(', ')}</small></div>${mine?`<button onclick="hxDel('${esc(mine.id)}')" aria-label="Quitar mi voto">✕</button>`:''}</div>`}).join('');
- return hero+msg+`<div class="hxs">${s.map(x=>`<button class="hxc ${x[0]===H.season?'on':''}" style="--ac:${a1};--ac2:${a2}" onclick="hxSeason('${x[0]}')">${x[0]}</button>`).join('')}</div><div class="hxs">${lgs.map(i=>{const q=L.find(x=>x.i===i);return `<button class="hxc ${i===H.lg?'on':''}" style="--ac:${accentOf(q)[0]};--ac2:${accentOf(q)[1]}" onclick="hxLg('${i}')">${esc(q.n)}</button>`}).join('')}</div>
+ return hero+msg+`<div class="hxs">${lgs.map(i=>{const q=L.find(x=>x.i===i);return `<button class="hxc ${i===H.lg?'on':''}" style="--ac:${accentOf(q)[0]};--ac2:${accentOf(q)[1]}" onclick="hxLg('${i}')">${esc(q.n)}</button>`}).join('')}</div><div class="hxs">${s.map(y=>`<button class="hxc ${y===H.season?'on':''}" style="--ac:${a1};--ac2:${a2}" onclick="hxSeason('${y}')">${hxSL(y)}</button>`).join('')}</div>
  <div class="clg" style="--lc:${a1};--ac:${a1};--ac2:${a2}"><div class="clh"><b>${esc(l.n)} · ${H.season}</b><span>${Object.keys(bats).length} batallas · ${voters} ${voters===1?'votante':'votantes'}</span></div>${rows.length?tablaHTML(rows,l,{noTags:true}):`<div class="card mu" style="text-align:center">${H.loaded===k?'Todavía no hay votaciones en esta temporada. ¡Sube la primera!':'Cargando…'}</div>`}</div>
  <div class="cnote">Promedio de las votaciones del grupo · Directa 3-0 · Réplica 2-1 · Empate 1-1 · el PTB desempata.</div><div style="--ac:${a1};--ac2:${a2}">${upH()}</div>${bl?`<div class="sec"><span>Batallas de esta temporada</span></div><div class="card" style="padding:0">${bl}</div>`:''}`}
 /* --- enganche con la página --- */
