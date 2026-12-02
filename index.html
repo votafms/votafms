@@ -5386,7 +5386,7 @@ const _adminV1=adminV;
 adminV=function(){let h=_adminV1();if(!isAdmin())return h;
  if(S.collabs===undefined){S.collabs=null;B.listCollabs().then(l=>{S.collabs=l;R()}).catch(()=>{S.collabs=[];R()})}
  const L2=S.collabs;
- const box=`<div class="sec"><span>Colaboradores de videos</span><span>${L2?L2.length:'…'}</span></div><div class="card"><div class="mu" style="margin:0 0 10px">Dale acceso a alguien de confianza solo para <b>añadir y corregir links de videos</b>. No puede ver ni cambiar nada más de la página. Con los botones de cada colaborador puedes darle también <b>Calendario</b> o <b>Editor</b> (modo editor aparte: sus propias ligas, sin tocar la página).</div><input id="cbu" placeholder="Nombre de usuario (ej: gazirfan)" autocapitalize="none" autocomplete="off"><button class="btn sm" style="width:100%" onclick="collabAdd()">Dar acceso</button>${S.collabMsg?`<div class="mu" style="margin-top:8px">${esc(S.collabMsg)}</div>`:''}</div>${L2&&L2.length?L2.map(c=>`<div class="card row" style="align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:140px"><b>@${esc(c.u||c.uid)}</b><div class="mu" style="font-size:12px">Desde ${c.ts?new Date(c.ts).toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'}):'—'}</div></div><button class="btn s sm" style="margin:0 6px 0 0" onclick="collabCal('${esc(c.uid)}',${c.cal?0:1})">${c.cal?'Calendario ✓':'Calendario'}</button><button class="btn s sm" style="margin:0 6px 0 0" onclick="collabEd('${esc(c.uid)}',${c.ed?0:1})">${c.ed?'Editor ✓':'Editor'}</button><button class="btn s sm" style="margin:0 6px 0 0" onclick="collabBd('${esc(c.uid)}',${c.bd?0:1})">${c.bd?'Micrófono ✓':'Micrófono'}</button><button class="btn s sm" style="margin:0;color:#FF6B7A" onclick="collabDel('${esc(c.uid)}')">Quitar</button></div>`).join(''):''}`;
+ const box=`<div class="sec"><span>Colaboradores de videos</span><span>${L2?L2.length:'…'}</span></div><div class="card"><div class="mu" style="margin:0 0 10px">Dale acceso a alguien de confianza solo para <b>añadir y corregir links de videos</b>. No puede ver ni cambiar nada más de la página. Con los botones de cada colaborador puedes darle también <b>Calendario</b> o <b>Editor</b> (modo editor aparte: sus propias ligas, sin tocar la página).</div><input id="cbu" placeholder="Nombre de usuario (ej: gazirfan)" autocapitalize="none" autocomplete="off"><button class="btn sm" style="width:100%" onclick="collabAdd()">Dar acceso</button>${S.collabMsg?`<div class="mu" style="margin-top:8px">${esc(S.collabMsg)}</div>`:''}</div>${L2&&L2.length?L2.map(c=>`<div class="card row" style="align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:140px"><b>@${esc(c.u||c.uid)}</b><div class="mu" style="font-size:12px">Desde ${c.ts?new Date(c.ts).toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'}):'—'}</div></div><button class="btn s sm" style="margin:0 6px 0 0" onclick="collabCal('${esc(c.uid)}',${c.cal?0:1})">${c.cal?'Calendario ✓':'Calendario'}</button><button class="btn s sm" style="margin:0 6px 0 0" onclick="collabEd('${esc(c.uid)}',${c.ed?0:1})">${c.ed?'Editor ✓':'Editor'}</button><button class="btn s sm" style="margin:0 6px 0 0" onclick="collabBd('${esc(c.uid)}',${c.bd?0:1})">${c.bd?'Micrófono ✓':'Micrófono'}</button><button class="btn s sm" style="margin:0 6px 0 0" onclick="collabHx('${esc(c.uid)}',${c.hx?0:1})">${c.hx?HX_NAME+' ✓':HX_NAME}</button><button class="btn s sm" style="margin:0;color:#FF6B7A" onclick="collabDel('${esc(c.uid)}')">Quitar</button></div>`).join(''):''}`;
  return h.replace('<div class="sec"><span>Comentarios de usuarios</span>',box+'<div class="sec"><span>Comentarios de usuarios</span>')};
 async function collabAdd(){if(!isAdmin())return;const un=((document.getElementById('cbu')||{}).value||'').trim().toLowerCase().replace(/^@/,'');
  if(!/^[a-z0-9._]{3,20}$/.test(un)){S.collabMsg='Escribe un nombre de usuario válido.';return R()}
@@ -8666,6 +8666,106 @@ limApplyAll();try{R()}catch(e){}later();
 .pv-h{margin:18px 4px 8px;font-size:16px;font-weight:900}.pv-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.pv-t{display:flex;align-items:center;gap:10px;min-width:0;padding:14px 12px;border-radius:16px;background:var(--cd);border:1px solid var(--bd);color:var(--tx);font-family:inherit;text-align:left;cursor:pointer}.pv-t>i{font-style:normal;font-size:26px;flex:none}.pv-t span{min-width:0}.pv-t small{display:block;font-size:12px;color:var(--mu)}.pv-t b{font-size:15px;overflow-wrap:anywhere}.pv-a{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:0 0 12px}.pv .nxvit{margin:0}.pv-t .coin{display:block;width:28px;height:28px}.nxsl>div,.nxpk button>div{min-width:0;width:100%}.nxsl .alk-rr,.nxpk .alk-rr{font-size:11px;letter-spacing:0;padding:2px 4px}.nxsl .alk-lgi,.nxpk .alk-lgi{width:18px;height:18px}.nxsl .alk,.nxpk .alk{zoom:.55;width:100%;min-width:0;max-width:100%;margin:0}</style>
 <style>.rarb::before,.rarb::after,.raro button::before,.raro button::after{display:none!important}.rarf{margin:8px 0 12px}.rarb,.raro button{padding:9px 14px;border-radius:12px;border:2px solid var(--rc);background:var(--cd);color:var(--tx);font-family:inherit;font-weight:800;font-size:13px;cursor:pointer}.rarb{width:100%}.raro{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.raro button{flex:1 0 28%}.raro button.on{background:var(--rc);color:#111}
 .ov .sh.nxsh{display:flex;flex-direction:column;gap:6px;height:85vh;max-height:85vh;overflow:hidden}.nxsh>*{flex:none}.nxsh .alq{width:100%}.nxsh .rarf{margin:0}.nxsh .nxpk{flex:1 1 0;min-height:0;overflow-y:auto;align-content:start;margin:4px 0}.nxbt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nxbt .btn{margin:0}</style>
+<style id="hxcss">.seg.cm4{display:flex}.seg.cm4 button{flex:1 0 auto;white-space:nowrap}
+.hxh{border-radius:22px;padding:18px;background:linear-gradient(135deg,#F59E0B,#EF4444 55%,#7C3AED);color:#fff;margin:0 0 14px}.hxh h2{margin:0;font-size:22px;font-weight:900}.hxh p{margin:4px 0 0;font-size:13px;opacity:.93}
+.hxcode{display:inline-flex;gap:8px;align-items:center;margin:10px 8px 0 0;padding:7px 13px;border-radius:999px;background:rgba(0,0,0,.32);font-weight:900;letter-spacing:2px;border:0;color:#fff;font-family:inherit;font-size:14px;cursor:pointer}
+.hxs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}.hxs::-webkit-scrollbar{display:none}
+.hxc{flex:0 0 auto;padding:9px 15px;border-radius:999px;border:1px solid var(--bd);background:var(--cd);color:var(--tx);font:inherit;font-weight:800;font-size:13px;cursor:pointer}.hxc.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#111;border-color:transparent}
+.hxup{width:100%;padding:16px;border-radius:18px;border:2px dashed var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--cd));color:var(--tx);font:inherit;font-weight:900;font-size:15px;cursor:pointer;margin:12px 0}
+.hxr{display:grid;gap:8px;padding:12px;border:1px solid var(--bd);border-radius:16px;background:var(--cd);margin-bottom:8px}.hxr .g2{display:grid;grid-template-columns:1fr 84px;gap:8px}.hxr input{width:100%;min-width:0}.hxr .sg{display:flex;gap:6px;flex-wrap:wrap}
+.hxm{padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--ac) 14%,var(--cd));font-size:13px;font-weight:700;margin:0 0 12px}.hxm.e{background:color-mix(in srgb,#EF4444 18%,var(--cd))}
+.hxb{display:flex;align-items:center;gap:10px;padding:11px 14px}.hxb+.hxb{border-top:1px solid var(--bd)}.hxb>div{flex:1;min-width:0;font-size:13px}.hxb b{display:block;font-size:14px}.hxb small{color:var(--mu)}.hxb button{border:0;background:none;color:var(--mu);font-size:16px;cursor:pointer}
+</style>
+<script id="hxjs">
+(function(){
+const NAME='Salón de la Historia',IC='🏛️';window.HX_NAME=NAME;
+const H={room:null,members:{},season:null,lg:null,votes:[],loaded:'',loading:0,up:null,msg:'',err:''};
+try{const r=JSON.parse(localStorage.getItem('vfms_hxroom')||'null');if(r&&r.code)H.room=r}catch(e){}
+const canHx=()=>!!(S.me&&(S.admin||S.hxOk));window.canHx=canHx;
+const F=()=>FB.fm,D=()=>FB.db,rref=c=>F().doc(D(),'hx_rooms',c);
+const gen=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=A[Math.floor(Math.random()*A.length)];return s};
+const num=x=>{const n=parseFloat(String(x==null?'':x).replace(',','.'));return isNaN(n)?null:n};
+const seasons=()=>{const m={};Object.keys(SEASON_OPTS).forEach(lg=>SEASON_OPTS[lg].forEach(o=>(m[o[0]]=m[o[0]]||[]).push(lg)));return Object.keys(m).sort((a,b)=>b-a).map(y=>[y,L.filter(l=>m[y].includes(l.i)).map(l=>l.i)])};
+function pick(){const s=seasons();if(!H.season||!s.some(x=>x[0]===H.season))H.season=s[0][0];const lgs=s.find(x=>x[0]===H.season)[1];if(!lgs.includes(H.lg))H.lg=lgs[0];return {s,lgs}}
+/* --- tabla: promedio del grupo, igual que Comunidad (directa 3/0 · réplica 2/1 · empate 1/1 · PTB desempata) --- */
+function table(vs){const B={};vs.forEach(v=>(B[v.bk]=B[v.bk]||[]).push(v));const T={};
+ const add=n=>T[nrm(n)]=T[nrm(n)]||{n,pts:0,w:0,l:0,ptb:0,j:0};
+ Object.values(B).forEach(g=>{const f=g[0];if(nrm(f.a)===nrm(f.b))return;const A=add(f.a),Z=add(f.b),ka=nrm(f.a);let sa=0,sb=0,wa=0,wb=0,d=0,r=0;
+  g.forEach(v=>{const fl=nrm(v.a)!==ka;sa+=fl?v.tb:v.ta;sb+=fl?v.ta:v.tb;const w=v.w==='a'?(fl?'b':'a'):v.w==='b'?(fl?'a':'b'):'';if(w==='a')wa++;else if(w==='b')wb++;v.k==='r'?r++:d++});
+  const n=g.length,pa=sa/n,pb=sb/n;A.j++;Z.j++;A.ptb+=pa;Z.ptb+=pb;
+  const w=wa!==wb?(wa>wb?'a':'b'):pa!==pb?(pa>pb?'a':'b'):'';if(!w){A.pts++;Z.pts++;return}
+  const W=w==='a'?A:Z,Q=w==='a'?Z:A,dir=d>r;W.w++;W.pts+=dir?3:2;Q.l++;Q.pts+=dir?0:1});
+ return Object.values(T).sort((x,y)=>y.pts-x.pts||y.w-x.w||y.ptb-x.ptb||x.n.localeCompare(y.n))}
+/* --- grupo (sala con código) --- */
+function setRoom(r){H.room=r;H.loaded='';H.votes=[];H.err='';try{localStorage.setItem('vfms_hxroom',JSON.stringify(r))}catch(e){}loadRoom();R()}
+async function loadRoom(){try{const d=await F().getDoc(rref(H.room.code));if(d.exists()){H.members=d.data().m||{};H.room.n=d.data().n||H.room.n;R()}}catch(e){}}
+window.hxMake=async()=>{if(!canHx())return;const n=((document.getElementById('hxn')||{}).value||'').trim().slice(0,24)||'Nuestro grupo',c=gen();
+ try{await F().setDoc(rref(c),{n,o:S.me.uid,m:{[S.me.uid]:S.me.u||'?'},ts:Date.now()});setRoom({code:c,n})}catch(e){H.err='No se pudo crear el grupo. ¿Publicaste las reglas nuevas de Firestore?';R()}};
+window.hxJoin=async()=>{if(!canHx())return;const c=((document.getElementById('hxj')||{}).value||'').trim().toUpperCase();if(c.length<4){H.err='Escribe el código del grupo.';return R()}
+ try{const d=await F().getDoc(rref(c));if(!d.exists()){H.err='No existe ningún grupo con ese código.';return R()}await F().setDoc(rref(c),{m:{[S.me.uid]:S.me.u||'?'}},{merge:true});setRoom({code:c,n:d.data().n||'Grupo'})}catch(e){H.err='No se pudo unir. ¿Publicaste las reglas nuevas de Firestore?';R()}};
+window.hxLeave=()=>{if(!confirm('¿Salir de este grupo? Tus votos subidos se quedan.'))return;H.room=null;try{localStorage.removeItem('vfms_hxroom')}catch(e){}R()};
+window.hxCopy=()=>{try{navigator.clipboard.writeText(H.room.code);H.msg='Código copiado: '+H.room.code}catch(e){H.msg='Código: '+H.room.code}R()};
+window.hxSeason=s=>{H.season=s;H.lg=null;H.up=null;R()};window.hxLg=l=>{H.lg=l;H.up=null;R()};
+async function load(){const k=H.season+'|'+H.lg;if(!H.room)return;H.loading=1;
+ try{const q=await F().getDocs(F().query(F().collection(D(),'hx_rooms',H.room.code,'votes'),F().where('sl','==',k)));if(k===H.season+'|'+H.lg){H.votes=q.docs.map(d=>({id:d.id,...d.data()}));H.loaded=k}}
+ catch(e){H.err='No se pudieron leer las votaciones. ¿Publicaste las reglas nuevas?';H.loaded=k}H.loading=0;R()}
+/* --- subir votación: captura -> IA lee -> revisas -> guardas --- */
+const PROMPT='Esta captura muestra el resultado de una votación de batallas de freestyle (FMS). Devuelve SOLO un JSON: una lista con un objeto por batalla visible: {"a":"nombre del MC 1","b":"nombre del MC 2","ta":puntos totales (PTB) del MC 1,"tb":puntos totales (PTB) del MC 2,"k":"d" si el ganador fue directo o "r" si fue en réplica (o empate de puntos decidido en réplica),"w":"a" o "b" según quién ganó}. Usa punto decimal. Si algo no se lee, omite esa batalla. No inventes nada.';
+const shrink=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const s=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85).split(',')[1])};i.onerror=no;i.src=u});
+window.hxUp=()=>{H.up={rows:[],busy:false,err:''};R()};window.hxCancel=()=>{H.up=null;R()};
+window.hxFiles=async fs=>{if(!fs||!fs.length||!H.up)return;H.up.busy=true;H.up.err='';R();
+ try{const parts=[];for(const f of [...fs].slice(0,6))parts.push({inlineData:{mimeType:'image/jpeg',data:await shrink(f)}});parts.push({text:PROMPT});
+  const {ai,aim}=await iaGetAI();let txt='',last=null;
+  for(let k=0;k<IA_MODELS.length;k++){const i=(_iaMi+k)%IA_MODELS.length;
+   try{const m=aim.getGenerativeModel(ai,{model:IA_MODELS[i],generationConfig:{temperature:0,responseMimeType:'application/json'}});const r=await Promise.race([m.generateContent({contents:[{role:'user',parts}]}),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),45000))]);txt=String(r.response.text()||'');_iaMi=i;break}
+   catch(e){last=e;if(!/404|no longer available|not found|not supported/i.test(String(e&&e.message||e)))throw e}}
+  if(!txt)throw last||new Error('vacío');
+  let j=JSON.parse(txt.replace(/```json|```/g,'').trim());if(!Array.isArray(j))j=j.batallas||j.battles||[j];
+  const rows=j.map(x=>({a:String(x.a||'').trim(),b:String(x.b||'').trim(),ta:num(x.ta),tb:num(x.tb),k:x.k==='r'?'r':'d',w:x.w==='a'||x.w==='b'?x.w:''})).filter(x=>x.a&&x.b&&x.ta!=null&&x.tb!=null);
+  rows.forEach(r=>{if(!r.w&&r.ta!==r.tb)r.w=r.ta>r.tb?'a':'b'});
+  if(!rows.length)H.up.err='No pude leer batallas en la captura. Prueba con otra o añádelas a mano.';H.up.rows=H.up.rows.concat(rows)}
+ catch(e){console.error(e);H.up.err='No se pudo leer la captura. Puedes añadir la batalla a mano.'}
+ H.up.busy=false;R()};
+window.hxAdd=()=>{H.up.rows.push({a:'',b:'',ta:null,tb:null,k:'d',w:''});R()};
+window.hxRow=(i,f,v)=>{const r=H.up.rows[i];r[f]=(f==='ta'||f==='tb')?num(v):v;if((f==='ta'||f==='tb')&&r.ta!=null&&r.tb!=null&&r.ta!==r.tb)r.w=r.ta>r.tb?'a':'b'};
+window.hxSet=(i,f,v)=>{H.up.rows[i][f]=v;R()};window.hxDrop=i=>{H.up.rows.splice(i,1);R()};
+window.hxSave=async()=>{const u=H.up;if(!u||u.busy)return;const rows=u.rows.filter(r=>r.a.trim()&&r.b.trim()&&r.ta!=null&&r.tb!=null);
+ if(!rows.length){u.err='Añade al menos una batalla con los dos nombres y los PTB.';return R()}
+ if(rows.some(r=>!r.w)){u.err='Hay empates de PTB: marca quién ganó en la réplica.';return R()}
+ u.busy=true;R();const sl=H.season+'|'+H.lg;
+ try{await Promise.all(rows.map(r=>{const a=r.a.trim().slice(0,30),b=r.b.trim().slice(0,30),bk=[nrm(a),nrm(b)].sort().join('-').replace(/[^a-z0-9-]/g,'')||'x';
+   return F().setDoc(F().doc(D(),'hx_rooms',H.room.code,'votes',S.me.uid+'__'+H.season+'_'+H.lg+'__'+bk),{uid:S.me.uid,u:S.me.u||'?',sl,bk,a,b,ta:r.ta,tb:r.tb,k:r.k,w:r.w,ts:Date.now()})}));
+  H.msg='✓ Se subieron '+rows.length+(rows.length===1?' batalla':' batallas')+'. La tabla ya se actualizó.';H.up=null;await load()}
+ catch(e){u.busy=false;u.err='No se pudo guardar. ¿Publicaste las reglas nuevas de Firestore?';R()}};
+window.hxDel=async id=>{if(!confirm('¿Quitar tu votación de esta batalla?'))return;try{await F().deleteDoc(F().doc(D(),'hx_rooms',H.room.code,'votes',id));H.votes=H.votes.filter(v=>v.id!==id)}catch(e){H.err='No se pudo quitar.'}R()};
+/* --- pantalla --- */
+function upH(){const u=H.up;if(!u)return `<button class="hxup" onclick="hxUp()">📸 Subir mi votación de esta temporada</button>`;
+ return `<div class="card"><b style="font-size:16px">📸 Sube tu votación</b><div class="mu" style="margin:4px 0 10px;font-size:12.5px">Sube una o varias capturas del resultado de tus votos. La IA lee los MCs, el PTB de cada uno y si fue directa o réplica; tú lo revisas y guardas.</div>
+ <input type="file" id="hxf" accept="image/*" multiple hidden onchange="hxFiles(this.files);this.value=''"><div class="sg" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" ${u.busy?'disabled':''} onclick="document.getElementById('hxf').click()">${u.busy?'Leyendo…':'🖼️ Elegir capturas'}</button><button class="btn s sm" ${u.busy?'disabled':''} onclick="hxAdd()">＋ A mano</button></div>
+ ${u.err?`<div class="hxm e" style="margin-top:10px">${esc(u.err)}</div>`:''}
+ <div style="margin-top:12px">${u.rows.map((r,i)=>`<div class="hxr"><div class="g2"><input value="${esc(r.a)}" placeholder="MC 1" onchange="hxRow(${i},'a',this.value)"><input value="${r.ta==null?'':r.ta}" inputmode="decimal" placeholder="PTB" onchange="hxRow(${i},'ta',this.value);R()"></div><div class="g2"><input value="${esc(r.b)}" placeholder="MC 2" onchange="hxRow(${i},'b',this.value)"><input value="${r.tb==null?'':r.tb}" inputmode="decimal" placeholder="PTB" onchange="hxRow(${i},'tb',this.value);R()"></div>
+ <div class="sg"><button class="hxc ${r.k==='d'?'on':''}" onclick="hxSet(${i},'k','d')">Directa</button><button class="hxc ${r.k==='r'?'on':''}" onclick="hxSet(${i},'k','r')">Réplica</button><button class="hxc ${r.w==='a'?'on':''}" onclick="hxSet(${i},'w','a')">Gana ${esc(r.a||'MC 1')}</button><button class="hxc ${r.w==='b'?'on':''}" onclick="hxSet(${i},'w','b')">Gana ${esc(r.b||'MC 2')}</button><button class="hxc" onclick="hxDrop(${i})">🗑</button></div></div>`).join('')}</div>
+ <div style="display:flex;gap:8px;margin-top:6px"><button class="btn" style="flex:1" ${u.busy||!u.rows.length?'disabled':''} onclick="hxSave()">Guardar ${u.rows.length||''}</button><button class="btn s" onclick="hxCancel()">Cancelar</button></div></div>`}
+function view(){const hero=`<div class="hxh"><h2>${IC} ${NAME}</h2><p>Todas las batallas de la historia de FMS, votadas por nuestro grupo.</p>${H.room?`<button class="hxcode" onclick="hxCopy()">${esc(H.room.n)} · ${esc(H.room.code)} 📋</button><button class="hxcode" style="letter-spacing:0" onclick="hxLeave()">Salir</button>`:''}</div>`;
+ if(!S.me)return hero+'<div class="card mu">Inicia sesión para entrar.</div>';if(!canHx())return hero+'<div class="card mu">No tienes acceso a este apartado todavía. Pídele permiso al administrador.</div>';
+ const msg=(H.msg?`<div class="hxm">${esc(H.msg)}</div>`:'')+(H.err?`<div class="hxm e">${esc(H.err)}</div>`:'');H.msg='';
+ if(!H.room)return hero+msg+`<div class="card"><b>Crear un grupo</b><div class="mu" style="margin:4px 0 10px;font-size:12.5px">Te damos un código para que los demás se unan y suban sus votaciones.</div><input id="hxn" maxlength="24" placeholder="Nombre del grupo (ej: Los 4)"><button class="btn" style="width:100%;margin-top:8px" onclick="hxMake()">Crear grupo</button></div><div class="card"><b>Unirme con un código</b><input id="hxj" maxlength="8" autocapitalize="characters" placeholder="CÓDIGO" style="margin-top:8px;text-transform:uppercase;letter-spacing:3px"><button class="btn s" style="width:100%;margin-top:8px" onclick="hxJoin()">Unirme</button></div>`;
+ const {s,lgs}=pick(),k=H.season+'|'+H.lg;if(H.loaded!==k&&!H.loading)setTimeout(load,0);if(!H.members||!Object.keys(H.members).length)setTimeout(loadRoom,0);
+ const l=L.find(x=>x.i===H.lg)||L[0],vs=H.loaded===k?H.votes:[],rows=table(vs),voters=new Set(vs.map(v=>v.uid)).size,bats={};vs.forEach(v=>(bats[v.bk]=bats[v.bk]||[]).push(v));
+ const [a1,a2]=accentOf(l),mem=Object.values(H.members||{});
+ const bl=Object.values(bats).map(g=>{const f=g[0],avg=x=>g.reduce((t,v)=>t+(nrm(v.a)===nrm(f.a)?v[x]:v[x==='ta'?'tb':'ta']),0)/g.length,mine=g.find(v=>v.uid===S.me.uid);
+  return `<div class="hxb"><div><b>${esc(f.a)} vs ${esc(f.b)}</b><small>PTB medio ${fmt(Math.round(avg('ta')*10)/10)} – ${fmt(Math.round(avg('tb')*10)/10)} · ${g.length}/${mem.length||g.length} votaron: ${g.map(v=>esc(v.u)).join(', ')}</small></div>${mine?`<button onclick="hxDel('${esc(mine.id)}')" aria-label="Quitar mi voto">✕</button>`:''}</div>`}).join('');
+ return hero+msg+`<div class="hxs">${s.map(x=>`<button class="hxc ${x[0]===H.season?'on':''}" style="--ac:${a1};--ac2:${a2}" onclick="hxSeason('${x[0]}')">${x[0]}</button>`).join('')}</div><div class="hxs">${lgs.map(i=>{const q=L.find(x=>x.i===i);return `<button class="hxc ${i===H.lg?'on':''}" style="--ac:${accentOf(q)[0]};--ac2:${accentOf(q)[1]}" onclick="hxLg('${i}')">${esc(q.n)}</button>`}).join('')}</div>
+ <div class="clg" style="--lc:${a1};--ac:${a1};--ac2:${a2}"><div class="clh"><b>${esc(l.n)} · ${H.season}</b><span>${Object.keys(bats).length} batallas · ${voters} ${voters===1?'votante':'votantes'}</span></div>${rows.length?tablaHTML(rows,l,{noTags:true}):`<div class="card mu" style="text-align:center">${H.loaded===k?'Todavía no hay votaciones en esta temporada. ¡Sube la primera!':'Cargando…'}</div>`}</div>
+ <div class="cnote">Promedio de las votaciones del grupo · Directa 3-0 · Réplica 2-1 · Empate 1-1 · el PTB desempata.</div><div style="--ac:${a1};--ac2:${a2}">${upH()}</div>${bl?`<div class="sec"><span>Batallas de esta temporada</span></div><div class="card" style="padding:0">${bl}</div>`:''}`}
+/* --- enganche con la página --- */
+const _cs=comSeg;comSeg=function(on){const h=_cs(on);if(!canHx())return h;return h.replace(/<button class="[^"]*" onclick="comTab\('search'\)">/,m=>`<button class="${on==='hx'?'on':''}" onclick="comTab('hx')">${IC} Historia</button>`+m)};
+const _cv=comunidadV;comunidadV=function(){if(S.commTab==='hx'&&canHx())return `<h1 class="pg">Comunidad</h1>${comSeg('hx')}${view()}`;return _cv()};
+B.getHx=async uid=>{try{const d=await F().getDoc(F().doc(D(),'collabs',uid));return d.exists()&&!!d.data().hx}catch(e){return false}};
+const _sm=setMe;setMe=function(uid,prof){S.hxOk=false;const r=_sm(uid,prof);try{B.getHx(uid).then(v=>{if(S.me&&S.me.uid===uid&&v!==S.hxOk){S.hxOk=v;R()}})}catch(e){}return r};
+window.collabHx=async(uid,v)=>{if(!isAdmin())return;try{await F().setDoc(F().doc(D(),'collabs',uid),{hx:!!v},{merge:true});const c=(S.collabs||[]).find(x=>x.uid===uid);if(c)c.hx=!!v;S.collabMsg=v?'Ahora puede entrar al '+NAME+'.':'Ya no puede entrar al '+NAME+'.'}catch(e){S.collabMsg='No se pudo cambiar el permiso. ¿Publicaste las reglas nuevas?'}R()};
+})();
+</script>
 </body></html>
 
 
