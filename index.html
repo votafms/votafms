@@ -8760,6 +8760,11 @@ function view(){const hero=`<div class="hxh"><h2>${IC} ${NAME}</h2><p>Todas las 
  <div class="cnote">Promedio de las votaciones del grupo · Directa 3-0 · Réplica 2-1 · Empate 1-1 · el PTB desempata.</div><div style="--ac:${a1};--ac2:${a2}">${upH()}</div>${bl?`<div class="sec"><span>Batallas de esta temporada</span></div><div class="card" style="padding:0">${bl}</div>`:''}`}
 /* --- enganche con la página --- */
 window.hxOpen=()=>{if(!canHx())return;go('hx')};
+{const _hh=VIEW.home;VIEW.home=function(){const h=_hh();try{if(!canHx())return h;
+ const card=`<button class="card libre" onclick="hxOpen()"><div class="row"><div class="lbi">${IC}</div><div style="flex:1;min-width:0"><b style="font-size:16px">${NAME}</b><div class="mu">Vota todas las batallas de la historia con tu grupo.</div></div></div></button>`;
+ const i=h.indexOf("onclick=\"go('mle')\"");
+ if(i>=0){const j=h.indexOf('</button>',i);if(j>=0)return h.slice(0,j+9)+card+h.slice(j+9)}
+ const mk='<div class="sec"><span>Ligas</span>';return h.includes(mk)?h.replace(mk,card+mk):card+h}catch(e){return h}}}
 VIEW.hx=function(){return `<button class="back" onclick="go('perfil')">${ico('back',18)} Perfil</button>`+view()};
 B.getHx=async uid=>{try{const d=await F().getDoc(F().doc(D(),'collabs',uid));return d.exists()&&!!d.data().hx}catch(e){return false}};
 const _sm=setMe;setMe=function(uid,prof){S.hxOk=false;const r=_sm(uid,prof);try{B.getHx(uid).then(v=>{if(S.me&&S.me.uid===uid&&v!==S.hxOk){S.hxOk=v;R()}})}catch(e){}return r};
