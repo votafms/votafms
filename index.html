@@ -2488,7 +2488,7 @@ function rkQueue(uid){if(S.rkc[uid])return;S.rkc[uid]={n:null};_rkQ.push(uid);rk
 function rkPump(){while(_rkRun<5&&_rkQ.length){const uid=_rkQ.shift();_rkRun++;B.votesOfUser(uid).then(v=>{S.rkc[uid]={n:rankInfo(splitDups(v).keep).n,at:Date.now()}}).catch(()=>{S.rkc[uid]={n:null}}).finally(()=>{_rkRun--;clearTimeout(_rkT);_rkT=setTimeout(()=>{if(S.v==='search')ulRefresh();else if(S.v==='comunidad')R()},250);rkPump()})}}
 function rkN(x){if(S.me&&x.uid===S.me.uid){if(S.myVotes)return rankInfo(S.myVotes).n;return x.rv===RANK_V?(x.rp||0):(S.me.rp||0)}
  if(x.rv===RANK_V||typeof x.rp==='number')return x.rp||0;const c=S.rkc[x.uid];if(c&&c.n!=null)return c.n;rkQueue(x.uid);return 0}
-const nk=()=>({libre:'home',home:'home',lg:'home',vote:'home',res:'home',cal:'cal',search:'comunidad',user:'comunidad',vd:S.vb==='perfil'?'perfil':'comunidad',perfil:'perfil',album:'album',tienda:'perfil',admin:'perfil',editor:'perfil',comunidad:'comunidad',ia:'ia'})[S.v]||'home';
+const nk=()=>({libre:'home',home:'home',lg:'home',vote:'home',res:'home',cal:'cal',search:'comunidad',user:'comunidad',vd:S.vb==='perfil'?'perfil':'comunidad',perfil:'perfil',album:'album',tienda:'perfil',admin:'perfil',editor:'perfil',hx:'perfil',comunidad:'comunidad',ia:'ia'})[S.v]||'home';
 /* ===== Monedas y tienda =====
    Las monedas se calculan con tus votos de liga (una vez por batalla): World Series 100, Internacional 90, España 85 y las demás 80.
    No cuentan Batalla libre ni Modo editor. Lo gastado y lo comprado se guarda en tu perfil (campo «shop»). */
@@ -3773,7 +3773,7 @@ function perfilV(){
  <label class="f">Sobre mí</label><textarea id="pf-a" rows="3" oninput="S.draftA=this.value">${esc(S.draftA!=null?S.draftA:(m.a||''))}</textarea><button class="btn sm" style="width:100%;justify-content:center" onclick="saveProf()">Guardar cambios</button></div>
  ${H('Nombre')}${nameCardH()}${H('Apariencia')}<button class="pfap" onclick="S.pfAp=!S.pfAp;R()"><span><b>🎨 Colores y diseños</b></span><i>${S.pfAp?'▴':'▾'}</i></button>${S.pfAp?themeCardH()+designCardH():''}`}
  else{
-  body=`${H('Privacidad')}${presToggleH()}${isAdmin()||canEd()?H('Herramientas'):''}${isAdmin()?`<button class="btn" onclick="go('admin')">🛠 Panel de administrador</button>`:''}${canEd()?`<button class="btn" onclick="edOpen()">🎨 Modo editor</button>`:''}
+  body=`${H('Privacidad')}${presToggleH()}${isAdmin()||canEd()||(window.canHx&&canHx())?H('Herramientas'):''}${isAdmin()?`<button class="btn" onclick="go('admin')">🛠 Panel de administrador</button>`:''}${canEd()?`<button class="btn" onclick="edOpen()">🎨 Modo editor</button>`:''}${window.canHx&&canHx()?`<button class="btn" onclick="hxOpen()">${window.HX_IC||'🏛️'} ${window.HX_NAME||'Salón de la Historia'}</button>`:''}
  ${H('Sesión')}<button class="btn s" onclick="switchAccount()">🔄 Cambiar de cuenta</button><button class="btn s" onclick="logout()">${ico('logout',18)} Cerrar sesión</button>${supportH()}${H('Zona de peligro')}<button class="btn s" style="color:#FF6B7A" onclick="S.delAsk=true;R()">Eliminar mi cuenta</button>`}
  return `<div class="pv">${profileHead(m,true)}${tabs}${S.msgP?`<div class="ok">${esc(S.msgP)}</div>`:''}${body}</div>`}
 /* ===== Perfil: cabecera rápida, medallas favoritas y compartir ===== */
@@ -8678,7 +8678,7 @@ limApplyAll();try{R()}catch(e){}later();
 </style>
 <script id="hxjs">
 (function(){
-const NAME='Salón de la Historia',IC='🏛️';window.HX_NAME=NAME;
+const NAME='Salón de la Historia',IC='🏛️';window.HX_NAME=NAME;window.HX_IC=IC;
 const H={room:null,members:{},season:null,lg:null,votes:[],loaded:'',loading:0,up:null,msg:'',err:''};
 try{const r=JSON.parse(localStorage.getItem('vfms_hxroom')||'null');if(r&&r.code)H.room=r}catch(e){}
 const canHx=()=>!!(S.me&&(S.admin||S.hxOk));window.canHx=canHx;
@@ -8759,8 +8759,8 @@ function view(){const hero=`<div class="hxh"><h2>${IC} ${NAME}</h2><p>Todas las 
  <div class="clg" style="--lc:${a1};--ac:${a1};--ac2:${a2}"><div class="clh"><b>${esc(l.n)} · ${H.season}</b><span>${Object.keys(bats).length} batallas · ${voters} ${voters===1?'votante':'votantes'}</span></div>${rows.length?tablaHTML(rows,l,{noTags:true}):`<div class="card mu" style="text-align:center">${H.loaded===k?'Todavía no hay votaciones en esta temporada. ¡Sube la primera!':'Cargando…'}</div>`}</div>
  <div class="cnote">Promedio de las votaciones del grupo · Directa 3-0 · Réplica 2-1 · Empate 1-1 · el PTB desempata.</div><div style="--ac:${a1};--ac2:${a2}">${upH()}</div>${bl?`<div class="sec"><span>Batallas de esta temporada</span></div><div class="card" style="padding:0">${bl}</div>`:''}`}
 /* --- enganche con la página --- */
-const _cs=comSeg;comSeg=function(on){const h=_cs(on);if(!canHx())return h;return h.replace(/<button class="[^"]*" onclick="comTab\('search'\)">/,m=>`<button class="${on==='hx'?'on':''}" onclick="comTab('hx')">${IC} Historia</button>`+m)};
-const _cv=comunidadV;comunidadV=function(){if(S.commTab==='hx'&&canHx())return `<h1 class="pg">Comunidad</h1>${comSeg('hx')}${view()}`;return _cv()};
+window.hxOpen=()=>{if(!canHx())return;go('hx')};
+VIEW.hx=function(){return `<button class="back" onclick="go('perfil')">${ico('back',18)} Perfil</button>`+view()};
 B.getHx=async uid=>{try{const d=await F().getDoc(F().doc(D(),'collabs',uid));return d.exists()&&!!d.data().hx}catch(e){return false}};
 const _sm=setMe;setMe=function(uid,prof){S.hxOk=false;const r=_sm(uid,prof);try{B.getHx(uid).then(v=>{if(S.me&&S.me.uid===uid&&v!==S.hxOk){S.hxOk=v;R()}})}catch(e){}return r};
 window.collabHx=async(uid,v)=>{if(!isAdmin())return;try{await F().setDoc(F().doc(D(),'collabs',uid),{hx:!!v},{merge:true});const c=(S.collabs||[]).find(x=>x.uid===uid);if(c)c.hx=!!v;S.collabMsg=v?'Ahora puede entrar al '+NAME+'.':'Ya no puede entrar al '+NAME+'.'}catch(e){S.collabMsg='No se pudo cambiar el permiso. ¿Publicaste las reglas nuevas?'}R()};
