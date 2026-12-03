@@ -2219,7 +2219,7 @@ html.noanim .xmL .sn{display:none}
 /* Ajustes de la app: sin animaciones/brillos, límite de FPS y accesibilidad (se guardan en este dispositivo) */
 (function(){
  var H=document.documentElement,D=document,KEY='vfms_cfg';
- var C={noAnim:false,fps:60,big:false,hc:false,font:false,focus:false,sound:true,vol:70,haptic:true};
+ var C={noAnim:false,fps:60,big:false,hc:false,font:false,focus:false,sound:true,vol:70,haptic:true,xmas:true,mvol:35};
  try{var o=JSON.parse(localStorage.getItem(KEY)||'{}');for(var k in C)if(k in o)C[k]=o[k]}catch(e){}
  if([30,45,60].indexOf(C.fps)<0)C.fps=60;if(typeof C.vol!=='number'||C.vol<0||C.vol>100)C.vol=70;
  window.VCFG=C;
@@ -4099,7 +4099,8 @@ function openCfg(){S.cfgOpen=true;R()}
 function closeCfg(){S.cfgOpen=false;R()}
 function cfgFpsTxt(){const C=window.VCFG;return C.noAnim?'25 FPS · modo sin animaciones':C.fps+' FPS'}
 function cfgVol(v){window.vcfgSet('vol',+v);const e=document.getElementById('cfgvv');if(e)e.textContent=v+'%'}
-function cfgSync(){const C=window.VCFG,r=document.getElementById('cfgfps'),v=document.getElementById('cfgfv'),vs=document.getElementById('cfgvol');if(vs)vs.disabled=C.sound===false;if(r){r.disabled=!!C.noAnim;r.value=String(Math.max(0,CFG_FPS.indexOf(C.fps)))}if(v)v.textContent=cfgFpsTxt()}
+function cfgMvol(v){window.vcfgSet('mvol',+v);const e=document.getElementById('cfgmv');if(e)e.textContent=v+'%'}
+function cfgSync(){const mv=document.getElementById('cfgmvol');if(mv)mv.disabled=window.VCFG.xmas===false;const C=window.VCFG,r=document.getElementById('cfgfps'),v=document.getElementById('cfgfv'),vs=document.getElementById('cfgvol');if(vs)vs.disabled=C.sound===false;if(r){r.disabled=!!C.noAnim;r.value=String(Math.max(0,CFG_FPS.indexOf(C.fps)))}if(v)v.textContent=cfgFpsTxt()}
 function cfgTog(k){const C=window.VCFG;window.vcfgSet(k,!C[k]);try{SFX.toggle(!!C[k])}catch(e){}const b=document.querySelector('[data-cfg="'+k+'"]');if(b){b.classList.toggle('on',!!C[k]);b.setAttribute('aria-checked',C[k]?'true':'false')}cfgSync()}
 function cfgFps(i){window.vcfgSet('fps',CFG_FPS[+i]||60);cfgSync()}
 function cfgRow(k,t,d){const C=window.VCFG;return `<div class="frow" style="align-items:center;gap:12px"><div style="flex:1;min-width:0"><b>${t}</b><div class="mu" style="margin-top:2px;line-height:1.35">${d}</div></div><button class="sw${C[k]?' on':''}" data-cfg="${k}" role="switch" aria-checked="${C[k]?'true':'false'}" aria-label="${t}" onclick="cfgTog('${k}')"><i></i></button></div>`}
@@ -4112,7 +4113,10 @@ function cfgSheet(){const C=window.VCFG,fi=Math.max(0,CFG_FPS.indexOf(C.fps));
  <div class="cfgbox"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Volumen</b><span class="cfgvv" id="cfgvv">${C.vol}%</span></div>
  <input type="range" class="cfgr" id="cfgvol" min="0" max="100" step="5" value="${C.vol}" ${C.sound===false?'disabled':''} oninput="cfgVol(this.value)" onchange="try{SFX.hit(.5)}catch(e){}" aria-label="Volumen"></div>
  ${cfgRow('haptic','Vibración','Al ganar monedas o subir de rango')}</div>
- <div class="cfgs">♿ Accesibilidad</div><div class="cfgc">${cfgRow('big','Texto grande','Agranda la app')}${cfgRow('hc','Alto contraste','Textos y bordes más marcados')}${cfgRow('font','Letra legible','Títulos con letra normal')}${cfgRow('focus','Resaltar selección','Borde grueso con el teclado')}</div>${vzPanelH()}
+ <div class="cfgs">🎄 Música navideña</div><div class="cfgc">${cfgRow('xmas','Música navideña','Villancicos de fondo mientras usas la app')}
+<div class="cfgbox"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Volumen de la música</b><span class="cfgvv" id="cfgmv">${C.mvol}%</span></div>
+<input type="range" class="cfgr" id="cfgmvol" min="0" max="100" step="5" value="${C.mvol}" ${C.xmas===false?'disabled':''} oninput="cfgMvol(this.value)" onchange="cfgMvol(this.value)" aria-label="Volumen de la música"></div></div>
+<div class="cfgs">♿ Accesibilidad</div><div class="cfgc">${cfgRow('big','Texto grande','Agranda la app')}${cfgRow('hc','Alto contraste','Textos y bordes más marcados')}${cfgRow('font','Letra legible','Títulos con letra normal')}${cfgRow('focus','Resaltar selección','Borde grueso con el teclado')}</div>${vzPanelH()}
  <button class="btn s" style="width:100%;margin:14px 0 0" onclick="closeCfg()">Listo</button></div></div>`}
 function openFriends(){S.friendsOpen=true;S.frTab=S.frTab||'amigos';R();refreshPres()}
 function friendsSheet(){const me=S.me?S.me.uid:null;if(!me)return '';
@@ -8789,6 +8793,75 @@ B.getHx=async uid=>{try{const d=await F().getDoc(F().doc(D(),'collabs',uid));ret
 const _sm=setMe;setMe=function(uid,prof){S.hxOk=false;const r=_sm(uid,prof);try{B.getHx(uid).then(v=>{if(S.me&&S.me.uid===uid&&v!==S.hxOk){S.hxOk=v;R()}})}catch(e){}return r};
 window.collabHx=async(uid,v)=>{if(!isAdmin())return;try{await F().setDoc(F().doc(D(),'collabs',uid),{hx:!!v},{merge:true});const c=(S.collabs||[]).find(x=>x.uid===uid);if(c)c.hx=!!v;S.collabMsg=v?'Ahora puede entrar al '+NAME+'.':'Ya no puede entrar al '+NAME+'.'}catch(e){S.collabMsg='No se pudo cambiar el permiso. ¿Publicaste las reglas nuevas?'}R()};
 })();
+</script>
+<script>
+/* ===== Música navideña de fondo (sintetizada con Web Audio, sin archivos) ===== */
+(function(){
+ var C=window.VCFG;if(!C)return;
+ if(typeof C.mvol!=='number'||C.mvol<0||C.mvol>100)C.mvol=35;
+ var N=function(m){return 440*Math.pow(2,(m-69)/12)};
+ var JB=[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],
+  [65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[64,1],[62,1],[62,1],[64,1],[62,2],[67,2],
+  [64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],
+  [65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[67,1],[67,1],[65,1],[62,1],[60,4]];
+ var JBc=[48,48,48,48,53,48,55,55,48,48,48,48,53,48,55,48];
+ var WW=[[62,1],[67,1],[67,.5],[69,.5],[67,.5],[66,.5],[64,1],[64,1],[64,1],[69,1],[69,.5],[71,.5],[69,.5],[67,.5],
+  [66,1],[62,1],[62,1],[71,1],[71,.5],[72,.5],[71,.5],[69,.5],[67,1],[64,1],[62,.5],[62,.5],[64,1],[69,1],[66,1],[67,3]];
+ var WWc=[50,43,48,50,50,43,48,50,43];
+ var SONGS=[{n:JB,c:JBc,bpm:132,bar:4,lead:0},{n:WW,c:WWc,bpm:120,bar:3,lead:1},{n:JB,c:JBc,bpm:132,bar:4,lead:0}];
+ var AC=null,G=null,timer=0,si=0,ni=0,t=0,bt=0,started=false,beatsInBar=0,barI=0;
+ function vol(){return Math.pow((C.mvol==null?35:C.mvol)/100,2)*.5}
+ function on(){return C.xmas!==false}
+ function ctx(){if(AC)return AC;var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;
+  try{AC=new A();var cp=AC.createDynamicsCompressor();G=AC.createGain();G.gain.value=0;G.connect(cp);cp.connect(AC.destination)}catch(e){AC=null}return AC}
+ function bell(f,at,d,v){
+  var o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),g2=AC.createGain();
+  o.type='sine';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2.76;
+  var dec=Math.min(1.6,Math.max(.5,d*1.4));
+  g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.006);g.gain.exponentialRampToValueAtTime(.0008,at+dec);
+  g2.gain.setValueAtTime(0,at);g2.gain.linearRampToValueAtTime(v*.18,at+.004);g2.gain.exponentialRampToValueAtTime(.0008,at+.28);
+  o.connect(g);o2.connect(g2);g.connect(G);g2.connect(G);o.start(at);o2.start(at);o.stop(at+dec+.05);o2.stop(at+.35)}
+ function bass(m,at,d){
+  var o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=N(m);
+  g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.22,at+.02);g.gain.exponentialRampToValueAtTime(.001,at+d);
+  o.connect(g);g.connect(G);o.start(at);o.stop(at+d+.05)}
+ function pump(){
+  if(!AC||!on()||AC.state!=='running')return;
+  while(t<AC.currentTime+.6){
+   var s=SONGS[si],sp=60/s.bpm;
+   if(ni===0&&!s.lead0){s.lead0=1}
+   var nt=s.n[ni];
+   bell(N(nt[0]+12),t,nt[1]*sp,.34);
+   /* acompañamiento: nota grave al inicio de cada compás y a mitad */
+   var pos=bt%s.bar;
+   if(pos===0){var r=s.c[Math.floor(bt/s.bar)%s.c.length];if(r){bass(r,t,sp*s.bar*.9);bell(N(r+19),t+sp*.5,sp*2,.1)}}
+   else if(pos===2&&s.bar===4){var r2=s.c[Math.floor(bt/s.bar)%s.c.length];if(r2)bass(r2+7,t,sp*1.5)}
+   t+=nt[1]*sp;bt+=nt[1];ni++;
+   if(ni>=s.n.length){ni=0;bt=0;si=(si+1)%SONGS.length;t+=1.6}
+  }}
+ function fade(v,sec){if(!AC||!G)return;var n=AC.currentTime;try{G.gain.cancelScheduledValues(n);G.gain.setValueAtTime(G.gain.value,n);G.gain.linearRampToValueAtTime(v,n+sec)}catch(e){}}
+ function start(){
+  if(!on())return;var a=ctx();if(!a)return;
+  var go=function(){started=true;if(!timer){t=a.currentTime+.15;timer=setInterval(pump,250)}fade(vol(),2.5)};
+  if(a.state==='suspended'){try{a.resume().then(go).catch(function(){})}catch(e){}}else go()}
+ function stop(){fade(0,.6);setTimeout(function(){if(!on()&&timer){clearInterval(timer);timer=0}if(AC&&!on()&&document.visibilityState==='visible'){}},700)}
+ function sync(){
+  if(on()){if(started){if(!timer){t=AC.currentTime+.15;timer=setInterval(pump,250)}fade(vol(),.4)}else start()}
+  else if(started)stop()}
+ document.addEventListener('vcfg',sync);
+ /* los navegadores bloquean el sonido hasta el primer toque: arranca solo en cuanto el usuario interactúa */
+ var ev=['pointerdown','touchend','click','keydown'];
+ function first(){if(started)return rm();start();if(started)rm()}
+ function rm(){ev.forEach(function(e){document.removeEventListener(e,first,true)})}
+ ev.forEach(function(e){document.addEventListener(e,first,true)});
+ setTimeout(start,300);
+ document.addEventListener('visibilitychange',function(){
+  if(!AC||!started)return;
+  if(document.visibilityState==='hidden'){try{AC.suspend()}catch(e){}}
+  else if(on()){try{AC.resume()}catch(e){}}});
+ window.XMAS={start:start,sync:sync};
+})();
+
 </script>
 </body></html>
 
