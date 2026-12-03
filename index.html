@@ -2919,7 +2919,7 @@ function batYt(e,a,b){try{return (S.links||{})[linkKey(e.i,'2026',a,b)]||null}ca
 function batOf(e,b){if(typeof b==='string'){const p=b.split(/ vs /i),a=(p[0]||'').trim(),c=(p[1]||'').trim();return {a,b:c,sa:null,sb:null,y:batYt(e,a,c),j:e.n+' · '+e.d}}return {a:b.a,b:b.b,sa:b.sa,sb:b.sb,y:b.y||batYt(e,b.a,b.b),j:e.n+' · '+e.d}}
 function crow(x){const sc=x.sa!=null,left=sc&&x.sa>x.sb,right=sc&&x.sb>x.sa;return `<div class="crow"><span class="cn ${left?'cw':sc?'cl':''}">${esc(x.a)}</span><span class="cs">${sc?fmt(x.sa)+' – '+fmt(x.sb):'VS'}</span><span class="cn r ${right?'cw':sc?'cl':''}">${esc(x.b)}</span></div>`}
 
-function go(v){S.difKb=false;S.difSheet=false;S.v=v;if(v==='lg')S.lgVotes=null;if(v==='comunidad')S.comm5=null;window.scrollTo(0,0);if(v==='perfil')S.myVotes=S.me?null:[];if(v==='search')S.users=null;if(v==='admin')S.adm=null;if(v==='user'){S.uProf=null;S.uVotes=null}R();loadFor(v)}
+function go(v){try{window.actRestore&&window.actRestore()}catch(_e){}S.difKb=false;S.difSheet=false;S.v=v;if(v==='lg')S.lgVotes=null;if(v==='comunidad')S.comm5=null;window.scrollTo(0,0);if(v==='perfil')S.myVotes=S.me?null:[];if(v==='search')S.users=null;if(v==='admin')S.adm=null;if(v==='user'){S.uProf=null;S.uVotes=null}R();loadFor(v)}
 async function loadFor(v){
  try{
   if(v==='perfil'&&S.me){S.myVotes=await cleanMine();await refreshFriends();R()}
@@ -3031,6 +3031,12 @@ function szOf(rd){return rd.act?(rd.rep?(rd.six?6:1):ACT.length):sz(rd)}
 function bodyV(){if(S.fmt==='actual')return actualV();return S.ri>=S.rounds.length?summaryV():roundV()}
 function hasScores(){return (S.sc||[]).some(rd=>rd.some(side=>side.some(v=>v!=null)))}
 function difVals(){const a=[];if(S.fmt==='actual'&&!S.hf){for(let i=1;i<=6;i++)a.push(i)}else{for(let i=2;i<=12;i++)a.push(i/2)}return a}
+/* Diferencia por defecto para que sea directa, por temporada (no aplica a FMS Internacional, batalla libre ni duelos). El usuario puede cambiarla. */
+const DEF_DIF={'2017':5,'2018':5,'2019':5,'2020':5,'2021':4.5,'2023':2,'2024':0.5,'2025':0.5,'2026':0.5};
+function defDif(){if(S.libre||S.duelOn||S.lg==='in')return null;let d=DEF_DIF[S.temp];if(d==null)return null;
+ /* La planilla actual (sin 0,5) solo tiene puntos enteros: con enteros, diferencia >=4,5 equivale a >=5 y >=0,5 equivale a >=1 */
+ if(S.fmt==='actual'&&!S.hf&&d%1)d=Math.ceil(d);return d}
+function initDif(){const k=S.lg+'|'+S.temp,m=S.difMap||{};if(S.difUser&&S.difUser[k])return m[k]||null;const d=defDif();return d!=null?d:(m[k]||null)}
 function difNorm(){if(S.dif&&S.fmt==='actual'&&!S.hf&&S.dif%1){S.dif=Math.max(1,Math.floor(S.dif));S.difMap=S.difMap||{};S.difMap[S.lg+'|'+S.temp]=S.dif}}
 function difBar(){if(S.editId||!S.bt)return '';
  const pc=isPC(),act=S.fmt==='actual'&&!S.hf;
@@ -3043,7 +3049,7 @@ function difBar(){if(S.editId||!S.bt)return '';
 function difOpen(){if(isPC()){S.difKb=!S.difKb;S.selA=null;S.selB=null;S.sheet=null;KBUF='';clearTimeout(KT)}else{S.difSheet=true}R()}
 function difSheetH(){const act=S.fmt==='actual'&&!S.hf;
  return `<div class="ov" onclick="S.difSheet=false;R()"><div class="sh" onclick="event.stopPropagation()"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="font-size:17px">Diferencia para que sea directa</b><span class="mu">${act?'1 a 6':'1 a 6 · con medio punto'}</span></div><div class="mu" style="font-size:13px;margin:0 0 14px">Si la diferencia entre los dos MCs es menor, va a réplica.</div><div class="pk">${difVals().map(v=>`<button class="${S.dif===v?'on':''}" onclick="setDif(${v})">${fmt(v)}</button>`).join('')}<button class="clr${S.dif?'':' on'}" style="grid-column:1/-1" onclick="setDif('')">Automática</button></div></div></div>`}
-function setDif(x){S.dif=x?+x:null;S.difMap=S.difMap||{};S.difMap[S.lg+'|'+S.temp]=S.dif;S.difSheet=false;if(S.rep==='skipped')S.rep=null;R()}
+function setDif(x){S.dif=x?+x:null;S.difMap=S.difMap||{};S.difMap[S.lg+'|'+S.temp]=S.dif;S.difUser=S.difUser||{};S.difUser[S.lg+'|'+S.temp]=1;S.difSheet=false;if(S.rep==='skipped')S.rep=null;R()}
 function difKey(e){
  if(!S.difKb)return;
  if(e.ctrlKey||e.metaKey||e.altKey)return;
@@ -3060,7 +3066,7 @@ document.addEventListener('keydown',difKey);
 function fmtSeg(){const cur=S.fmt==='actual'?(S.hf?'actual5':'actual'):'antigua',lock=hasScores();
  const btn=(k,t)=>`<button class="${cur===k?'on':''}${lock&&cur!==k?' dis':''}" ${lock&&cur!==k?'disabled aria-disabled="true"':''} onclick="setFmt('${k}')">${t}</button>`;
  return `<div id="fmtseg"><div class="seg" style="margin-bottom:${lock?6:12}px">${btn('antigua','Planilla antigua')}${btn('actual','Planilla actual')}${btn('actual5','Planilla actual 0,5')}</div>${lock?'<div class="mu" style="margin:0 4px 12px;font-size:12px">Ya empezaste a puntuar con esta planilla, por lo que no se puede cambiar a la otra en esta votación.</div>':''}</div>`}
-function setFmt(f){const hf=f==='actual5'?1:0;if(hf)f='actual';if((S.fmt===f&&!!S.hf===!!hf)||hasScores())return;VKEY=null;const l=curL();S.fmt=f;S.hf=hf;difNorm();S.rounds=fmtRounds(f,l);S.sc=S.rounds.map(rd=>[Array(szOf(rd)).fill(null),Array(szOf(rd)).fill(null)]);S.ri=0;S.pi=0;S.rep=null;S.sheet=null;S.selA=null;S.selB=null;R()}
+function setFmt(f){const hf=f==='actual5'?1:0;if(hf)f='actual';if((S.fmt===f&&!!S.hf===!!hf)||hasScores())return;VKEY=null;const l=curL();S.fmt=f;S.hf=hf;if(S.difUser&&S.difUser[S.lg+'|'+S.temp])difNorm();else S.dif=initDif();S.rounds=fmtRounds(f,l);S.sc=S.rounds.map(rd=>[Array(szOf(rd)).fill(null),Array(szOf(rd)).fill(null)]);S.ri=0;S.pi=0;S.rep=null;S.sheet=null;S.selA=null;S.selB=null;R()}
 const isPC=()=>!!(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches);
 let KBUF='',KT=null,HP=false;
 function pickA(ri,m,idx){S.difKb=false;KBUF='';HP=false;clearTimeout(KT);if(isPC()){S.selA={ri,m,idx};S.sheet=null;S.kpe='';return R()}S.sheet={m,idx,ri};S.kpe='';R()}
@@ -3443,7 +3449,7 @@ function startScreenV(b,l){const f=S.first||0;const [a1,a2]=accentOf(l);
 function confirmFirst(){S.firstSet=true;R();window.scrollTo(0,0)}
 function startBat(ci,bi){const e=CAL[ci];const b=batOf(e,e.b[bi]);start({a:b.a,b:b.b,j:b.j,y:b.y||null})}
 function ytGo(){const m=(S.yt||'').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);if(!m){S.err='Ese link no parece de YouTube. Prueba con otro.';return R()}S.err='';start({a:S.na.trim()||'MC 1',b:S.nb.trim()||'MC 2',j:'Batalla por link',y:m[1]})}
-function start(b){const l=curL();S.bt=b;S.libre=!!b.libre;S.hf=(S.duelOn&&S.dul&&S.dul.d&&S.dul.d.hf)?1:0;S.temp=b.temp||'2026';S.first=b.first||0;S.firstSet=false;S.editId=null;S.selB=null;const exV=S.libre?null:(S.myVotes||[]).find(x=>!x.free&&bkey(x)===bkey({l:S.lg,temp:S.temp,a:b.a,b:b.b}));if(exV&&!S.duelOn)return startEdit(exV);S.dif=(S.difMap||{})[S.lg+'|'+S.temp]||null;if((S.temp==='2024'||S.temp==='2025')&&!S.libre&&S.lg!=='in'&&!S.duelOn){S.fmt24=1;S.fmt='actual'}else if(S.fmt24){S.fmt24=0;S.fmt='antigua'}S.ri=0;S.pi=0;S.rep=null;S.rounds=fmtRounds(S.fmt||'antigua',l);S.sc=S.rounds.map(rd=>[Array(szOf(rd)).fill(null),Array(szOf(rd)).fill(null)]);S.v='vote';R();window.scrollTo(0,0)}
+function start(b){const l=curL();S.bt=b;S.libre=!!b.libre;S.hf=(S.duelOn&&S.dul&&S.dul.d&&S.dul.d.hf)?1:0;S.temp=b.temp||'2026';S.first=b.first||0;S.firstSet=false;S.editId=null;S.selB=null;const exV=S.libre?null:(S.myVotes||[]).find(x=>!x.free&&bkey(x)===bkey({l:S.lg,temp:S.temp,a:b.a,b:b.b}));if(exV&&!S.duelOn)return startEdit(exV);if((S.temp==='2024'||S.temp==='2025')&&!S.libre&&S.lg!=='in'&&!S.duelOn){S.fmt24=1;S.fmt='actual'}else if(S.fmt24){S.fmt24=0;S.fmt='antigua'}S.dif=initDif();S.ri=0;S.pi=0;S.rep=null;S.rounds=fmtRounds(S.fmt||'antigua',l);S.sc=S.rounds.map(rd=>[Array(szOf(rd)).fill(null),Array(szOf(rd)).fill(null)]);S.v='vote';R();window.scrollTo(0,0)}
 function sumR(k,m){return sum(S.sc[k][m])}
 function tot(m){return S.rounds.reduce((a,_,k)=>a+sumR(k,m),0)}
 function mainTot(m){return S.rounds.reduce((a,rd,k)=>a+(rd.rep?0:sumR(k,m)),0)}
@@ -4052,7 +4058,7 @@ function startEdit(v){
  const l=L.find(x=>x.i===v.l)||L[0];
  S.lg=v.l;S.libre=!!v.free;S.temp=v.temp||'2026';S.first=v.first||0;S.firstSet=true;
  S.bt={a:v.a,b:v.b,j:v.j||(v.free?'Batalla libre':l.n+' · '+v.date),y:v.y||null,libre:!!v.free};
- S.fmt=v.fmt==='actual'?'actual':'antigua';S.hf=(v.fmt==='actual'&&v.hf)?1:0;S.rounds=fmtRounds(S.fmt,l);if(v.rep==='voted')S.rounds.push(S.fmt==='actual'?((v.sc[1]&&v.sc[1].a&&v.sc[1].a.length===1)?REPA:REPA6):REP);
+ S.fmt=v.fmt==='actual'?'actual':'antigua';S.hf=(v.fmt==='actual'&&v.hf)?1:0;window.__actOvr=(v.fmt==='actual'&&Array.isArray(v.al)&&v.al.length)?v.al:null;S.rounds=fmtRounds(S.fmt,l);window.__actOvr=null;if(v.rep==='voted')S.rounds.push(S.fmt==='actual'?((v.sc[1]&&v.sc[1].a&&v.sc[1].a.length===1)?REPA:REPA6):REP);
  S.dif=v.dif||null;S.rep=v.rep==='voted'?'voted':(v.rep==='skipped'?'skipped':null);
  S.sc=migrateSc(v);
  S.ri=0;S.pi=0;S.editId=v.id;S.v='vote';R();window.scrollTo(0,0);
@@ -7325,6 +7331,7 @@ function saveDraft(){if(!S.me)return openAuth('create');if(!S.bt||S.fmt!=='actua
  drStore();S.drOn=false;drToast('Votación guardada a medias ⏸ Retómala desde Inicio o abriendo esa batalla');go('home')}
 function drApply(){S.drOn=false;if(S.v!=='vote'||S.editId||S.duelOn||!S.me||!S.bt)return;const k=drKeyNow(),d=drMap()[drId(k)];if(!d||d.k!==k)return;
  let sc;try{sc=JSON.parse(d.sc)}catch(e){return}if(!Array.isArray(sc)||!sc[0])return;
+ {const _n=(fmtRounds('actual',curL()),ACT.length);if(sc[0][0].length!==_n)return}
  S.fmt='actual';S.hf=d.hf?1:0;S.rounds=fmtRounds('actual',curL());if(d.rep==='voted'&&sc[1]&&sc[1][0])S.rounds.push(sc[1][0].length===1?REPA:REPA6);
  S.sc=sc;S.rep=d.rep||null;S.dif=d.dif||S.dif;S.first=d.first||0;S.firstSet=true;S.ri=0;S.pi=0;S.sheet=null;S.selA=null;S.drOn=true;VKEY=null;R();drToast('Retomaste tu votación guardada ▶')}
 function drDiscard(){if(!confirm('¿Descartar lo que llevabas y empezar de cero?'))return;const m=drMap();delete m[drId(drKeyNow())];drStore();S.drOn=false;start(S.bt)}
@@ -8004,9 +8011,20 @@ VIEW.baul=function(){const back=`<button class="back" onclick="go('home')">‹ L
 {
 let ACT_BASE=null;
 const WS12=()=>[{k:'12x12',max:10}];
-function actSync(l,t){const ws=!!l&&l.i==='ws'&&t==='2025';
- if(ws&&!ACT_BASE){ACT_BASE=ACT.map(x=>({...x}));ACT.splice(0,ACT.length,...WS12(),...ACT_BASE.map(x=>({...x})))}
- else if(!ws&&ACT_BASE){ACT.splice(0,ACT.length,...ACT_BASE);ACT_BASE=null}}
+/* Planilla actual de temporadas viejas: mismas rondas que su planilla antigua (todas de 0 a 10, la acapela de 0 a 4) */
+const A10=(...n)=>n.map(k=>({k,max:10}));
+const AC4={k:'ACAPELLA',max:4};
+const ACT_OLD={'2017':[...A10('EASY','HARD','TEMÁTICA 1','TEMÁTICA 2','RANDOM','IDA','VUELTA'),AC4,...A10('DELUXE')]};
+['2018','2019','2020','2021'].forEach(y=>{ACT_OLD[y]=ACT_OLD['2017'].map(x=>({...x}))});
+ACT_OLD['2023']=[...A10('INCREMENTAL','RANDOM','IDA','VUELTA'),AC4,...A10('DELUXE')];
+function actSync(l,t){let rows=null;const base=ACT_BASE||ACT.map(x=>({...x}));
+ if(l&&l.i==='ws'&&t==='2025')rows=WS12().concat(base);
+ else if(!S.libre&&!S.duelOn&&ACT_OLD[t])rows=ACT_OLD[t];
+ const ov=window.__actOvr;
+ if(ov&&ov.join('|')!==(rows||base).map(x=>x.k).join('|'))rows=ov.map(k=>({k:String(k),max:/^ACAPELLA/i.test(k)?4:10}));
+ if(rows){if(!ACT_BASE)ACT_BASE=base;ACT.splice(0,ACT.length,...rows.map(x=>({...x})))}
+ else if(ACT_BASE){ACT.splice(0,ACT.length,...ACT_BASE);ACT_BASE=null}}
+window.actRestore=function(){if(ACT_BASE){ACT.splice(0,ACT.length,...ACT_BASE);ACT_BASE=null}};
 {const _fr=fmtRounds;fmtRounds=function(f,l){actSync(l,S.temp);const r=_fr(f,l);return(f!=='actual'&&!S.libre&&!S.duelOn&&l&&l.i==='ws'&&S.temp==='2025')?[{n:'12x12',p:[{c:6}]}].concat(r):r}}
 {const _a=applyTheme;applyTheme=function(){if(S.v!=='vote'&&ACT_BASE)actSync(null,'');_a();try{bdLoad()}catch(e){}}}
 /* --- insignia: micrófono dentro de un hexágono dorado, solo para quien tú le des desde Equipo --- */
