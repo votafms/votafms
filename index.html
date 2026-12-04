@@ -8465,12 +8465,14 @@ limApplyAll();try{R()}catch(e){}later();
 .hxup{width:100%;padding:16px;border-radius:18px;border:2px dashed var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--cd));color:var(--tx);font:inherit;font-weight:900;font-size:15px;cursor:pointer;margin:12px 0}
 .hxr{display:grid;gap:8px;padding:12px;border:1px solid var(--bd);border-radius:16px;background:var(--cd);margin-bottom:8px}.hxr .g2{display:grid;grid-template-columns:1fr 84px;gap:8px}.hxr input{width:100%;min-width:0}.hxr .sg{display:flex;gap:6px;flex-wrap:wrap}
 .hxm{padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--ac) 14%,var(--cd));font-size:13px;font-weight:700;margin:0 0 12px}.hxm.e{background:color-mix(in srgb,#EF4444 18%,var(--cd))}
+.hxdt{display:flex;align-items:center;gap:8px;width:100%;margin:16px 0 8px;padding:13px 14px;border-radius:14px;border:1.5px dashed var(--bd);background:var(--cd);color:var(--tx);font:inherit;font-weight:800;font-size:14px;cursor:pointer;text-align:left}.hxdt small{color:var(--mu);font-weight:700;font-size:11px;flex:1}.hxdt.on{border-style:solid;border-color:#F59E0B}
+.hxdb{border-bottom:1px solid var(--bd)}.hxdb:last-child{border-bottom:0}.hxdh{display:flex;align-items:center;gap:8px;width:100%;padding:12px 14px;border:0;background:none;color:var(--tx);font:inherit;text-align:left;cursor:pointer}.hxdh>div{flex:1;min-width:0}.hxdh b{display:block;font-size:14px;overflow-wrap:anywhere}.hxdh small{color:var(--mu);font-size:12px}.hxdv{padding:2px 14px 12px;display:grid;gap:6px}.hxvr{padding:9px 11px;border-radius:12px;background:color-mix(in srgb,var(--ac,#F59E0B) 9%,var(--bg,var(--cd)));font-size:13px}.hxvr b{display:block;font-size:13px}.hxvr span{display:block;color:var(--mu);margin-top:2px}.hxvr em{font-style:normal;font-weight:800;color:var(--tx)}
 .hxb{display:flex;align-items:center;gap:10px;padding:11px 14px}.hxb+.hxb{border-top:1px solid var(--bd)}.hxb>div{flex:1;min-width:0;font-size:13px}.hxb b{display:block;font-size:14px}.hxb small{color:var(--mu)}.hxb button{border:0;background:none;color:var(--mu);font-size:16px;cursor:pointer}
 </style>
 <script id="hxjs">
 (function(){
 const NAME='Salón de la Historia',IC='🏛️';window.HX_NAME=NAME;window.HX_IC=IC;
-const H={rooms:[],room:null,add:false,inRoom:false,showMem:false,owner:null,members:{},season:null,lg:null,votes:[],loaded:'',loading:0,up:null,msg:'',err:''};
+const H={rooms:[],room:null,add:false,inRoom:false,showMem:false,owner:null,members:{},season:null,lg:null,votes:[],loaded:'',loading:0,up:null,msg:'',err:'',det:false,detB:{}};
 try{let rs=JSON.parse(localStorage.getItem('vfms_hxrooms')||'null');if(!Array.isArray(rs))rs=[];const o=JSON.parse(localStorage.getItem('vfms_hxroom')||'null');if(o&&o.code&&!rs.some(x=>x&&x.code===o.code))rs.push(o);H.rooms=rs.filter(x=>x&&x.code);const c=localStorage.getItem('vfms_hxcur');H.room=H.rooms.find(x=>x.code===c)||H.rooms[0]||null}catch(e){}
 const saveRooms=()=>{try{localStorage.setItem('vfms_hxrooms',JSON.stringify(H.rooms));localStorage.removeItem('vfms_hxroom');if(H.room)localStorage.setItem('vfms_hxcur',H.room.code);else localStorage.removeItem('vfms_hxcur')}catch(e){}};
 const canHx=()=>!!(S.me&&(S.admin||S.hxOk));window.canHx=canHx;
@@ -8500,7 +8502,7 @@ window.hxJoin=async()=>{if(!canHx())return;const c=((document.getElementById('hx
 window.hxLeave=async c=>{const r=H.rooms.find(x=>x.code===c);if(!r||!confirm('¿Salir de "'+r.n+'"? Tus votos subidos se quedan.'))return;
  try{await F().updateDoc(rref(c),{['m.'+S.me.uid]:F().deleteField()})}catch(e){console.error(e)}
  H.rooms=H.rooms.filter(x=>x.code!==c);if(H.room&&H.room.code===c){H.room=null;H.inRoom=false;H.members={};H.loaded='';H.votes=[];H.up=null}saveRooms();R()};
-window.hxBack=()=>{H.inRoom=false;H.up=null;H.showMem=false;R()};
+window.hxBack=()=>{stopW();H.inRoom=false;H.up=null;H.showMem=false;R()};
 window.hxMem=()=>{H.showMem=!H.showMem;R()};
 window.hxKick=async uid=>{if(!H.room||H.owner!==S.me.uid||uid===S.me.uid)return;const n=H.members[uid]||'este usuario';if(!confirm('¿Sacar a '+n+' de la sala?'))return;
  try{await F().updateDoc(rref(H.room.code),{['m.'+uid]:F().deleteField()});delete H.members[uid]}catch(e){H.err='No se pudo sacar al usuario.'}R()};
@@ -8540,6 +8542,26 @@ window.hxSave=async()=>{const u=H.up;if(!u||u.busy)return;const rows=u.rows.filt
   H.msg='✓ Se subieron '+rows.length+(rows.length===1?' batalla':' batallas')+'. La tabla ya se actualizó.';H.up=null;await load()}
  catch(e){u.busy=false;u.err='No se pudo guardar. ¿Publicaste las reglas nuevas de Firestore?';R()}};
 window.hxDel=async id=>{if(!confirm('¿Quitar tu votación de esta batalla?'))return;try{await F().deleteDoc(F().doc(D(),'hx_rooms',H.room.code,'votes',id));H.votes=H.votes.filter(v=>v.id!==id)}catch(e){H.err='No se pudo quitar.'}R()};
+/* --- detalle de votos por batalla: solo para el creador de la sala; se actualiza en vivo mientras está abierto --- */
+let W=null;
+function stopW(){if(W){try{W.u()}catch(e){}W=null}}
+function watch(k){if(!H.room)return;const key=H.room.code+'|'+k;if(W&&W.k===key)return;stopW();
+ try{const u=F().onSnapshot(F().query(F().collection(D(),'hx_rooms',H.room.code,'votes'),F().where('sl','==',k)),q=>{if(!W||W.k!==key)return;if(S.v!=='hx'||!H.inRoom||!H.det){stopW();return}H.votes=q.docs.map(d=>({id:d.id,...d.data()}));H.loaded=k;R()},()=>{});W={k:key,u}}catch(e){}}
+window.hxDet=()=>{H.det=!H.det;if(!H.det)stopW();R()};
+window.hxDetB=bk=>{H.detB[bk]=!H.detB[bk];R()};
+function detH(bats){const open=H.det;
+ const head=`<button class="hxdt ${open?'on':''}" onclick="hxDet()"><span>🔎 Detalle de votos</span><small>solo tú, como creador</small><span>${open?'▴':'▾'}</span></button>`;
+ if(!open)return head;
+ const es=Object.entries(bats);
+ if(!es.length)return head+'<div class="card mu" style="text-align:center">Todavía nadie subió votos en esta temporada.</div>';
+ const cards=es.map(([bk,g])=>{const f=g[0];let wa=0,wb=0,d=0,r=0;
+  const rows=g.map(v=>{const fl=nrm(v.a)!==nrm(f.a),pa=fl?v.tb:v.ta,pb=fl?v.ta:v.tb,sd=v.w?(fl?(v.w==='a'?'b':'a'):v.w):'';
+   if(sd==='a')wa++;else if(sd==='b')wb++;v.k==='r'?r++:d++;
+   const gan=sd==='a'?f.a:sd==='b'?f.b:'';
+   return `<div class="hxvr"><b>@${esc(v.u||'?')}</b><span>${gan?'🏆 <em>'+esc(gan)+'</em> · '+(v.k==='r'?'Réplica':'Directa'):'Sin ganador marcado'}</span><span>PTB: ${esc(f.a)} <em>${fmt(pa)}</em> – <em>${fmt(pb)}</em> ${esc(f.b)}</span></div>`}).join('');
+  const op=!!H.detB[bk];
+  return `<div class="hxdb"><button class="hxdh" onclick="hxDetB('${esc(bk)}')"><div><b>${esc(f.a)} vs ${esc(f.b)}</b><small>${esc(f.a)} ${wa} – ${wb} ${esc(f.b)} · ${d} directa${d===1?'':'s'} · ${r} réplica${r===1?'':'s'} · ${g.length} voto${g.length===1?'':'s'}</small></div><span>${op?'▴':'▾'}</span></button>${op?`<div class="hxdv">${rows}</div>`:''}</div>`}).join('');
+ return head+`<div class="card" style="padding:0">${cards}</div>`}
 /* --- pantalla --- */
 function upH(){const u=H.up;if(!u)return `<button class="hxup" onclick="hxUp()">📸 Subir mi votación</button>`;
  return `<div class="card"><b style="font-size:16px;display:block;margin-bottom:10px">📸 Sube tu votación</b>
@@ -8567,7 +8589,7 @@ function view(){const hero=`<div class="hxh"><h2>${IC} ${NAME}</h2></div>`;
   return `<div class="hxb"><div><b>${esc(f.a)} vs ${esc(f.b)}</b><small>PTB medio ${fmt(Math.round(avg('ta')*10)/10)} – ${fmt(Math.round(avg('tb')*10)/10)} · ${g.length}/${mem.length||g.length} votaron: ${g.map(v=>esc(v.u)).join(', ')}</small></div>${mine?`<button onclick="hxDel('${esc(mine.id)}')" aria-label="Quitar mi voto">✕</button>`:''}</div>`}).join('');
  return roomHero+msg+memH+`<div class="hxs">${lgs.map(i=>{const q=L.find(x=>x.i===i);return `<button class="hxc ${i===H.lg?'on':''}" style="--ac:${accentOf(q)[0]};--ac2:${accentOf(q)[1]}" onclick="hxLg('${i}')">${esc(q.n)}</button>`}).join('')}</div><div class="hxs">${s.map(y=>`<button class="hxc ${y===H.season?'on':''}" style="--ac:${a1};--ac2:${a2}" onclick="hxSeason('${y}')">${hxSL(y)}</button>`).join('')}</div>
  <div class="clg" style="--lc:${a1};--ac:${a1};--ac2:${a2}"><div class="clh"><b>${esc(l.n)} · ${H.season}</b><span>${Object.keys(bats).length} batallas · ${voters} ${voters===1?'votante':'votantes'}</span></div>${rows.length?tablaHTML(rows,l,{noTags:true}):`<div class="card mu" style="text-align:center">${H.loaded===k?'Aún no hay votaciones.':'Cargando…'}</div>`}</div>
- <div style="--ac:${a1};--ac2:${a2}">${upH()}</div>${bl?`<div class="sec"><span>Batallas de esta temporada</span></div><div class="card" style="padding:0">${bl}</div>`:''}`}
+ <div style="--ac:${a1};--ac2:${a2}">${upH()}</div>${bl?`<div class="sec"><span>Batallas de esta temporada</span></div><div class="card" style="padding:0">${bl}</div>`:''}${(()=>{if(iOwn&&H.det)setTimeout(()=>watch(k),0);else if(W)setTimeout(stopW,0);return iOwn?`<div style="--ac:${a1};--ac2:${a2}">${detH(bats)}</div>`:''})()}`}
 /* --- enganche con la página --- */
 window.hxOpen=()=>{if(!canHx())return;go('hx')};
 {const _hh=VIEW.home;VIEW.home=function(){const h=_hh();try{if(!canHx())return h;
