@@ -8968,6 +8968,28 @@ window.collabHx=async(uid,v)=>{if(!isAdmin())return;try{await F().setDoc(F().doc
 })();
 
 </script>
+<style id="vote-pc">
+/* ===== VOTAR EN PC: video a un lado y planilla al otro, automático (sin hacer zoom) ===== */
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+ /* al votar, el menú lateral se encoge a solo iconos para dar más espacio al video y la planilla */
+ body[data-v="vote"]{padding-left:84px}
+ body[data-v="vote"] .top{margin-left:-84px}
+ body[data-v="vote"] .nav{width:84px;padding:22px 14px 16px;align-items:center}
+ body[data-v="vote"] .nav button,body[data-v="vote"] .nav button.on{width:56px;padding:0;gap:0;justify-content:center}
+ body[data-v="vote"] .nav button .ni,body[data-v="vote"] .nav button.on .ni{width:56px}
+ body[data-v="vote"] .nav button .nl,body[data-v="vote"] .nav button.on .nl{display:none!important}
+ body[data-v="vote"] .nav::after{display:none}
+ body[data-v="vote"] #app{max-width:none;padding:18px 24px 48px}
+}
+@media (min-width:860px) and (hover:hover) and (pointer:fine){
+ /* video a la izquierda (fijo mientras bajas) y planilla a la derecha; antes solo pasaba en pantallas de 1380px o más */
+ body[data-v="vote"] #app{max-width:none}
+ body[data-v="vote"] .vgrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(400px,34vw,600px);gap:20px;align-items:start}
+ body[data-v="vote"] .vleft{position:sticky;top:76px}
+ /* el video nunca es más alto que la pantalla: así se ve completo junto a la planilla */
+ body[data-v="vote"] .vleft .video{max-width:min(100%,calc((100vh - 270px)*16/9));margin:0 auto 10px}
+}
+</style>
 </body></html>
 
 
