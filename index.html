@@ -8580,6 +8580,43 @@ window.collabHx=async(uid,v)=>{if(!isAdmin())return;try{await F().setDoc(F().doc
 })();
 </script>
 <script>
+/* ===== Objetos legendarios: Marco Olimpo (3500) y Atuendo de la Furia (4000) ===== */
+(function(){
+ /* ---- Marco Olimpo ---- */
+ FRAME_IDS.push('olimpo');
+ SHOP_BASE.push({id:'frame_olimpo',k:'frame',n:'Marco Olimpo',d:'Legendario: aro de oro y cielo con un rayo de Zeus que cae sobre tu foto, chispas eléctricas y un brillo dorado que pulsa. Se ve en tu perfil, comunidad y rankings.',p:3500,fr:'olimpo',nw:1});
+ /* ---- Atuendo de la Furia (mascota) ---- */
+ const IDS=['fur_casco','fur_pintura','fur_cadena','fur_capa','fur_aura'];
+ SUITS.suit_furia={ids:IDS,f1:'#DC2626',f2:'#F97316'};
+ [['fur_casco','Casco de la Furia','🪖','head'],['fur_pintura','Pintura de Guerra','🩸','eyes'],['fur_cadena','Colmillo de Guerra','🦷','neck'],['fur_capa','Capa de Guerra','🚩','back'],['fur_aura','Aura de Brasas','🔥','aura']].forEach(([id,n,ic,slot])=>OUTFITS.push({id,n,ic,slot,set:'suit_furia'}));
+ SHOP_BASE.push({id:'suit_furia',k:'suit',n:'Atuendo de la Furia',d:'Legendario: casco de bronce con cresta roja, pintura de guerra, colmillo con runa, capa rasgada con hacha y un aura de brasas que suben para tu mascota de racha. Se equipa completo con un toque.',p:4000,nw:1});
+ STK_ART.fur_casco='<g><path d="M36 82C34 50 52 38 70 38S106 50 104 82L96 82Q94 63 70 63Q46 63 44 82Z" fill="#B45309" stroke="#451A03" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 40Q68 2 110 16Q92 20 86 42Z" class="stk-sw1" fill="#DC2626" stroke="#7F1D1D" stroke-width="2.2" stroke-linejoin="round"/><path d="M52 52Q70 44 88 52" fill="none" stroke="#FCD34D" stroke-width="2.6" stroke-linecap="round"/><path d="M66 63v12h8V63" fill="#92400E" stroke="#451A03" stroke-width="2"/></g>';
+ STK_ART.fur_pintura='<path d="M92 64L74 106" stroke="#DC2626" stroke-width="7" stroke-linecap="round" opacity=".92"/><path d="M92 64L74 106" stroke="#7F1D1D" stroke-width="1.6" stroke-linecap="round" opacity=".6"/><path d="M48 74L66 79M92 74L74 79" stroke="#111827" stroke-width="4.2" stroke-linecap="round"/>';
+ STK_ART.fur_cadena='<g class="stk-sw1"><path d="M46 119Q70 142 94 119" fill="none" stroke="#78350F" stroke-width="5" stroke-linecap="round"/><path d="M46 119Q70 142 94 119" fill="none" stroke="#F5F5F4" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 7"/><path d="M70 127l9 12-9 15-9-15z" fill="#DC2626" stroke="#7F1D1D" stroke-width="2.4" stroke-linejoin="round"/><path d="M70 133v15M65 139l10 5" stroke="#FEF3C7" stroke-width="2" stroke-linecap="round"/></g>';
+ STK_ART.fur_capa='<g class="stk-cape"><path d="M52 126C30 138 22 158 19 178L30 172 38 182 50 174 62 184 74 175 86 183 98 173 110 181 121 178C118 158 110 138 88 126Z" fill="#991B1B" stroke="#450A0A" stroke-width="2.5" stroke-linejoin="round"/><path d="M70 134V176" stroke="#450A0A" stroke-width="2" opacity=".45"/><circle cx="70" cy="158" r="12" fill="#FCD34D" fill-opacity=".94"/><path d="M63 165L77 151" stroke="#7F1D1D" stroke-width="2.6" stroke-linecap="round"/><path d="M72 148Q82 150 80 160Q73 158 72 148Z" fill="#7F1D1D"/></g>';
+ STK_ART.fur_aura='<defs><radialGradient id="furAu" cx=".5" cy=".5" r=".5"><stop offset=".5" stop-color="#DC2626" stop-opacity="0"/><stop offset=".82" stop-color="#F97316" stop-opacity=".4"/><stop offset="1" stop-color="#FDE047" stop-opacity="0"/></radialGradient></defs><circle class="stk-gw" cx="70" cy="96" r="78" fill="url(#furAu)"/><circle class="stk-rot" cx="70" cy="96" r="68" fill="none" stroke="#F97316" stroke-opacity=".75" stroke-width="2.4" stroke-dasharray="3 9" stroke-linecap="round"/><g font-family="Arial,sans-serif" font-weight="900">'+[[10,150,'#FB923C'],[118,138,'#FDE047'],[24,60,'#F97316'],[116,64,'#FB923C'],[60,176,'#FDE047'],[96,20,'#F97316']].map((p,i)=>'<text class="stk-sp" style="animation-delay:-'+(i*.45)+'s" x="'+p[0]+'" y="'+p[1]+'" font-size="'+(12+i%3*2)+'" fill="'+p[2]+'">✦</text>').join('')+'</g>';
+ /* el dibujo de la mascota solo pinta las piezas que conoce: sumamos las nuestras */
+ const _w=stkWear;
+ stkWear=function(fit){const r=_w(fit),f=Array.isArray(fit)?fit:[],pk=id=>f.includes(id)&&STK_ART[id]?STK_ART[id]:'';
+  r.head+=pk('fur_casco');r.eyes+=pk('fur_pintura');r.neck+=pk('fur_cadena');r.back=pk('fur_capa')+r.back;r.aura=pk('fur_aura')+r.aura;return r};
+ /* ---- estilos del marco (se apagan solos con «Sin animaciones») ---- */
+ const st=document.createElement('style');
+ st.textContent='@property --fb{syntax:"<angle>";inherits:false;initial-value:0deg}'
+ +'@keyframes olOrb{to{--fb:360deg}}'
+ +'@keyframes olBolt{0%,84%,100%{opacity:.95;transform:translateX(50%) scale(1)}88%{opacity:1;transform:translateX(50%) scale(1.45)}92%{opacity:.6;transform:translateX(50%) scale(1.1)}}'
+ +'@keyframes olGlow{0%,100%{box-shadow:0 0 16px 2px rgba(220,38,38,.8),0 0 34px 6px rgba(249,115,22,.5),0 0 52px rgba(250,204,21,.3)}50%{box-shadow:0 0 28px 6px rgba(239,68,68,1),0 0 54px 12px rgba(249,115,22,.75),0 0 78px rgba(250,204,21,.55)}}'
+ +'@keyframes olFlash{0%,90%,100%{filter:none}93%{filter:brightness(1.7) saturate(1.3)}}'
+ +'.frw-olimpo{padding:7px;background:conic-gradient(from var(--fa,0deg),#7F1D1D,#DC2626,#FDE047,#FFFFFF,#FACC15,#B91C1C,#450A0A,#DC2626,#7F1D1D);animation:frSpin 2.8s linear infinite,olGlow 1.6s ease-in-out infinite,olFlash 3s linear infinite}'
+ +'.frw-olimpo>.av{outline:2px solid #450A0A}'
+ +'.frw-olimpo::before{content:"⚡🔱⚡";font-size:20px;letter-spacing:-3px;top:-27px;right:50%;transform:translateX(50%);color:#FDE047;text-shadow:0 0 8px #FACC15,0 0 16px #EF4444;animation:olBolt 2.6s ease-in-out infinite;opacity:1;white-space:nowrap}'
+ +'.frw-olimpo::after{content:"";position:absolute;inset:-6px;border-radius:50%;z-index:2;font-size:0;text-shadow:none;pointer-events:none;background:conic-gradient(from var(--fb),transparent 0 60%,rgba(253,224,71,.45) 78%,#FDE047 88%,#fff 91%,transparent 93% 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));animation:olOrb 1.7s linear infinite}'
+ +'.fr-olimpo{animation:olGlow 1.6s ease-in-out infinite;box-shadow:0 0 0 2px #FDE047,0 0 0 3.5px #DC2626}';
+ document.head.appendChild(st);
+ try{_shopAll=null}catch(e){}
+})();
+
+</script>
+<script>
 /* ===== Música navideña de fondo (sintetizada con Web Audio, sin archivos) ===== */
 (function(){
  var C=window.VCFG;if(!C)return;
