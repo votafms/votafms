@@ -2954,7 +2954,7 @@ async function loadFor(v){
   else if((v==='tienda'||v==='pase')&&S.me&&!S.myVotes){S.myVotes=await cleanMine();R()}
   else if(v==='admin'){S.adm=isAdmin()?await B.listComments():[];R()}
   else if(v==='comunidad'){const arr=await Promise.all(COMUN.map(id=>B.votesOfLeague(id)));S.comm5={};COMUN.forEach((id,i)=>S.comm5[id]=arr[i]);R()}
-  else if(v==='lg'&&(LINEUP[S.lg]||SEASON_OPTS[S.lg])){const mine=S.me?await cleanMine():[];const tv=curSeason(S.lg);S.lgVotes=mine.filter(x=>x.l===S.lg&&(x.temp||'2026')===tv);try{S.links=await B.getLinks()}catch(e){}R()}
+  else if(v==='lg'&&(LINEUP[S.lg]||SEASON_OPTS[S.lg]||S.lg==='wc')){const mine=S.me?await cleanMine():[];const tv=curSeason(S.lg);S.lgVotes=mine.filter(x=>x.l===S.lg&&(x.temp||'2026')===tv);try{S.links=await B.getLinks()}catch(e){}R()}
   else if(v==='search'){S.users=await B.listUsers();await refreshFriends();R();refreshPres()}
   else if(v==='user'){await refreshFriends();const p=await B.getUser(S.uid);S.uProf=p?pub(p):{u:'?',p:'',m:'',a:'',joined:''};const canSee=(S.me&&S.me.uid===S.uid)||isFriend(S.uid)||isAdmin();S.uVotes=canSee?splitDups(await B.votesOfUser(S.uid)).keep:[];R();refreshPres()}
  }catch(e){if(v==='perfil')S.myVotes=[];if(v==='admin')S.adm=[];if(v==='search')S.users=[];if(v==='user'){S.uVotes=[];S.uProf=S.uProf||{u:'?',p:'',m:'',a:'',joined:''}}R()}
@@ -3066,7 +3066,7 @@ function defDif(){if(S.libre||S.duelOn||S.lg==='in')return null;let d=DEF_DIF[S.
  if(S.fmt==='actual'&&!S.hf&&d%1)d=Math.ceil(d);return d}
 function initDif(){const k=S.lg+'|'+S.temp,m=S.difMap||{};if(S.difUser&&S.difUser[k])return m[k]||null;const d=defDif();return d!=null?d:(m[k]||null)}
 function difNorm(){if(S.dif&&S.fmt==='actual'&&!S.hf&&S.dif%1){S.dif=Math.max(1,Math.floor(S.dif));S.difMap=S.difMap||{};S.difMap[S.lg+'|'+S.temp]=S.dif}}
-function difBar(){if(S.editId||!S.bt)return '';
+function difBar(){if(S.editId||!S.bt||(S.lg==='wc'&&S.wcf))return '';
  const pc=isPC(),act=S.fmt==='actual'&&!S.hf;
  const val=S.difKb&&!S.dif?'…':(S.dif?fmt(S.dif):'Auto');
  let hint;
@@ -3578,7 +3578,7 @@ function roundV(){
  const order=((i+(S.first||0))%2===0)?[0,1]:[1,0];
  const hrK=S.ri+'_'+S.pi,hr=!!(S.hideRd&&S.hideRd[hrK]),hrN=part.t||rd.n;
  const rows=order.map(m=>{const ps=sum(S.sc[S.ri][m].slice(off,off+vals));
-  return `<div class="pgrid" style="${grid};margin-top:6px"><span class="pname" style="color:${m?'var(--ac2)':'var(--ac)'}">${esc(m?S.bt.b:S.bt.a)}</span>${Array.from({length:vals},(_,j)=>{const idx=off+j,v=S.sc[S.ri][m][idx];return `<button class="cell ${j>=part.c?'crit ':''}${v==null?'empty':'set'}${m?' b':''}${(v===3||v===3.5)?' v3':v===4?' v4':''}${bSel(m,idx)?' sel':''}" onclick="pick(${m},${idx})">${v==null?'–':fmt(v)}</button>`}).join('')}<div class="tot">${hr?'·':fmt(ps)}</div></div>`}).join('');
+  return `<div class="pgrid" style="${grid};margin-top:6px"><span class="pname" style="color:${m?'var(--ac2)':'var(--ac)'}">${esc(wcPn(m))}</span>${Array.from({length:vals},(_,j)=>{const idx=off+j,v=S.sc[S.ri][m][idx];return `<button class="cell ${j>=part.c?'crit ':''}${v==null?'empty':'set'}${m?' b':''}${(v===3||v===3.5)?' v3':v===4?' v4':''}${bSel(m,idx)?' sel':''}" onclick="pick(${m},${idx})">${v==null?'–':fmt(v)}</button>`}).join('')}<div class="tot">${hr?'·':fmt(ps)}</div></div>`}).join('');
  const bar=`<div class="stepbar">${st.map((x,k)=>`<button class="sbtn ${k===i?'on':k<i?'done':''}" onclick="goStep(${k})"><span class="sdot">${k+1}</span><span class="slab">${esc(x.lab)}</span></button>`).join('')}</div>`;
  const foot=S.hideTot?`<div class="pl-foot"><span class="pl-lab" style="grid-column:1/4">TOTALES OCULTOS</span></div>`:`<div class="pl-foot"><span class="pl-lab">${cur.rep?'RÉPLICA':'TOTAL'}</span><div class="pl-tot" style="color:var(--ac)">${fmt(cur.rep?repTotM(0):mainTot(0))}<small>${esc(S.bt.a)}</small></div><div class="pl-tot" style="color:var(--ac2)">${fmt(cur.rep?repTotM(1):mainTot(1))}<small>${esc(S.bt.b)}</small></div></div>`;
  return `${bar}
@@ -3589,7 +3589,7 @@ function roundV(){
   ${foot}
  </div>
  <div class="row" style="gap:8px;margin-top:12px"><button class="btn s" style="margin:0" onclick="mv(-1)" ${i?'':'disabled'}>Anterior</button><button class="btn" style="margin:0" onclick="mv(1)">${i===n-1?'Ver resultado':'Siguiente'}</button></div>
- ${repToggleH('R')}`;
+ ${wcOn()?'':repToggleH('R')}`;
 }
 function summaryV(){
  const ma=mainTot(0),mb=mainTot(1),md=Math.abs(ma-mb);
@@ -8617,7 +8617,7 @@ window.collabHx=async(uid,v)=>{if(!isAdmin())return;try{await F().setDoc(F().doc
 .wcb .lu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.wcb .lu>div{min-width:0}.wcb .lu small{display:block;font-size:11px;font-weight:900;color:var(--mu);margin-bottom:4px}.wcb .ch{display:block;width:100%;margin:0 0 4px;padding:7px 8px;border-radius:10px;border:1.5px solid var(--bd);background:var(--cd);color:var(--tx);font:700 13px inherit;font-family:inherit;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wcb .ch.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 22%,var(--cd))}.wcb .ch.fx{cursor:default}
 .wcb .pt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.wcb .pt label{font-size:11px;font-weight:900;color:var(--mu)}.wcb .pt input{width:100%;margin-top:4px;text-align:center;font-size:18px;font-weight:900}
 .wcb .ww{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wcb .ww button{padding:12px 6px;border-radius:12px;border:2px solid var(--bd);background:var(--cd);color:var(--tx);font:900 13px inherit;font-family:inherit;cursor:pointer}.wcb .ww button.on{border-color:var(--ac);background:var(--ac);color:#fff}
-.wcb.r{border-color:#F59E0B}.wcn{margin:12px 2px 0;font-size:13px;color:var(--mu);text-align:center}
+.wcb.r{border-color:#F59E0B}.wcb .ch b{display:inline-block;min-width:20px;height:20px;line-height:20px;margin-right:8px;border-radius:50%;background:var(--ac);color:#fff;font-size:12px;text-align:center}.wcok{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#22C55E 18%,var(--cd));font-size:13px}.wcn{margin:12px 2px 0;font-size:13px;color:var(--mu);text-align:center}
 </style>
 <script id="wcjs">
 (function(){
@@ -8639,6 +8639,7 @@ const emp=()=>({w:'',ta:null,tb:null,lu:{a:[],b:[]}});
 /* --- cálculo (sirve para tus votos y para el promedio de la comunidad) --- */
 function dec(x,y,ax,ay){return x>y?'p':y>x?'q':ax>ay?'p':ay>ax?'q':''}
 const side=(w,fl)=>w===''||w==null?'':((w==='a')!==fl?'p':'q');
+const syn=w=>{const ta=(w.b||[]).reduce((t,e)=>t+e.ta,0),tb=(w.b||[]).reduce((t,e)=>t+e.tb,0);return {w:ta>tb?'a':tb>ta?'b':'',ta,tb}};
 function calc(votes){const seen=new Set(),M={};
  (votes||[]).filter(v=>v&&v.l==='wc'&&v.wc&&!v.free).sort((x,y)=>(x.ts||0)-(y.ts||0)).forEach(v=>{const a=wid(v.a),b=wid(v.b);if(!a||!b||a===b||C[a].g!==C[b].g)return;
   const ps=[a,b].sort(),k=ps.join('|'),uk=(v.uid||'')+'#'+k;if(seen.has(uk))return;seen.add(uk);(M[k]=M[k]||{p:ps[0],q:ps[1],vs:[]}).vs.push({fl:a!==ps[0],w:v.wc});});
@@ -8646,7 +8647,7 @@ function calc(votes){const seen=new Set(),M={};
  Object.values(M).forEach(m=>{let P=0,Q=0,bp=0,bq=0;
   const agg=(get)=>{let cp=0,cq=0,sp=0,sq=0,n=0;m.vs.forEach(x=>{const e=get(x.w);if(!e)return;n++;const s=side(e.w,x.fl);if(s==='p')cp++;else if(s==='q')cq++;sp+=x.fl?e.tb:e.ta;sq+=x.fl?e.ta:e.tb});return n?{w:dec(cp,cq,sp/n,sq/n),p:sp/n,q:sq/n}:null};
   [0,1,2].forEach(i=>{const r=agg(w=>w.b&&w.b[i]);if(!r)return;bp+=r.p;bq+=r.q;if(r.w==='p')P+=i+1;else if(r.w==='q')Q+=i+1});
-  let kind='e',win='';if(P!==Q){kind='d';win=P>Q?'p':'q'}else{const r=agg(w=>w.r);if(r&&r.w){kind='r';win=r.w}}
+  let kind='e',win='';if(P!==Q){kind='d';win=P>Q?'p':'q'}else{const r=agg(w=>w.r||syn(w));if(r&&r.w){kind='r';win=r.w}}
   const p=R[m.p],q=R[m.q];p.j++;q.j++;p.ptb+=bp;q.ptb+=bq;
   if(!win){p.pts++;q.pts++}else{const W=win==='p'?p:q,Lo=win==='p'?q:p;W.w++;Lo.l++;W.pts+=kind==='d'?3:2;Lo.pts+=kind==='d'?0:1}
   ms.push({g:C[m.p].g,p:m.p,q:m.q,P,Q,kind,win,n:m.vs.length})});
@@ -8654,7 +8655,7 @@ function calc(votes){const seen=new Set(),M={};
  return {tabs,ms}}
 window.wcCalc=calc;
 function wcOut(v){const w=v.wc;if(!w||!w.b)return null;let P=0,Q=0;w.b.forEach((e,i)=>{if(e.w==='a')P+=i+1;else if(e.w==='b')Q+=i+1});
- if(P!==Q)return {w:P>Q?'a':'b',k:'d',P,Q};if(w.r&&w.r.w)return {w:w.r.w,k:'r',P,Q};return {w:null,k:null,P,Q}}
+ if(P!==Q)return {w:P>Q?'a':'b',k:'d',P,Q};const r=w.r||syn(w);if(r&&r.w)return {w:r.w,k:'r',P,Q};return {w:null,k:null,P,Q}}
 {const _o=outcomeOf;outcomeOf=function(v){if(v&&v.l==='wc'&&v.wc){const o=wcOut(v);if(o)return {w:o.w,k:o.k}}return _o.apply(this,arguments)};
  const _t=outcomeText;outcomeText=function(v,o){if(v&&v.l==='wc'&&v.wc){const x=wcOut(v);if(!x||o.w==null)return 'Empate';const nm=o.w==='a'?v.a:v.b;return o.k==='d'?`Ganador directo: ${nm} (${x.P}–${x.Q} en puntos de batalla)`:`Ganador en réplica: ${nm} (3–3 en puntos de batalla)`}return _t.apply(this,arguments)}}
 /* --- tablas con selector de grupo (flecha ‹ › y letras) --- */
@@ -8668,36 +8669,79 @@ function tablesH(c,votes,l){const g=S.wcG[c]||'A',r=calc(votes),rows=r.tabs[g],[
  return sel+tb+mh}
 window.wcComH=(votes,l)=>tablesH('com',votes,l);
 window.wcMineCard=l=>{const head=`<div class="sec"><span>Mi tabla de la liga</span><span>${S.me?'solo tus votos':'inicia sesión'}</span></div>`;if(!S.lgVotes)return head+'<div class="card mu">Cargando tabla…</div>';return head+tablesH('me',S.lgVotes.filter(v=>v.l==='wc'),l)};
-/* --- planilla del enfrentamiento --- */
-function init(b,ex){const st={k:wid(b.a)+'|'+wid(b.b),bt:[emp(),emp(),emp()],r:emp()};
- if(ex&&ex.wc){const fl=wid(ex.a)!==wid(b.a),sw=w=>fl&&w?(w==='a'?'b':'a'):(w||'');const cp=(e,k)=>{if(!e)return emp();const lu=e.lu||{};return {w:sw(e.w),ta:fl?e.tb:e.ta,tb:fl?e.ta:e.tb,lu:{a:(fl?lu.b:lu.a)||[],b:(fl?lu.a:lu.b)||[]}}};
-  st.bt=[0,1,2].map(i=>cp(ex.wc.b&&ex.wc.b[i]));st.r=ex.wc.r?cp(ex.wc.r):emp()}return st}
-{const _s=start;start=function(b){if(S.lg==='wc'&&b&&!b.libre&&!S.duelOn){S.bt=b;S.libre=false;S.temp='2026';S.firstSet=true;S.first=0;S.hf=0;S.dif=null;S.rep=null;S.rounds=[];S.sc=[];S.ri=0;S.pi=0;S.selB=null;
-  const ex=(S.myVotes||[]).find(x=>!x.free&&x.l==='wc'&&bkey(x)===bkey({l:'wc',temp:'2026',a:b.a,b:b.b}));S.editId=ex?ex.id:null;S.wc=init(b,ex);S.v='vote';R();window.scrollTo(0,0);return}return _s.apply(this,arguments)}}
-const scoreOf=st=>{let P=0,Q=0,n=0;st.bt.forEach((e,i)=>{if(e.w){n++;if(e.w==='a')P+=i+1;else P+=0;if(e.w==='b')Q+=i+1}});return {P,Q,n}};
-const done=e=>e.w&&e.ta!=null&&e.tb!=null;
-window.wcW=(i,w)=>{const e=i===3?S.wc.r:S.wc.bt[i];e.w=e.w===w?'':w;R()};
-window.wcP=(i,s,v)=>{const e=i===3?S.wc.r:S.wc.bt[i];e[s===0?'ta':'tb']=num(v);if(e.ta!=null&&e.tb!=null&&e.ta!==e.tb)e.w=e.ta>e.tb?'a':'b';R()};
-window.wcMc=(i,s,n)=>{const e=i===3?S.wc.r:S.wc.bt[i],k=(i===3?3:i+1),a=e.lu[s===0?'a':'b'],x=a.indexOf(n);if(x>=0)a.splice(x,1);else{a.push(n);if(a.length>k)a.shift()}R()};
-function batH(i,d,A,B,e){const k=d.k,[la,lb]=[A,B].map(x=>x?x.m:[]);
- const chips=(x,s)=>!x?'':k===3?x.m.map(n=>`<span class="ch fx on">${esc(n)}</span>`).join(''):x.m.map(n=>`<button class="ch ${e.lu[s===0?'a':'b'].includes(n)?'on':''}" onclick="wcMc(${i},${s},'${esc(n).replace(/'/g,"\\'")}')">${esc(n)}${n===x.cap?' ©':''}</button>`).join('');
- const lu=(A||B)?`<div class="lu"><div><small>${k===3?'SALEN LOS 3':'¿QUIÉN SALIÓ? (opcional)'}</small>${chips(A,0)}</div><div><small>&nbsp;</small>${chips(B,1)}</div></div>`:'';
- return `<div class="card wcb ${i===3?'r':''}"><div class="bh"><b>${d.n}</b><span class="pp">${d.p} ${d.p===1?'PUNTO':'PUNTOS'}</span></div><div class="ff">${d.f.map(esc).join('<br>')}</div>${lu}<div class="pt"><label>PTB ${esc((A||{n:S.bt.a}).n)}<input inputmode="decimal" value="${e.ta==null?'':e.ta}" onchange="wcP(${i},0,this.value)"></label><label>PTB ${esc((B||{n:S.bt.b}).n)}<input inputmode="decimal" value="${e.tb==null?'':e.tb}" onchange="wcP(${i},1,this.value)"></label></div><div class="ww"><button class="${e.w==='a'?'on':''}" onclick="wcW(${i},'a')">🏆 ${esc((A||{n:S.bt.a}).n)}</button><button class="${e.w==='b'?'on':''}" onclick="wcW(${i},'b')">🏆 ${esc((B||{n:S.bt.b}).n)}</button></div></div>`}
-function voteH(){const b=S.bt,st=S.wc,l=curL(),[a1,a2]=accentOf(l),A=info(b.a),B=info(b.b),sc=scoreOf(st),all=sc.n===3,tie=all&&sc.P===sc.Q;
- const kind=!all?`Faltan ${3-sc.n} batalla${3-sc.n===1?'':'s'} por marcar`:tie?'Empate 3-3 · se juega la réplica':'Victoria directa';
- const ok=st.bt.every(done)&&(!tie||done(st.r));
- return `<div class="lgwrap vw wcv" style="--ac:${a1};--ac2:${a2};--lc:${l.c}"><button class="back" onclick="go('lg')">${ico('back',18)} ${esc(l.n)}</button>
- <div class="card wch"><div class="t"><div class="c"><i>${A?A.f:''}</i>${esc(b.a)}</div><div class="s">${sc.P} – ${sc.Q}</div><div class="c"><i>${B?B.f:''}</i>${esc(b.b)}</div></div><div class="mu" style="margin-top:8px">${A?'Grupo '+A.g+' · ':''}${esc(b.j||'')}</div><span class="k">${kind}</span></div>
- ${BT.map((d,i)=>batH(i,d,A,B,st.bt[i])).join('')}${tie?batH(3,RP,A,B,st.r):''}
- <button class="btn" style="margin-top:14px" ${ok?'':'disabled'} onclick="wcSave()">Guardar votación</button>
- <div class="wcn">${ok?'Marca ganador y PTB de cada batalla. El ganador se pone solo al escribir los PTB.':'Escribe los PTB de cada lado en cada batalla (el ganador se marca solo) o toca al ganador.'}</div></div>`}
-{const _v=VIEW.vote;VIEW.vote=function(){return S.lg==='wc'&&S.bt&&!S.libre&&S.wc?voteH():_v.apply(this,arguments)}}
-window.wcSave=async()=>{const st=S.wc,b=S.bt;if(!st||!st.bt.every(done))return;const sc=scoreOf(st),tie=sc.P===sc.Q;if(tie&&!done(st.r))return;
- const cl=e=>({w:e.w,ta:e.ta,tb:e.tb,lu:{a:e.lu.a.slice(),b:e.lu.b.slice()}});
- const ta=st.bt.reduce((t,e)=>t+e.ta,0),tb=st.bt.reduce((t,e)=>t+e.tb,0);
- const v={l:'wc',a:b.a,b:b.b,ta,tb,rows:BT.map((d,i)=>({r:d.n,ta:st.bt[i].ta,tb:st.bt[i].tb,rep:false})),date:today(),free:false,j:b.j||'',y:b.y||null,rep:tie?'voted':'none',fmt:'antigua',temp:'2026',first:0,dif:null,sc:[],wc:{b:st.bt.map(cl),r:tie?cl(st.r):null}};
- if(tie){v.ra=st.r.ta;v.rb=st.r.tb}
- if(!S.me){S.pend=v;return openAuth('create')}await pushVote(v)};
+/* --- planilla por casillas: 3 batallas seguidas (1vs1, 2vs2, 3vs3) y réplica si queda 3-3 --- */
+const K=[{n:'1 vs 1',p:1,k:1,f:'Minuto de ida (40 s) · Minuto de vuelta (40 s) · Libre 4x4 (120 s)'},{n:'2 vs 2',p:2,k:2,f:'Rematador (60 s por MC) · Libre 4x4 (120 s)'},{n:'3 vs 3',p:3,k:3,f:'Minuto de ida (60 s) · Minuto de vuelta (60 s) · Deluxe: 2 entradas a capela + 4x4 (150 s)'}];
+const RPL={n:'Réplica · 3 vs 3',p:2,k:3,f:'Mismo formato del 3 vs 3 · solo decide si el enfrentamiento acaba 3-3'};
+const P3=(t)=>[0,1,2].map(i=>({t:t+' '+(i+1),c:6,sl:i}));
+const RD=[
+ [{n:'Minuto de ida',p:[{t:'Minuto de ida',c:4,sl:0}]},{n:'Minuto de vuelta',p:[{t:'Minuto de vuelta',c:4,sl:0}]},{n:'Libre 4x4',p:[{t:'Libre 4x4',c:6,sl:0}]}],
+ [{n:'Rematador',p:[{t:'Rematador 1',c:6,sl:0},{t:'Rematador 2',c:6,sl:1}]},{n:'Libre 4x4',p:[{t:'Libre 4x4',c:6,sl:-1}]}],
+ [{n:'Minuto de ida',p:P3('Ida')},{n:'Minuto de vuelta',p:P3('Vuelta')},{n:'Deluxe',p:[{t:'Deluxe',c:10,sl:-1}]}]];
+const kd=k=>k===3?RPL:K[k],rdOf=k=>RD[k===3?2:k].map(r=>({n:r.n,p:r.p.map(x=>({...x}))}));
+const wcOn=()=>!!(S.lg==='wc'&&S.bt&&!S.libre&&S.wcf);window.wcOn=wcOn;
+/* nombre que sale en cada fila de la planilla: el MC que le toca en ese paso */
+window.wcPn=m=>{if(!wcOn()||S.wcf.ph!=='vote')return m?S.bt.b:S.bt.a;const lu=S.wcf.lu[m?'b':'a']||[],rd=S.rounds[S.ri],pt=rd&&rd.p[S.pi],sl=pt?pt.sl:-1;
+ if(sl>=0&&lu[sl])return lu[sl];return lu.length?lu.join(' + '):(m?S.bt.b:S.bt.a)};
+function initF(){return {ph:'lu',k:0,res:[],lu:{a:[],b:[]},first:0,tie:{},om:false}}
+{const _s=start;start=function(b){const A=b&&info(b.a),B=b&&info(b.b);
+ if(S.lg==='wc'&&b&&!b.libre&&!S.duelOn&&A&&B&&A.g===B.g){S.bt=b;S.libre=false;S.temp='2026';S.firstSet=true;S.first=0;S.hf=0;S.dif=null;S.rep=null;S.fmt='antigua';S.rounds=[];S.sc=[];S.ri=0;S.pi=0;S.selB=null;
+  const ex=(S.myVotes||[]).find(x=>!x.free&&x.l==='wc'&&bkey(x)===bkey({l:'wc',temp:'2026',a:b.a,b:b.b}));S.editId=ex?ex.id:null;S.wcf=initF();S.v='vote';R();window.scrollTo(0,0);return}
+ S.wcf=null;return _s.apply(this,arguments)}}
+const sc3=f=>{let P=0,Q=0;[0,1,2].forEach(i=>{const e=f.res[i];if(!e)return;if(e.w==='a')P+=i+1;else if(e.w==='b')Q+=i+1});return {P,Q}};
+window.wcMc=(s,n)=>{const f=S.wcf,a=f.lu[s===0?'a':'b'],k=kd(f.k).k,x=a.indexOf(n);if(x>=0)a.splice(x,1);else if(a.length<k)a.push(n);else f.warn=1;R()};
+window.wcFirst=i=>{S.wcf.first=i;R()};
+window.wcGoVote=()=>{const f=S.wcf,k=kd(f.k).k;if(f.lu.a.length!==k||f.lu.b.length!==k)return;S.rounds=rdOf(f.k);S.sc=S.rounds.map(rd=>[Array(szOf(rd)).fill(null),Array(szOf(rd)).fill(null)]);S.ri=0;S.pi=0;S.first=f.first;S.firstSet=true;S._sbk=null;S.hideTot=false;f.ph='vote';f.warn=0;R();window.scrollTo(0,0)};
+window.wcTie=w=>{const f=S.wcf;f.tie[f.k]=w;R()};
+window.wcNext=()=>{const f=S.wcf,k=f.k,e=wcStage(f,k);if(!e.w)return;f.res[k]=e;if(k>=2){f.ph='fin'}else{f.k=k+1;f.lu={a:[],b:[]};f.ph='lu';f.warn=0}R();window.scrollTo(0,0)};
+function wcStage(f,k){const ta=mainTot(0),tb=mainTot(1);return {ta,tb,w:ta>tb?'a':tb>ta?'b':(f.tie[k]||''),lu:{a:f.lu.a.slice(),b:f.lu.b.slice()},rows:S.rounds.map((r,i)=>({r:r.n,ta:sumR(i,0),tb:sumR(i,1)}))}}
+window.wcRep=y=>{const f=S.wcf;if(y){f.k=3;f.lu={a:[],b:[]};f.ph='lu';f.om=false;f.warn=0}else{f.om=true;f.res[3]=null}R();window.scrollTo(0,0)};
+window.wcRepEnd=()=>{const f=S.wcf,e=wcStage(f,3);if(!e.w){if(!f.tie[3])return;e.w=f.tie[3]}f.res[3]=e;f.ph='fin';R();window.scrollTo(0,0)};
+window.wcBack=()=>{S.wcf=null;go('lg')};
+/* pantalla previa a cada batalla: elegir quién sale (obligatorio) y quién empieza */
+function luH(){const f=S.wcf,b=S.bt,l=curL(),[a1,a2]=accentOf(l),A=info(b.a),B=info(b.b),d=kd(f.k),sc=sc3(f),k=d.k;
+ const chips=(X,s)=>{const a=f.lu[s===0?'a':'b'];return `<div><small>${X.f} ${esc(X.n.toUpperCase())} · elige ${k}</small>${X.m.map(n=>{const i=a.indexOf(n);return `<button class="ch ${i>=0?'on':''}" onclick="wcMc(${s},'${esc(n).replace(/'/g,"\\'")}')">${i>=0?`<b>${i+1}</b>`:''}${esc(n)}${n===X.cap?' ©':''}</button>`}).join('')}</div>`};
+ const ok=f.lu.a.length===k&&f.lu.b.length===k;
+ const ns=(a)=>a.join(k===1?'':' + ');
+ const st=ok?`<div class="wcok">✅ Ya elegiste a <b>${esc(f.lu.a.join(', '))}</b> y <b>${esc(f.lu.b.join(', '))}</b>. Elige quién empieza y ve a votar.</div>`:`<div class="wcn" style="margin:0 0 10px">Tienes que elegir ${k} MC${k===1?'':'s'} de cada país${k>1?' (el orden en que los toques es el orden en que salen)':''}.${f.warn?' <b style="color:#F59E0B">Ya elegiste el máximo: quita uno para cambiar.</b>':''}</div>`;
+ const fi=ok?`<div class="mu" style="font-weight:800;margin:12px 0 6px">¿Quién empieza?</div><div class="seg" style="margin:0"><button class="${f.first===0?'on':''}" onclick="wcFirst(0)">${esc(f.lu.a.length===1?f.lu.a[0]:A.n)}</button><button class="${f.first===1?'on':''}" onclick="wcFirst(1)">${esc(f.lu.b.length===1?f.lu.b[0]:B.n)}</button></div>`:'';
+ const steps=[...K,...(f.k===3?[RPL]:[])];
+ return `<div class="lgwrap vw wcv" style="--ac:${a1};--ac2:${a2};--lc:${l.c}"><button class="back" onclick="wcBack()">${ico('back',18)} ${esc(l.n)}</button>
+ <div class="card wch"><div class="t"><div class="c"><i>${A.f}</i>${esc(A.n)}</div><div class="s">${sc.P} – ${sc.Q}</div><div class="c"><i>${B.f}</i>${esc(B.n)}</div></div><div class="mu" style="margin-top:8px">Grupo ${A.g} · ${esc(b.j||'')}</div><span class="k">${f.k===3?'Réplica':'Batalla '+(f.k+1)+' de 3'} · ${d.n} · ${d.p} ${d.p===1?'punto':'puntos'}</span></div>
+ <div class="card wcb"><div class="bh"><b>${d.n}</b><span class="pp">${d.p} ${d.p===1?'PUNTO':'PUNTOS'}</span></div><div class="ff">${esc(d.f)}</div>${st}<div class="lu">${chips(A,0)}${chips(B,1)}</div>${fi}</div>
+ <button class="btn" style="margin-top:14px" ${ok?'':'disabled'} onclick="wcGoVote()">Ir a votar ${d.n}</button></div>`}
+/* resumen de una batalla (lo muestra la planilla al terminar las rondas) */
+function wcSum(){const f=S.wcf,k=f.k,A=info(S.bt.a),B=info(S.bt.b),e=wcStage(f,k),d=kd(k),isR=k===3,tie=!e.w&&!f.tie[k];
+ const w=e.w||f.tie[k],nm=w==='a'?A.n:w==='b'?B.n:'';
+ const rows=e.rows.map(r=>`<span class="n">${esc(r.r)}</span><span class="c">${fmt(r.ta)}</span><span class="c">${fmt(r.tb)}</span>`).join('');
+ const prev=sc3({res:f.res.map((x,i)=>i===k?e:x)});
+ const acc=isR?'':`<div class="wcn" style="margin:0 0 12px">Acumulado del enfrentamiento: <b>${esc(A.n)} ${prev.P}</b> – <b>${prev.Q} ${esc(B.n)}</b></div>`;
+ const next=isR?`<button class="btn" style="margin-top:12px" onclick="wcRepEnd()" ${w?'':'disabled'}>Ver resultado final</button>`:`<button class="btn" style="margin-top:12px" onclick="wcNext()" ${w?'':'disabled'}>${k>=2?'Ver resultado del enfrentamiento':'Siguiente: '+K[k+1].n}</button>`;
+ return `<div class="win">${tie?'Empate de puntos en esta batalla':'Gana '+esc(nm)+(isR?' la réplica':' · +'+d.p+' '+(d.p===1?'punto':'puntos')+' acumulable'+(d.p===1?'':'s'))}</div>
+ <div class="score"><span style="color:var(--ac);font-weight:800">${esc(A.n)}</span><b>${fmt(e.ta)} – ${fmt(e.tb)}</b><span style="color:var(--b2);font-weight:800">${esc(B.n)}</span></div>
+ ${tie?`<div class="card" style="text-align:center"><div class="mu" style="margin-bottom:8px">Quedó igualado en PTB. ¿Quién ganó esta batalla?</div><div class="seg" style="margin:0"><button onclick="wcTie('a')">${esc(A.n)}</button><button onclick="wcTie('b')">${esc(B.n)}</button></div></div>`:''}
+ ${acc}<div class="card"><div class="tbl"><span></span><span class="h" style="color:var(--ac)">${esc(A.n)}</span><span class="h" style="color:var(--b2)">${esc(B.n)}</span>${rows}<b>Total</b><span class="c">${fmt(e.ta)}</span><span class="c">${fmt(e.tb)}</span></div></div>
+ ${next}<button class="btn s" onclick="goR(${S.rounds.length-1})">Volver a las rondas</button>`}
+{const _b=bodyV;bodyV=function(){return wcOn()&&S.wcf.ph==='vote'?(S.ri>=S.rounds.length?wcSum():roundV()):_b.apply(this,arguments)}}
+/* resultado final del enfrentamiento: directa, réplica o decisión por PTB */
+const totals=f=>({ta:[0,1,2].reduce((t,i)=>t+f.res[i].ta,0),tb:[0,1,2].reduce((t,i)=>t+f.res[i].tb,0)});
+function finH(){const f=S.wcf,b=S.bt,l=curL(),[a1,a2]=accentOf(l),A=info(b.a),B=info(b.b),{P,Q}=sc3(f),T2=totals(f),tie=P===Q;
+ let kind,win='';if(!tie){win=P>Q?'a':'b';kind='Victoria directa · 3 puntos para '+(win==='a'?A.n:B.n)+' y 0 para el otro'}
+ else if(f.res[3]){win=f.res[3].w;kind='Gana la réplica · 2 puntos para '+(win==='a'?A.n:B.n)+' y 1 para el otro'}
+ else if(f.om){win=T2.ta>T2.tb?'a':T2.tb>T2.ta?'b':'';kind=win?'Sin réplica: gana por PTB total ('+(win==='a'?A.n:B.n)+') · 2 puntos y 1 para el otro':'Empate total · 1 punto para cada uno'}
+ const bl=[0,1,2].map(i=>{const e=f.res[i];return `<div class="wcm"><b>${K[i].n}</b><span>${esc(e.lu.a.join(', '))} ${fmt(e.ta)} – ${fmt(e.tb)} ${esc(e.lu.b.join(', '))} · ${e.w==='a'?A.cd:B.cd} +${K[i].p}</span></div>`}).join('');
+ const rep=tie&&!f.res[3]&&!f.om?`<div class="card" style="text-align:center;margin-top:12px"><div style="font-weight:900;font-size:18px">Empate 3-3</div><div class="mu" style="margin:6px 0 12px">¿Fue a réplica? Si no la votas, gana quien hizo más PTB en total (2 puntos para él y 1 para el otro).</div><div class="row" style="gap:8px"><button class="btn" style="margin:0;flex:1" onclick="wcRep(true)">Votar réplica</button><button class="btn s" style="margin:0;flex:1" onclick="wcRep(false)">No votarla</button></div></div>`:'';
+ const can=!(tie&&!f.res[3]&&!f.om);
+ return `<div class="lgwrap vw wcv" style="--ac:${a1};--ac2:${a2};--lc:${l.c}"><button class="back" onclick="wcBack()">${ico('back',18)} ${esc(l.n)}</button>
+ <div class="card wch"><div class="t"><div class="c"><i>${A.f}</i>${esc(A.n)}</div><div class="s">${P} – ${Q}</div><div class="c"><i>${B.f}</i>${esc(B.n)}</div></div>${win?`<span class="k">🏆 ${esc((win==='a'?A:B).n)}</span>`:''}<div class="mu" style="margin-top:10px">${kind||'Falta decidir la réplica'}</div></div>
+ <div class="card" style="padding:0;margin-top:12px">${bl}${f.res[3]?`<div class="wcm"><b>Réplica</b><span>${fmt(f.res[3].ta)} – ${fmt(f.res[3].tb)} · ${f.res[3].w==='a'?A.cd:B.cd}</span></div>`:''}</div>
+ <div class="wcn" style="margin:10px 0 0">PTB del enfrentamiento: ${esc(A.n)} ${fmt(T2.ta)} – ${fmt(T2.tb)} ${esc(B.n)}</div>${rep}
+ <button class="btn" style="margin-top:14px" ${can?'':'disabled'} onclick="wcSave()">Guardar mi voto</button></div>`}
+{const _v=VIEW.vote;VIEW.vote=function(){if(wcOn()){const p=S.wcf.ph;if(p==='lu')return luH();if(p==='fin')return finH()}return _v.apply(this,arguments)}}
+window.wcSave=async()=>{const f=S.wcf,b=S.bt;if(!f||f.ph!=='fin')return;const {P,Q}=sc3(f);if(P===Q&&!f.res[3]&&!f.om)return;const T2=totals(f);
+ const cl=e=>({w:e.w,ta:e.ta,tb:e.tb,lu:e.lu});
+ const v={l:'wc',a:b.a,b:b.b,ta:T2.ta,tb:T2.tb,rows:[0,1,2].map(i=>({r:K[i].n,ta:f.res[i].ta,tb:f.res[i].tb,rep:false})),date:today(),free:false,j:b.j||'',y:b.y||null,rep:f.res[3]?'voted':'none',fmt:'antigua',temp:'2026',first:0,dif:null,sc:[],wc:{b:[0,1,2].map(i=>cl(f.res[i])),r:f.res[3]?cl(f.res[3]):null,om:!!f.om}};
+ if(f.res[3]){v.ra=f.res[3].ta;v.rb=f.res[3].tb}
+ if(!S.me){S.pend=v;return openAuth('create')}await pushVote(v);if(S.v==='res')S.wcf=null};
 })();
 </script>
 
