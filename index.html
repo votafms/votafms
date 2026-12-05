@@ -8784,6 +8784,9 @@ window.wcSave=async()=>{const f=S.wcf,b=S.bt;if(!f||f.ph!=='fin')return;const {P
  const pSave=()=>{try{const f=S.wcf;if(!f||!S.bt||S.editId)return;const m=pGet();m[pkey()]={ts:Date.now(),f:{k:f.k,res:f.res,first:f.first,tie:f.tie,om:f.om,ph:f.ph==='fin'?'fin':'lu',lu:f.ph==='fin'?f.lu:{a:[],b:[]}}};localStorage.setItem(PK(),JSON.stringify(m))}catch(e){}};
  ['wcNext','wcRep','wcRepEnd'].forEach(n=>{const o=window[n];window[n]=function(){const r=o.apply(this,arguments);pSave();return r}});
  {const o=window.wcSave;window.wcSave=async function(){const k=pkey();await o.apply(this,arguments);if(S.last&&S.last.l==='wc'&&S.v==='res'){try{const m=pGet();delete m[k];localStorage.setItem(PK(),JSON.stringify(m))}catch(e){}}}}
+ const adv=()=>{const f=S.wcf;if(!wcOnNow()||f.ph!=='vote'||S.ri<S.rounds.length)return;const ta=mainTot(0),tb=mainTot(1);if(ta===tb&&!f.tie[f.k])return;if(f.k===3)wcRepEnd();else wcNext()};
+ {const _gs=goStep;goStep=function(){const r=_gs.apply(this,arguments);try{adv()}catch(e){}return r}}
+ {const _wt=window.wcTie;window.wcTie=function(){const r=_wt.apply(this,arguments);try{adv()}catch(e){}return r}}
  {const _s=start;start=function(b){const r=_s.apply(this,arguments);try{if(S.lg==='wc'&&S.wcf&&!S.editId&&S.me&&b&&!b.libre&&S.wcf.k===0&&!S.wcf.res.length){const d=pGet()[pkey()];if(d&&Date.now()-d.ts<864e5&&d.f&&d.f.res&&d.f.res.some(Boolean)){Object.assign(S.wcf,d.f,{warn:0});R();try{drToast('Retomaste tu votación donde la dejaste ▶')}catch(e){}}}}catch(e){}return r}}
 })();
 </script>
