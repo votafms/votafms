@@ -8675,8 +8675,8 @@ const RPL={n:'Réplica · 3 vs 3',p:2,k:3,f:'Mismo formato del 3 vs 3 · solo de
 const P3=(t)=>[0,1,2].map(i=>({t:t+' '+(i+1),c:6,sl:i}));
 const RD=[
  [{n:'Minuto de ida',p:[{t:'Minuto de ida',c:4,sl:0}]},{n:'Minuto de vuelta',p:[{t:'Minuto de vuelta',c:4,sl:0}]},{n:'Libre 4x4',p:[{t:'Libre 4x4',c:6,sl:0}]}],
- [{n:'Rematador',p:[{t:'Rematador 1',c:6,sl:0},{t:'Rematador 2',c:6,sl:1}]},{n:'Libre 4x4',p:[{t:'Libre 4x4',c:6,sl:-1}]}],
- [{n:'Minuto de ida',p:P3('Ida')},{n:'Minuto de vuelta',p:P3('Vuelta')},{n:'Deluxe',p:[{t:'Deluxe',c:10,sl:-1}]}]];
+ [{n:'Rematador',p:[{t:'Rematador',c:6,sl:-1}]},{n:'Libre 4x4',p:[{t:'Libre 4x4',c:6,sl:-1}]}],
+ [{n:'Ida',p:[{t:'Ida',c:6,sl:-1}]},{n:'Vuelta',p:[{t:'Vuelta',c:6,sl:-1}]},{n:'Deluxe',p:[{t:'Deluxe',c:10,sl:-1}]}]];
 const A10=(...n)=>n.map(k=>({k,max:10}));
 const ACTW=[A10('MINUTO IDA','MINUTO VUELTA','LIBRE 4X4'),A10('REMATADOR','LIBRE 4X4'),[...A10('IDA','VUELTA'),{k:'ACAPELLA',max:4},{k:'DELUXE 4X4',max:10}]];
 const actRows=k=>ACTW[k===3?2:k];
@@ -8708,7 +8708,7 @@ window.wcDel=i=>{const f=S.wcf;if(!f||!f.res[i])return;if(!confirm('¿Borrar tu 
 window.wcHub=()=>{const f=S.wcf;f.ph='hub';f.warn=0;R();window.scrollTo(0,0)};
 window.wcToFin=()=>{const f=S.wcf;if(![0,1,2].every(i=>f.res[i]))return;f.ph='fin';R();window.scrollTo(0,0)};
 function hubH(){const f=S.wcf,b=S.bt,l=curL(),[a1,a2]=accentOf(l),A=info(b.a),B=info(b.b),sc=sc3(f),n=[0,1,2].filter(i=>!f.res[i]).length,started=f.res.some(Boolean);
- const fsel=started?'':`<div class="seg" style="margin:12px 0 0"><button class="${f.fmt==='actual'?'on':''}" onclick="wcFmt('actual')">Planilla actual</button><button class="${f.fmt==='actual'?'':'on'}" onclick="wcFmt('antigua')">Planilla antigua</button></div>`;
+ const fsel='';
  const cards=[0,1,2].map(i=>{const e=f.res[i],d=K[i];return `<div class="card wcst${e?' ok':''}"><div class="h"><span class="n">${d.n}</span><span class="pp">${d.p} ${d.p===1?'PUNTO':'PUNTOS'}</span></div><div class="d">${e?`<b>${(e.w==='a'?A:B).f} ${(e.w==='a'?A:B).cd} +${d.p}</b> · ${fmt(e.ta)} – ${fmt(e.tb)}<br>${esc(e.lu.a.join(', '))} vs ${esc(e.lu.b.join(', '))}`:'Aún sin votar'}</div><div class="row" style="gap:8px"><button class="btn" style="margin:0;flex:1" onclick="wcPick(${i})">${e?'Editar':'Votar'}</button>${e?`<button class="btn s" style="margin:0;flex:1" onclick="wcDel(${i})">Borrar</button>`:''}</div></div>`}).join('');
  return `<div class="lgwrap vw wcv" style="--ac:${a1};--ac2:${a2};--lc:${l.c}"><button class="back" onclick="wcBack()">${ico('back',18)} ${esc(l.n)}</button>
  <div class="card wch"><div class="t"><div class="c"><i>${A.f}</i>${esc(A.n)}</div><div class="s">${sc.P} – ${sc.Q}</div><div class="c"><i>${B.f}</i>${esc(B.n)}</div></div><div class="mu" style="margin-top:8px">${esc(b.j||('Grupo '+A.g))}</div></div>${fsel}${cards}
@@ -8729,7 +8729,7 @@ window.wcActNext=()=>{const f=S.wcf,k=f.k,e=wcStage(f,k);if(!e.w)return;if(k===3
 function luH(){const f=S.wcf,b=S.bt,l=curL(),[a1,a2]=accentOf(l),A=info(b.a),B=info(b.b),d=kd(f.k),sc=sc3(f),k=d.k;
  const chips=(X,s)=>{const a=f.lu[s===0?'a':'b'];return `<div><small>${X.f} ${esc(X.n.toUpperCase())} · elige ${k}</small>${X.m.map(n=>{const i=a.indexOf(n);return `<button class="ch ${i>=0?'on':''}" onclick="wcMc(${s},'${esc(n).replace(/'/g,"\\'")}')">${i>=0?`<b>${i+1}</b>`:''}${esc(n)}${n===X.cap?' ©':''}</button>`}).join('')}</div>`};
  const ok=f.lu.a.length===k&&f.lu.b.length===k;
- const fsel=(false)?`<div class="seg" style="margin:0 0 10px"><button class="${f.fmt==='actual'?'on':''}" onclick="wcFmt('actual')">Planilla actual</button><button class="${f.fmt==='actual'?'':'on'}" onclick="wcFmt('antigua')">Planilla antigua</button></div>`:'';
+ const fsel=!f.res.some(Boolean)?`<div class="seg" style="margin:0 0 10px"><button class="${f.fmt==='actual'?'on':''}" onclick="wcFmt('actual')">Planilla actual</button><button class="${f.fmt==='actual'?'':'on'}" onclick="wcFmt('antigua')">Planilla antigua</button></div>`:'';
  const ns=(a)=>a.join(k===1?'':' + ');
  const st=ok?`<div class="wcok">✅ Ya elegiste a <b>${esc(f.lu.a.join(', '))}</b> y <b>${esc(f.lu.b.join(', '))}</b>. Elige quién empieza y ve a votar.</div>`:`<div class="wcn" style="margin:0 0 10px">Tienes que elegir ${k} MC${k===1?'':'s'} de cada país${k>1?' (el orden en que los toques es el orden en que salen)':''}.${f.warn?' <b style="color:#F59E0B">Ya elegiste el máximo: quita uno para cambiar.</b>':''}</div>`;
  const fi=ok?`<div class="mu" style="font-weight:800;margin:12px 0 6px">¿Quién empieza?</div><div class="seg" style="margin:0"><button class="${f.first===0?'on':''}" onclick="wcFirst(0)">${esc(f.lu.a.length===1?f.lu.a[0]:A.n)}</button><button class="${f.first===1?'on':''}" onclick="wcFirst(1)">${esc(f.lu.b.length===1?f.lu.b[0]:B.n)}</button></div>`:'';
