@@ -6413,7 +6413,7 @@ function impTxt(x,t,X,Y,maxW,size,wt,col,al,min){t=String(t==null?'':t);let s=si
  x.fillStyle=col;x.textAlign=al||'left';x.textBaseline='middle';x.fillText(t,X,Y)}
 async function impDraw(sp){
  const W=1080,P=56,CW=W-P*2,lg=sp.lg||{},c1=lg.c||'#7C3AED',c2=lg.c2||c1,isT=sp.k==='t',n=(isT?sp.rows:sp.items).length;
- const TOP=292,RH=isT?92:128,HH=64,PD=20,cardH=PD*2+HH+n*92,H=TOP+(isT?cardH:n*128-16)+96;
+ const TOP=292,RH=isT?84:128,HH=58,PD=18,cardH=PD*2+HH+n*(isT?84:92),H=TOP+(isT?cardH+22:n*128-16)+96;
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
  const dk='#0A0B12',g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,impMix(c1,dk,.78));g.addColorStop(1,dk);x.fillStyle=g;x.fillRect(0,0,W,H);
  let r=x.createRadialGradient(W,0,0,W,0,760);r.addColorStop(0,impA(c2,.30));r.addColorStop(1,impA(c2,0));x.fillStyle=r;x.fillRect(0,0,W,H);
@@ -6424,8 +6424,8 @@ async function impDraw(sp){
  if(im){impRR(x,P,P,LS,LS,34);x.fillStyle='#fff';x.fill();x.restore();const k=Math.min((LS-28)/im.width,(LS-28)/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,P+(LS-w)/2,P+(LS-h)/2,w,h)}
  else{const lgd=x.createLinearGradient(P,P,P+LS,P+LS);lgd.addColorStop(0,c1);lgd.addColorStop(1,c2);impRR(x,P,P,LS,LS,34);x.fillStyle=lgd;x.fill();x.restore();impTxt(x,lg.t||String(lg.n||'?').slice(0,2).toUpperCase(),P+LS/2,P+LS/2,LS-24,64,900,impLum(c1)>.7?'#111':'#fff','center',24)}
  const tx=P+LS+36,tw=W-P-tx,sub=isT?(sp.title||''):(sp.sub||''),hasS=!!sub;
- impTxt(x,lg.n||'',tx,hasS?P+34:P+46,tw,34,800,impMix(c2,'#ffffff',.4),'left',22);
- impTxt(x,isT?'Tabla de posiciones':sp.title,tx,hasS?P+110:P+122,tw,isT?64:78,900,'#fff','left',34);
+ impTxt(x,lg.n||'',tx,hasS?P+34:P+46,tw,isT?30:34,800,impMix(c2,'#ffffff',.4),'left',22);
+ impTxt(x,isT?'Tabla de posiciones':sp.title,tx,hasS?P+110:P+114,tw,isT?54:78,900,'#fff','left',30);
  if(hasS)impTxt(x,sub,tx,P+160,tw,32,600,'rgba(255,255,255,.66)','left',20);
  const bar=x.createLinearGradient(P,0,P+CW,0);bar.addColorStop(0,c1);bar.addColorStop(1,c2);impRR(x,P,252,CW,6,3);x.fillStyle=bar;x.fill();
  if(!isT){
@@ -6437,20 +6437,24 @@ async function impDraw(sp){
    const sw=(CW-cw)/2-48,wa=sc&&it.sa>it.sb,wb=sc&&it.sb>it.sa,ca=sc?(wa||it.sa===it.sb?'#fff':'rgba(255,255,255,.5)'):'#fff',cb=sc?(wb||it.sa===it.sb?'#fff':'rgba(255,255,255,.5)'):'#fff';
    impTxt(x,it.a,cx-cw/2-26,y+57,sw,40,800,ca,'right',22);impTxt(x,it.b,cx+cw/2+26,y+57,sw,40,800,cb,'left',22)});
  }else{
-  const rows=sp.rows,live=!!sp.live;
+  const rows=sp.rows,live=!!sp.live,RW=84,hasJ=rows.some(q=>q.j!=null),last=sp.last||'PTB';
   impRR(x,P,TOP,CW,cardH,34);x.fillStyle='rgba(255,255,255,.06)';x.fill();x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.12)';x.stroke();
-  const hy=TOP+PD+HH/2,sx=[636,740,844,948],nx=P+126,nw=572-nx,hc='rgba(255,255,255,.55)';
-  impTxt(x,'Pos',P+62,hy,90,26,700,hc,'center');impTxt(x,'Participante',nx,hy,nw,26,700,hc,'left');['Pts','G','P',sp.last||'PTB'].forEach((t,i)=>impTxt(x,t,sx[i],hy,100,26,700,hc,'center'));
-  rows.forEach((q,i)=>{const y=TOP+PD+HH+i*92,cy=y+46,ch=live&&i===0,dn=live&&n>=5&&i>=n-2;
-   impRR(x,P+12,y+4,CW-24,84,22);x.fillStyle=ch?'rgba(250,204,21,.16)':dn?'rgba(239,68,68,.15)':(i%2?'rgba(255,255,255,.0)':'rgba(255,255,255,.04)');x.fill();
+  /* columnas: J (batallas jugadas) · Pts · G · P · PTB */
+  const heads=hasJ?['J','Pts','G','P',last]:['Pts','G','P',last],sx=hasJ?[584,672,754,836,938]:[640,740,840,940],ptsI=hasJ?1:0;
+  const hy=TOP+PD+HH/2,nx=P+108,nw=sx[0]-44-nx,hc='rgba(255,255,255,.55)';
+  impTxt(x,'Pos',P+58,hy,90,24,700,hc,'center');impTxt(x,'Participante',nx,hy,nw,24,700,hc,'left');heads.forEach((t,i)=>impTxt(x,t,sx[i],hy,100,24,700,hc,'center'));
+  rows.forEach((q,i)=>{const y=TOP+PD+HH+i*RW,cy=y+RW/2,ch=live&&i===0,dn=live&&n>=5&&i>=n-2;
+   impRR(x,P+12,y+4,CW-24,RW-8,20);x.fillStyle=ch?'rgba(250,204,21,.16)':dn?'rgba(239,68,68,.15)':(i%2?'rgba(255,255,255,.0)':'rgba(255,255,255,.04)');x.fill();
    if(ch||dn){x.lineWidth=2;x.strokeStyle=ch?'rgba(250,204,21,.5)':'rgba(239,68,68,.45)';x.stroke()}
-   if(i<3){const pg=x.createLinearGradient(P+38,cy-24,P+86,cy+24);pg.addColorStop(0,c1);pg.addColorStop(1,c2);x.beginPath();x.arc(P+62,cy,25,0,Math.PI*2);x.fillStyle=pg;x.fill();impTxt(x,i+1,P+62,cy+1,40,28,900,impLum(impMix(c1,c2,.5))>.72?'#111':'#fff','center',18)}
-   else impTxt(x,i+1,P+62,cy,60,30,800,'rgba(255,255,255,.7)','center',18);
+   if(i<3){const pg=x.createLinearGradient(P+36,cy-22,P+80,cy+22);pg.addColorStop(0,c1);pg.addColorStop(1,c2);x.beginPath();x.arc(P+58,cy,22,0,Math.PI*2);x.fillStyle=pg;x.fill();impTxt(x,i+1,P+58,cy+1,36,24,900,impLum(impMix(c1,c2,.5))>.72?'#111':'#fff','center',16)}
+   else impTxt(x,i+1,P+58,cy,60,26,800,'rgba(255,255,255,.7)','center',16);
    const tag=ch?'CAMPEÓN':dn?'DESCENSO':'';
-   impTxt(x,q.n,nx,tag?cy-12:cy,nw,36,800,'#fff','left',20);
-   if(tag)impTxt(x,tag,nx,cy+22,nw,20,800,ch?'#FACC15':'#F87171','left',14);
-   impTxt(x,q.pts,sx[0],cy,100,46,900,impMix(c2,'#ffffff',.25),'center',24);
-   [q.w,q.l,fmt(Math.round(q.ptb*10)/10)].forEach((v,k)=>impTxt(x,v,sx[k+1],cy,100,38,700,'rgba(255,255,255,.92)','center',22))});
+   impTxt(x,q.n,nx,tag?cy-11:cy,nw,32,800,'#fff','left',18);
+   if(tag)impTxt(x,tag,nx,cy+19,nw,17,800,ch?'#FACC15':'#F87171','left',13);
+   const vals=hasJ?[q.j||0,q.pts,q.w,q.l,fmt(Math.round(q.ptb*10)/10)]:[q.pts,q.w,q.l,fmt(Math.round(q.ptb*10)/10)];
+   vals.forEach((v,k)=>{if(k===ptsI)impTxt(x,v,sx[k],cy,90,40,900,impMix(c2,'#ffffff',.25),'center',22);
+    else impTxt(x,v,sx[k],cy,(k===vals.length-1)?104:84,32,700,(hasJ&&k===0)?'rgba(255,255,255,.62)':'rgba(255,255,255,.92)','center',20)})});
+  impTxt(x,'J jugadas · G ganadas · P perdidas · '+(last==='E'?'E empates':'PTB puntos totales'),W/2,TOP+cardH+30,CW,20,600,'rgba(255,255,255,.5)','center',14);
  }
  if(!shopOwns('nowm'))impTxt(x,'VotaFMS',W/2,H-44,CW,26,700,'rgba(255,255,255,.45)','center',16);
  return cv}
@@ -6587,31 +6591,30 @@ const IMP_HDR=[['random','rand'],['ida'],['vuelta'],['acapella','acapela','acape
 function impHdrIdx(w){const n=impNorm(w);if(n.length<3)return -1;
  for(let i=0;i<IMP_HDR.length;i++)for(const h of IMP_HDR[i]){if(n===h)return i;if(h.length>=4&&impLev(n,h)<=1)return i}
  return -1}
-/* detecta si la imagen es de una batalla diferente a la actual */
+/* detecta si la imagen es de una batalla diferente a la actual: busca MCs conocidos de la página que NO son los de esta batalla */
+let _impKN=null;
+function impKnown(){if(_impKN)return _impKN;const m=new Map();
+ const add=n=>{try{n=String(n||'').replace(/\s*\(.*\)\s*$/,'').trim();const k=impNorm(n);if(k.length>=4&&!m.has(k))m.set(k,n)}catch(e){}};
+ const lin=o=>{if(!o)return;if(Array.isArray(o))o.forEach(x=>{if(typeof x==='string')add(x)});else if(typeof o==='object')Object.keys(o).forEach(k=>lin(o[k]))};
+ [()=>LINEUP,()=>LINEUP17,()=>LINEUP18es,()=>LINEUP18ar,()=>LINEUP19,()=>LINEUP20,()=>LINEUP21,()=>LINEUP24,()=>LINEUP25,()=>GRP23].forEach(f=>{try{lin(f())}catch(e){}});
+ try{Object.keys(SEASON_JOR).forEach(k=>(SEASON_JOR[k]||[]).forEach(j=>(j.b||[]).forEach(x=>{add(x[0]);add(x[1])})))}catch(e){}
+ try{(CAL||[]).forEach(e=>(e.b||[]).forEach(x=>{if(typeof x==='string')x.split(/ vs /i).forEach(add);else{add(x.a);add(x.b)}}))}catch(e){}
+ _impKN=m;return m}
+const IMP_STOP=new Set(['random','ida','vuelta','acapella','acapela','deluxe','delux','easy','hard','tematica','tematicas','sangre','flow','tecnica','escena','minuto','minutos','replica','total','ronda','round','jornada','skill','force','stick','letra','sub','puntos','puntaje']);
 function impDetectWrongBattle(W,bt){
- /* recoge todas las palabras largas que no son números ni cabeceras conocidas */
- const norms=W.map(w=>({raw:w.t,n:impNorm(w.t),xc:(w.x0+w.x1)/2,yc:(w.y0+w.y1)/2})).filter(w=>w.n.length>=3&&impNum(w.raw)==null&&impHdrIdx(w.raw)<0);
- /* para cada palabra, calcula distancia al MC A y MC B actuales */
- const matchA=n=>impNameDist(n,bt.a),matchB=n=>impNameDist(n,bt.b);
- /* recoge candidatos que encajan MUY bien con algún MC (dist ≤ 1) */
- const foundA=norms.filter(w=>matchA(w.n)<=1),foundB=norms.filter(w=>matchB(w.n)<=1);
- /* si encontró ambos MC correctos, todo bien */
- if(foundA.length&&foundB.length)return null;
- /* busca nombres que encajen con CUALQUIER MC conocido pero NO con los de esta batalla */
- const allMcNames=(typeof L!=='undefined'?L:[]).flatMap(lg=>(lg.mc||[]));
- /* palabras que parecen nombres propios largos y no coinciden con ningún MC de esta batalla */
- const strangers=norms.filter(w=>{if(matchA(w.n)<=2||matchB(w.n)<=2)return false;/* podría ser el nombre */
-  /* ¿es suficientemente largo para ser un nombre de MC? */
-  return w.n.length>=4});
- /* palabras grandes (posiblemente nombres en mayúsculas) en la parte superior de la imagen */
- const topY=Math.min(...norms.map(w=>w.yc).filter(Boolean));
- const topNames=strangers.filter(w=>w.yc-topY<80&&w.n.length>=4);
- if(!topNames.length)return null;
- /* los dos candidatos más a la izquierda y derecha = nombres de los MCs en la imagen */
- const sorted=[...topNames].sort((a,b)=>a.xc-b.xc);
- const nameA=sorted[0]&&sorted[0].raw,nameB=sorted[sorted.length-1]&&sorted[sorted.length-1].raw;
- if(!nameA||nameA===nameB)return null;
- return {nameA,nameB}}
+ const ws=W.filter(w=>w.c==null||w.c>=40).map(w=>({raw:w.t,n:impNorm(w.t)})).filter(w=>w.n.length>=3&&impNum(w.raw)==null&&impHdrIdx(w.raw)<0&&!IMP_STOP.has(w.n));
+ if(!ws.length)return null;
+ const clean=x=>String(x||'').replace(/\s*\(.*\)\s*$/,''),nA=impNorm(clean(bt.a)),nB=impNorm(clean(bt.b));
+ const foundA=ws.some(w=>impNameDist(w.n,bt.a)<99),foundB=ws.some(w=>impNameDist(w.n,bt.b)<99);
+ if(foundA&&foundB)return null;
+ const J=impNorm(W.map(w=>w.t).join(' ')),others=[];
+ impKnown().forEach((disp,k)=>{
+  if(k===nA||k===nB||impLev(k,nA)<=2||impLev(k,nB)<=2||nA.includes(k)||nB.includes(k)||k.includes(nA)||k.includes(nB))return;
+  const multi=/\s/.test(disp);
+  const hit=multi?(k.length>=6&&J.includes(k)):ws.some(w=>w.n===k||(k.length>=6&&impLev(w.n,k)<=1));
+  if(hit&&!others.some(o=>impLev(o.k,k)<=1))others.push({k,disp})});
+ if(!others.length)return null;
+ return {nameA:others[0].disp,nameB:others[1]?others[1].disp:'',others:others.slice(0,3).map(o=>o.disp)}}
 /* lee formato Royale League: números a izquierda y derecha de etiquetas de ronda */
 function impReadRL(W,bt){
  /* etiquetas de ronda que usa Royale League */
@@ -6774,7 +6777,7 @@ function impApply(res){const I=S.imp;I.sc=S.sc.map(r=>[r[0].map(()=>null),r[1].m
  I.found=f;I.total=total;I.doubt=res.doubt||{};I.hints=res.hints||[];I.imgTot=res.imgTot||[null,null]}
 
 function impChkV2(chk,R0,b){const I=S.imp;if(!I)return;
- if(R0.wrongBattle){I.wrongBattle=true;chk.unshift(`🚫 <b>La imagen parece ser de otra batalla</b>: en la foto aparecen <b>${esc(R0.wrongBattle.nameA)}</b> y <b>${esc(R0.wrongBattle.nameB)}</b>, pero esta batalla es <b>${esc(b.a)} vs ${esc(b.b)}</b>. Sube la imagen correcta.`)}else{I.wrongBattle=false}
+ if(R0.wrongBattle){I.wrongBattle=true;chk.unshift(`🚫 <b>La imagen parece ser de otra batalla</b>: en la foto aparece${(R0.wrongBattle.others||[]).length>1?'n':''} <b>${(R0.wrongBattle.others||[R0.wrongBattle.nameA]).map(esc).join('</b>, <b>')}</b>, pero esta batalla es <b>${esc(b.a)} vs ${esc(b.b)}</b>. Sube la imagen correcta.`)}else{I.wrongBattle=false}
  if(R0.rlRounds&&R0.rlRounds.length){chk.push(`✅ Detecté formato Royale League: leí ${R0.rlRounds.length} ronda${R0.rlRounds.length>1?'s':''} (${R0.rlRounds.map(r=>esc(r.label)).join(', ')}). Los números se colocaron en las rondas de arriba.`)}
  if(R0.fmtSeen&&R0.fmtSeen!==R0.fmtApp)chk.push(`⚠️ La imagen parece de la <b>planilla ${R0.fmtSeen==='actual'?'actual':'antigua'}</b> y esta votación está en la ${R0.fmtApp==='actual'?'actual':'antigua'}. Revisa que sea el mismo formato`);
  const nd=Object.keys(I.doubt||{}).length;if(nd)chk.push(`🟠 ${nd} casilla${nd>1?'s':''} en naranja: la página no está segura. Compárala${nd>1?'s':''} con tu captura`)}
@@ -6796,7 +6799,9 @@ function impTot(){const t=impTotals(),e=document.getElementById('imptot');if(e)e
 function impSwap(){const I=S.imp;if(!I||!I.sc)return;I.sc=I.sc.map(r=>[r[1],r[0]]);impRender()}
 function impSave(){const I=S.imp;if(!I||!I.sc||I.busy)return;
  let n=0,f=0;I.sc.forEach(r=>[0,1].forEach(m=>r[m].forEach(x=>{n++;if(x!=null)f++})));
- if(I.manual&&f<n){I.warn='Faltan casillas: en modo manual completa todas ('+f+' de '+n+').';return impRender()}
+ if(I.wrongBattle){I.warn='Esta imagen no es de esta batalla.';return impRender()}
+ if(!I.manual&&I.res&&!I.res.foundA&&!I.res.foundB&&!I.wrongBattle&&!I.okNames){I.warn='No encontré los nombres de los MCs en la imagen. Marca la casilla de confirmación para guardar.';return impRender()}
+ if(I.manual&&f<n){I.warn=(impView(I)==='ronda'&&S.fmt!=='actual')?impMissRounds(I):'Faltan casillas: en modo manual completa todas ('+f+' de '+n+').';return impRender()}
  if(f<Math.max(2,Math.ceil(n*.2))){I.warn='Faltan casi todos los números. Escríbelos en las casillas antes de guardar.';return impRender()}
  S.sc=I.sc.map(r=>[r[0].map(x=>x==null?0:x),r[1].map(x=>x==null?0:x)]);S.firstSet=true;S.rep=null;S.ri=0;S.pi=0;
  const v=buildVote();v.imp=1;S.imp=null;const e=document.getElementById('impov');if(e)e.remove();
@@ -6833,11 +6838,12 @@ function impRender(){const I=S.imp;let el=document.getElementById('impov');
   chk.push(filled>=full?`✅ Leí todos los números (${I.total} por MC)`:filled?`⚠️ Leí ${I.found[0]} números de ${esc(b.a)} y ${I.found[1]} de ${esc(b.b)}; esta planilla tiene ${I.total} por MC. Completa los que falten`:`⚠️ No pude leer números. Puedes escribirlos tú en las casillas`);
   try{impChkV2(chk,R0,b)}catch(e){}
   const blocks=impBlocks();
-  const grid=blocks.map(bk=>{const hd=`<div style="display:grid;grid-template-columns:78px repeat(${bk.lab.length},38px);gap:4px;align-items:center;min-width:max-content"><span></span>${bk.lab.map(l=>`<span class="mu" style="font-size:10px;text-align:center">${esc(l)}</span>`).join('')}</div>`;
+  const gridCell=blocks.map((bk,bi)=>{const hd=`<div style="display:grid;grid-template-columns:78px repeat(${bk.lab.length},38px);gap:4px;align-items:center;min-width:max-content"><span></span>${bk.lab.map(l=>`<span class="mu" style="font-size:10px;text-align:center">${esc(l)}</span>`).join('')}</div>`;
    const row=m=>`<div style="display:grid;grid-template-columns:78px repeat(${bk.lab.length},38px);gap:4px;align-items:center;min-width:max-content;margin-top:4px"><b style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:${m?'var(--ac2)':'var(--ac)'}">${esc(m?b.b:b.a)}</b>${bk.lab.map((_,j)=>{const v=I.sc[bk.k][m][bk.off+j];return `<input inputmode="decimal" autocomplete="off" data-k="${bk.k}" data-m="${m}" data-i="${bk.off+j}" data-mx="${bk.max[j]}" value="${v==null?'':fmt(v)}" oninput="impEdit(this)" style="width:38px;height:34px;box-sizing:border-box;text-align:center;border-radius:8px;${I.doubt&&I.doubt[bk.k+'_'+m+'_'+(bk.off+j)]?'border:1.5px solid #F59E0B;background:rgba(245,158,11,.18)':'border:1px solid rgba(127,127,127,.4);background:rgba(127,127,127,.12)'};color:inherit;font:inherit;font-size:14px;padding:0">`}).join('')}</div>`;
-   return `<div style="margin-top:12px"><div style="font-weight:800;font-size:13px;margin-bottom:4px">${esc(bk.title)}</div><div style="overflow-x:auto;padding-bottom:4px">${hd}${row(0)}${row(1)}</div></div>`}).join('');
+   return `<div style="margin-top:12px"><div style="font-weight:800;font-size:13px;margin-bottom:4px">${esc(bk.title)} <span class="mu impbt" data-bk="${bi}" style="font-weight:600;font-size:12px"></span></div><div style="overflow-x:auto;padding-bottom:4px">${hd}${row(0)}${row(1)}</div></div>`}).join('');
+  const grid=impGridSel(I,blocks,b,gridCell);
   const t=impTotals();
-  if(I.manual){chk.length=0;chk.push('✍️ Modo manual: escribe tú cada número en su casilla. Va a tu historial y estadísticas, y no da monedas (igual que una importación), así que no hay riesgo de sanción.')}
+  if(I.manual){chk.length=0;chk.push(impView(I)==='ronda'&&S.fmt!=='actual'?'✍️ Modo manual: escribe el total de cada ronda (con medio punto si hace falta). Va a tu historial y estadísticas, y no da monedas (igual que una importación), así que no hay riesgo de sanción.':'✍️ Modo manual: escribe tú cada número en su casilla. Va a tu historial y estadísticas, y no da monedas (igual que una importación), así que no hay riesgo de sanción.')}
   const wrongBanner=I.wrongBattle?`<div style="background:rgba(239,68,68,.15);border:1.5px solid rgba(239,68,68,.5);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13px;line-height:1.5;color:#F87171"><b>🚫 Imagen de otra batalla</b><br>Sube la foto correcta de <b>${esc(b.a)} vs ${esc(b.b)}</b>.</div>`:'';
   body=`<b style="font-size:18px;display:block;text-align:center;padding:0 30px">${I.manual?'Rellenar a mano':'Revisa la votación'}</b>
   <div style="display:flex;gap:10px;align-items:center;margin:10px 0">${I.thumb?`<img src="${I.thumb}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px">`:''}<div class="mu" style="font-size:12.5px;line-height:1.5">${chk.join('<br>')}</div></div>
@@ -6848,11 +6854,39 @@ function impRender(){const I=S.imp;let el=document.getElementById('impov');
   ${I.warn?`<div style="color:#F87171;font-size:13px;margin:6px 0">${esc(I.warn)}</div>`:''}
   <div id="imptc" class="mu" style="font-size:12px;text-align:center;margin:6px 0 0"></div>
   <button class="btn s" style="width:100%;margin:8px 0 0" onclick="impSwap()">⇄ Intercambiar lados (${esc(b.a)} ↔ ${esc(b.b)})</button>
+  ${impNameGate(I,b)}
   <button class="btn" style="width:100%;margin:8px 0 0" onclick="impSave()">Guardar votación importada</button>
   <div class="mu" style="font-size:11.5px;margin-top:8px;text-align:center">Las votaciones importadas no suman monedas.</div>`}
   ${I.wrongBattle?`<button class="btn" style="width:100%;margin:8px 0 0" onclick="impPick(false)">🖼️ Elegir otra imagen</button><button class="btn s" style="width:100%;margin:6px 0 0" onclick="S.imp.step='pick';impRender()">← Volver</button>`:''}`}
  el.innerHTML=`<div class="sh" style="position:relative;border-radius:24px;max-width:480px;width:100%;max-height:92vh;overflow:auto" onclick="event.stopPropagation()">${x}${body}</div>`;
  if(I.step==='edit')impTot()}
+
+/* ===== Importar por ronda: un total por MC en cada ronda (se reparte solo entre las casillas, con medios puntos) ===== */
+const impView=I=>I&&I.view?I.view:(I&&I.manual?'ronda':'casilla');
+function impSplit(total,maxes){const n=maxes.length,cap=maxes.map(m=>Math.round((+m||0)*2)),out=Array(n).fill(0);let rem=Math.round(total*2);
+ while(rem>0){let moved=false;for(let j=0;j<n&&rem>0;j++){if(out[j]<cap[j]){out[j]++;rem--;moved=true}}if(!moved)break}
+ return out.map(u=>u/2)}
+function impRoundSum(I,bk,m){const a=I.sc[bk.k][m].slice(bk.off,bk.off+bk.lab.length);if(a.every(x=>x==null))return null;return a.reduce((s,x)=>s+(x==null?0:x),0)}
+function impRoundMax(bk){return bk.max.reduce((s,x)=>s+(+x||0),0)}
+function impMissRounds(I){const b=S.bt||{a:'',b:''},miss=[];impBlocks().forEach(bk=>[0,1].forEach(m=>{const a=I.sc[bk.k][m].slice(bk.off,bk.off+bk.lab.length);if(a.some(x=>x==null))miss.push(bk.title+' ('+(m?b.b:b.a)+')')}));
+ return 'Falta el total de: '+miss.slice(0,6).join(', ')+(miss.length>6?'…':'')+'.'}
+function impViewSet(v){const I=S.imp;if(!I)return;I.view=v;impRender()}
+function impRoundEdit(el){const I=S.imp;if(!I||!I.sc)return;const k=+el.dataset.k,m=+el.dataset.m,off=+el.dataset.off,n=+el.dataset.n,mx=+el.dataset.mx,bk=impBlocks().find(x=>x.k===k&&x.off===off);if(!bk)return;
+ const raw=String(el.value||'').trim().replace(',','.');let v=null,bad=false;
+ if(raw!==''){v=Number(raw);if(isNaN(v)||v<0||v>mx||Math.round(v*2)!==v*2){bad=true;v=null}}
+ const parts=v==null?Array(n).fill(null):impSplit(v,bk.max);
+ for(let j=0;j<n;j++){I.sc[k][m][off+j]=parts[j];if(I.doubt)delete I.doubt[k+'_'+m+'_'+(off+j)]}
+ el.style.borderColor=bad?'#F87171':'';el.style.background='';impTot()}
+function impGridSel(I,blocks,b,gridCell){
+ if(S.fmt==='actual')return gridCell;
+ const v=impView(I),tg=`<div class="seg" style="margin:10px 0 0"><button class="${v==='ronda'?'on':''}" onclick="impViewSet('ronda')">Por ronda</button><button class="${v==='ronda'?'':'on'}" onclick="impViewSet('casilla')">Casilla por casilla</button></div>`;
+ if(v!=='ronda')return tg+gridCell;
+ const rows=blocks.map(bk=>{const mx=impRoundMax(bk),inp=m=>{const sv=impRoundSum(I,bk,m);return `<label style="display:flex;align-items:center;gap:8px;margin-top:6px"><b style="flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:${m?'var(--ac2)':'var(--ac)'}">${esc(m?b.b:b.a)}</b><input inputmode="decimal" autocomplete="off" data-k="${bk.k}" data-m="${m}" data-off="${bk.off}" data-n="${bk.lab.length}" data-mx="${mx}" value="${sv==null?'':fmt(sv)}" placeholder="0" oninput="impRoundEdit(this)" style="width:84px;height:40px;box-sizing:border-box;text-align:center;border-radius:10px;border:1px solid rgba(127,127,127,.4);background:rgba(127,127,127,.12);color:inherit;font:inherit;font-size:18px;font-weight:800;padding:0"></label>`};
+  return `<div style="margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(127,127,127,.08)"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:800;font-size:14px">${esc(bk.title)}</span><span class="mu" style="font-size:11.5px">máx. ${fmt(mx)} por MC</span></div>${inp(0)}${inp(1)}</div>`}).join('');
+ return tg+`<div class="mu" style="font-size:12px;margin-top:8px;line-height:1.45">Escribe el total de cada MC en cada ronda. Acepta medios puntos (9,5). La página lo reparte solo entre las casillas de la planilla.</div>`+rows}
+function impNameGate(I,b){if(I.manual||I.wrongBattle||!I.res||I.res.foundA||I.res.foundB)return '';
+ return `<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;font-size:12.5px;line-height:1.45"><input type="checkbox" ${I.okNames?'checked':''} onchange="S.imp.okNames=this.checked" style="margin-top:3px"><span>No vi los nombres en la imagen. Confirmo que esta captura es de <b>${esc(b.a)} vs ${esc(b.b)}</b>.</span></label>`}
+{const _it2=impTot;impTot=function(){_it2.apply(this,arguments);try{const I=S.imp;if(!I||!I.sc)return;const bl=impBlocks();document.querySelectorAll('.impbt').forEach(e=>{const bk=bl[+e.dataset.bk];if(!bk)return;const a=impRoundSum(I,bk,0),c=impRoundSum(I,bk,1);e.textContent=(a==null&&c==null)?'':'· '+fmt(a==null?0:a)+' – '+fmt(c==null?0:c)})}catch(e){}}}
 /* Botón «¿Tienes una votación de otro sitio?» dentro de la votación */
 function impCardH(){if(S.editId||S.duelOn||rlSoon()||document.body.classList.contains('panel'))return '';
  return `<button class="btn s" style="width:100%;margin:10px 0" onclick="impOpen()">📥 ¿Tienes una votación de otro sitio? Impórtala aquí</button>`}
@@ -8263,7 +8297,7 @@ function ecoCat(k,dir){const D=S.ecoD;if(!D)return;const p=+((S.ecoCp||{})[k]);
  S.ecoCm={k,t:(dir>0?'✓ Subido ':'✓ Bajado ')+p+'% a '+n+(n===1?' precio':' precios')+'. Pulsa «Guardar precios» abajo para aplicarlo.'};R()}
 
 /* ===== Planilla rediseñada (patrón a patrón + flotante) y modo manual al importar ===== */
-function impManual(){const I=S.imp;if(!I||I.busy)return;impFillGrid({a:[],b:[]});I.res={};I.found=[0,0];I.hints=[];I.doubt={};I.manual=true;I.thumb='';I.step='edit';impRender()}
+function impManual(){const I=S.imp;if(!I||I.busy)return;impFillGrid({a:[],b:[]});I.res={};I.found=[0,0];I.hints=[];I.doubt={};I.manual=true;I.view='ronda';I.thumb='';I.step='edit';impRender()}
 {const st=document.createElement('style');st.textContent=`
 .arow:not(.pld *){grid-template-columns:76px 1fr 1fr;gap:6px;padding:6px;margin-bottom:6px;border-radius:14px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,0))}
 .arow:not(.pld *) .alab{font:800 10.5px/1.15 inherit;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);padding-left:8px;border-left:3px solid var(--ac)}
