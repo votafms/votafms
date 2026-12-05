@@ -2618,7 +2618,7 @@ SHOP_BASE.push(
 /* Precios (en monedas) de colores, tarjetas y planillas: más bonito/animado = más caro. Cambia aquí cualquier precio. */
 const NEW_PRICE={th_rosa:90,th_nar:110,th_lim:130,th_ind:150,th_vin:170,th_obs:210,th_aur:260,th_neb:320};
 const SHOP_PRICE={...NEW_PRICE,
- th_pe:80,th_cl:80,th_ar:100,th_mx:100,th_ca:120,th_es:140,th_in:170,th_ws:200,
+ th_pe:80,th_cl:80,th_ar:100,th_mx:100,th_ca:120,th_es:140,th_in:170,th_ws:200,th_wc:260,
  dz_mic:150,dz_vinyl:170,dz_spray:190,dz_boombox:210,dz_beats:230,dz_cypher:250,dz_fire:300,dz_crown:400,
  pl_asfalto:60,pl_cemento:80,pl_barrio:100,'pl_nx-cian':120,'pl_nx-rosa':120,'pl_nx-lima':120,'pl_nx-naranja':120,pl_cypher:120,pl_plata:130,pl_neon:140,pl_vinilo:150,pl_graffiti:160,pl_sunset:180,pl_escenario:200,pl_oro:260,pl_ambar:280,pl_cristal:300,pl_aurora:340,pl_rey:450};
 let SUIT_START=Date.parse('2026-11-14T00:00:00-04:00'),SUIT_END=SUIT_START+10*864e5,SUIT_IDS=['fam_gorro','fam_lentes','fam_bufanda','fam_capa','fam_aura'];
@@ -2644,7 +2644,7 @@ SHOP_BASE.push({id:'fx_graffiti',k:'fx',n:'Graffiti al votar',d:'Al enviar tus p
 SHOP_BASE.push({id:'shield',k:'boost',n:'Escudo de racha',d:'Si un día no entras, el escudo se gasta solo y tu racha y tu mascota no se pierden. Es de un solo uso, funciona con un día perdido y puedes guardar hasta 3. Se suma a la oportunidad gratis de cada 10 días: primero se usa esa y luego el escudo.',p:450,nw:1,sh:1});
 let _shopAll=null;
 function shopAll(){if(_shopAll)return _shopAll;const a=[...SHOP_BASE],P=(id,d)=>SHOP_PRICE[id]||d;
- THEMES.filter(t=>t.id!=='co'&&t.id!=='luz').forEach(t=>a.push({id:'th_'+t.id,k:'color',n:t.n,d:'Cambia el color de toda la app. Los demás ven tu tarjeta de perfil con este color.',p:P('th_'+t.id,100),th:t.id}));
+ THEMES.filter(t=>t.id!=='co'&&t.id!=='luz').forEach(t=>a.push({id:'th_'+t.id,k:'color',n:t.n,d:'Cambia el color de toda la app. Los demás ven tu tarjeta de perfil con este color.',p:P('th_'+t.id,100),th:t.id,nw:t.id==='wc'?1:0}));
  PL_D.filter(d=>d.id!=='campeones'&&d.id!=='kratos').forEach(d=>a.push({id:'pl_'+d.id,k:'pack',n:d.n,d:'Diseño para tu planilla de votación. Solo cambia cómo se ve, no tus puntos.',p:P('pl_'+d.id,150),pl:d.id}));
  a.forEach(it=>{if(it.p00==null)it.p00=it.p;it.p0=it.p00;it.p=it.p00;if(!it.nw&&!(it.id in NEW_PRICE))it.p=Math.round(it.p*1.1);it.pb=it.p;const o=ECO.prices[it.id];if(o>0)it.p=o});_shopAll=a;return a}
 const SHOP={find:f=>shopAll().find(f),filter:f=>shopAll().filter(f)};
@@ -4803,6 +4803,7 @@ const THEMES=[
  {id:'nar',n:'Atardecer',c:'#F97316',c2:'#FDBA74',ac:'#F97316',ac2:'#FDBA74',need:0},
  {id:'lim',n:'Lima Neón',c:'#84CC16',c2:'#D9F99D',ac:'#84CC16',ac2:'#D9F99D',need:0},
  {id:'neb',n:'Nebulosa',c:'#DB2777',c2:'#4F46E5',ac:'#EC4899',ac2:'#A5B4FC',need:0},
+ {id:'wc',n:'FMS World Cup',c:'#0EA5E9',c2:'#E2E8F0',ac:'#22D3EE',ac2:'#F1F5F9',tint:'#38BDF8',need:0},
  {id:'luz',n:'Luces de Diciembre',c:'#60A5FA',c2:'#E0F2FE',ac:'#0EA5E9',ac2:'#7DD3FC',need:0}
 ];
 const themeOf=u=>{const t=u&&sv2(u)&&THEMES.find(x=>x.id===u.tema);if(!t)return THEMES[0];if(S.me&&u.uid&&u.uid===S.me.uid&&!themeOk(t))return THEMES[0];return t};
@@ -4828,7 +4829,7 @@ function applyTheme(){
  if(id==='co'){el.textContent='';return}
  const t=THEMES.find(x=>x.id===id),tn=t.tint||t.ac,k='#060606',r=_hx(t.ac).join(','),r2=_hx(t.ac2).join(',');
  const dark=`--bg:${_mix(tn,k,.04)};--bg2:${_mix(tn,k,.07)};--cd:${_mix(tn,k,.10)};--cd2:${_mix(tn,k,.14)};--navbg:${_mix(tn,k,.04)};`;
- el.textContent=`:root{--ac:${t.ac};--ac2:${t.ac2};--acr:${r};--acr2:${r2};--bd:rgba(${r},.16);${dark}}`+(id==='luz'?`.btn:not(.s){animation:xmG 2.6s ease-in-out infinite}@keyframes xmG{50%{box-shadow:0 0 20px rgba(56,189,248,.55),0 8px 18px rgba(${r},.3)}}`:'')}
+ el.textContent=`:root{--ac:${t.ac};--ac2:${t.ac2};--acr:${r};--acr2:${r2};--bd:rgba(${r},.16);${dark}}`+(id==='wc'?`.btn:not(.s){animation:wcG 2.4s ease-in-out infinite}@keyframes wcG{50%{box-shadow:0 0 22px rgba(34,211,238,.75),0 8px 20px rgba(${r},.35)}}.hero{background:linear-gradient(115deg,#0369A1,#0EA5E9 22%,#22D3EE 40%,#F8FAFC 50%,#22D3EE 60%,#0EA5E9 78%,#0369A1)!important;background-size:260% 100%!important;animation:wcS 5.5s linear infinite}@keyframes wcS{to{background-position:-260% 0}}.card{border-color:rgba(34,211,238,.28)}body::after{content:'';position:fixed;left:0;right:0;top:0;height:3px;z-index:60;pointer-events:none;background:linear-gradient(90deg,transparent,#22D3EE,#F8FAFC,#22D3EE,transparent);background-size:200% 100%;animation:wcS 3.2s linear infinite}`:'')+(id==='luz'?`.btn:not(.s){animation:xmG 2.6s ease-in-out infinite}@keyframes xmG{50%{box-shadow:0 0 20px rgba(56,189,248,.55),0 8px 18px rgba(${r},.3)}}`:'')}
 const themeStyle=u=>{const t=themeOf(u);return `--c:${t.c};--c2:${t.c2}`};
 function colorTeaser(n){return ''}
 function themeCardH(){if(!S.me)return '';const cur=themeOf(S.me).id;
