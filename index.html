@@ -6412,124 +6412,47 @@ function impTxt(x,t,X,Y,maxW,size,wt,col,al,min){t=String(t==null?'':t);let s=si
  if(x.measureText(t).width>maxW){while(t.length>1&&x.measureText(t+'…').width>maxW)t=t.slice(0,-1);t+='…'}
  x.fillStyle=col;x.textAlign=al||'left';x.textBaseline='middle';x.fillText(t,X,Y)}
 async function impDraw(sp){
- const W=1080,P=52,CW=W-P*2,lg=sp.lg||{},c1=lg.c||'#7C3AED',c2=lg.c2||c1,isT=sp.k==='t',n=(isT?sp.rows:sp.items).length;
- const BH=148,TOP=288,HH=72,PD=24,cardH=PD*2+HH+n*96,H=TOP+(isT?cardH:n*BH+16)+80;
+ const W=1080,P=56,CW=W-P*2,lg=sp.lg||{},c1=lg.c||'#7C3AED',c2=lg.c2||c1,isT=sp.k==='t',n=(isT?sp.rows:sp.items).length;
+ const TOP=292,RH=isT?92:128,HH=64,PD=20,cardH=PD*2+HH+n*92,H=TOP+(isT?cardH:n*128-16)+96;
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
- /* fondo degradado con ruido visual */
- const dk='#07080F';
- const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,impMix(c1,dk,.72));bg.addColorStop(.55,impMix(c2,dk,.82));bg.addColorStop(1,dk);
- x.fillStyle=bg;x.fillRect(0,0,W,H);
- /* resplandores laterales */
- let r=x.createRadialGradient(W*.85,0,0,W*.85,0,W*.7);r.addColorStop(0,impA(c2,.38));r.addColorStop(1,impA(c2,0));x.fillStyle=r;x.fillRect(0,0,W,H);
- r=x.createRadialGradient(W*.15,H,0,W*.15,H,W*.75);r.addColorStop(0,impA(c1,.32));r.addColorStop(1,impA(c1,0));x.fillStyle=r;x.fillRect(0,0,W,H);
- /* patrón de puntos sutil */
- x.save();x.globalAlpha=.045;for(let iy=16;iy<H;iy+=32)for(let ix=16;ix<W;ix+=32){x.beginPath();x.arc(ix,iy,1.4,0,Math.PI*2);x.fillStyle='#fff';x.fill()}x.restore();
+ const dk='#0A0B12',g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,impMix(c1,dk,.78));g.addColorStop(1,dk);x.fillStyle=g;x.fillRect(0,0,W,H);
+ let r=x.createRadialGradient(W,0,0,W,0,760);r.addColorStop(0,impA(c2,.30));r.addColorStop(1,impA(c2,0));x.fillStyle=r;x.fillRect(0,0,W,H);
+ r=x.createRadialGradient(0,H,0,0,H,820);r.addColorStop(0,impA(c1,.26));r.addColorStop(1,impA(c1,0));x.fillStyle=r;x.fillRect(0,0,W,H);
  /* cabecera */
- const im=await impImg(LOGO[lg.i]),LS=172;
- x.save();x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=32;x.shadowOffsetY=10;
- if(im){impRR(x,P,P,LS,LS,36);x.fillStyle='rgba(255,255,255,.97)';x.fill();x.restore();const k=Math.min((LS-32)/im.width,(LS-32)/im.height),iw=im.width*k,ih=im.height*k;x.drawImage(im,P+(LS-iw)/2,P+(LS-ih)/2,iw,ih)}
- else{const lgd=x.createLinearGradient(P,P,P+LS,P+LS);lgd.addColorStop(0,c1);lgd.addColorStop(1,c2);impRR(x,P,P,LS,LS,36);x.fillStyle=lgd;x.fill();x.restore();impTxt(x,lg.t||String(lg.n||'?').slice(0,2).toUpperCase(),P+LS/2,P+LS/2,LS-24,66,900,impLum(c1)>.7?'#111':'#fff','center',24)}
- const tx=P+LS+40,tw=W-P-tx,sub=isT?(sp.title||''):(sp.sub||''),hasS=!!sub;
- /* etiqueta pequeña sobre el título */
- const lbY=hasS?P+28:P+36;impTxt(x,(lg.n||'').toUpperCase(),tx,lbY,tw,22,700,impA(c2,.7),'left',16);
- const titleTxt=isT?'Tabla de posiciones':sp.title;
- impTxt(x,titleTxt,tx,hasS?P+102:P+108,tw,isT?60:72,900,'#fff','left',32);
- if(hasS)impTxt(x,sub,tx,P+154,tw,28,600,'rgba(255,255,255,.60)','left',18);
- /* barra decorativa con gradiente y brillo */
- const bar=x.createLinearGradient(P,0,P+CW,0);bar.addColorStop(0,c1);bar.addColorStop(1,c2);
- impRR(x,P,248,CW,8,4);x.fillStyle=bar;x.fill();
- x.save();x.globalAlpha=.35;impRR(x,P,248,CW/2,8,4);x.fillStyle='rgba(255,255,255,.6)';x.fill();x.restore();
+ const im=await impImg(LOGO[lg.i]),LS=168;
+ x.save();x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=24;x.shadowOffsetY=8;
+ if(im){impRR(x,P,P,LS,LS,34);x.fillStyle='#fff';x.fill();x.restore();const k=Math.min((LS-28)/im.width,(LS-28)/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,P+(LS-w)/2,P+(LS-h)/2,w,h)}
+ else{const lgd=x.createLinearGradient(P,P,P+LS,P+LS);lgd.addColorStop(0,c1);lgd.addColorStop(1,c2);impRR(x,P,P,LS,LS,34);x.fillStyle=lgd;x.fill();x.restore();impTxt(x,lg.t||String(lg.n||'?').slice(0,2).toUpperCase(),P+LS/2,P+LS/2,LS-24,64,900,impLum(c1)>.7?'#111':'#fff','center',24)}
+ const tx=P+LS+36,tw=W-P-tx,sub=isT?(sp.title||''):(sp.sub||''),hasS=!!sub;
+ impTxt(x,lg.n||'',tx,hasS?P+34:P+46,tw,34,800,impMix(c2,'#ffffff',.4),'left',22);
+ impTxt(x,isT?'Tabla de posiciones':sp.title,tx,hasS?P+110:P+122,tw,isT?64:78,900,'#fff','left',34);
+ if(hasS)impTxt(x,sub,tx,P+160,tw,32,600,'rgba(255,255,255,.66)','left',20);
+ const bar=x.createLinearGradient(P,0,P+CW,0);bar.addColorStop(0,c1);bar.addColorStop(1,c2);impRR(x,P,252,CW,6,3);x.fillStyle=bar;x.fill();
  if(!isT){
-  /* calcular contador J para cada MC en esta jornada */
-  const mcBat={};sp.items.forEach(it=>{[it.a,it.b].forEach(m=>{if(m)mcBat[String(m).toLowerCase()]=(mcBat[String(m).toLowerCase()]||0)+1})});
-  const mcIdx={};sp.items.forEach(it=>{[it.a,it.b].forEach(m=>{if(!m)return;const k2=String(m).toLowerCase();if(mcIdx[k2]==null)mcIdx[k2]=0;else mcIdx[k2]++})});
-  const jIdxA={},jIdxB={};sp.items.forEach(it=>{const ka=String(it.a||'').toLowerCase(),kb=String(it.b||'').toLowerCase();jIdxA[it.a]=(jIdxA[it.a]!=null?jIdxA[it.a]+1:0);jIdxB[it.b]=(jIdxB[it.b]!=null?jIdxB[it.b]+1:0)});
-  /* reiniciar y hacer un pase limpio para contar J0, J1... */
-  const jCount={};
-  sp.items.forEach((it,i)=>{
-   const ka=String(it.a||'').toLowerCase(),kb=String(it.b||'').toLowerCase();
-   if(jCount[ka]==null)jCount[ka]=0;else jCount[ka]++;
-   if(jCount[kb]==null)jCount[kb]=0;else jCount[kb]++;
-   it._ja=jCount[ka];it._jb=jCount[kb];
-  });
-  sp.items.forEach((it,i)=>{
-   const y=TOP+i*BH,cy=y+BH/2,cx=W/2,cw=200,sc=it.sa!=null&&it.sb!=null;
-   /* sombra de tarjeta */
-   x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=24;x.shadowOffsetY=8;
-   impRR(x,P,y+8,CW,BH-16,34);
-   /* fondo tarjeta con borde sutil */
-   const cBg=x.createLinearGradient(P,y,P+CW,y+BH);cBg.addColorStop(0,'rgba(255,255,255,.10)');cBg.addColorStop(1,'rgba(255,255,255,.04)');
-   x.fillStyle=cBg;x.fill();x.restore();
-   x.lineWidth=1.5;x.strokeStyle='rgba(255,255,255,.14)';x.stroke();
-   /* si tiene resultado, línea de acento izquierda */
-   if(sc){x.save();x.beginPath();x.moveTo(P+2,y+8+16);x.lineTo(P+2,y+BH-16-8);x.strokeStyle=c1;x.lineWidth=4;x.lineCap='round';x.stroke();x.restore()}
-   /* pastilla central VS / marcador */
-   impRR(x,cx-cw/2,cy-38,cw,76,38);
-   if(sc){const cg=x.createLinearGradient(cx-cw/2,0,cx+cw/2,0);cg.addColorStop(0,c1);cg.addColorStop(1,c2);x.fillStyle=cg;x.fill();
-    /* brillo superior en la pastilla */
-    x.save();x.globalAlpha=.22;impRR(x,cx-cw/2,cy-38,cw,38,38);x.fillStyle='rgba(255,255,255,.8)';x.fill();x.restore()}
-   else{x.fillStyle='rgba(255,255,255,.12)';x.fill()}
-   impTxt(x,sc?fmt(it.sa)+' – '+fmt(it.sb):(it.tag||'VS'),cx,cy,cw-16,sc?44:30,900,sc?(impLum(impMix(c1,c2,.5))>.72?'#111':'#fff'):'rgba(255,255,255,.75)','center',20);
-   /* nombres MC */
-   const sw=(CW-cw)/2-56,wa=sc&&it.sa>it.sb,wb=sc&&it.sb>it.sa,
-    ca=sc?(wa?'#fff':wb?'rgba(255,255,255,.42)':'rgba(255,255,255,.88)'):'#fff',
-    cb=sc?(wb?'#fff':wa?'rgba(255,255,255,.42)':'rgba(255,255,255,.88)'):'#fff';
-   /* zona MC A */
-   const ax=P+22,ay=cy-10;
-   impTxt(x,it.a||'',ax+sw,ay,sw,38,900,ca,'right',20);
-   /* etiqueta J (número de batalla del MC) */
-   const jaLbl='J'+it._ja;const jbLbl='J'+it._jb;
-   /* mini badge J para MC A */
-   const jaW=52,jaH=26,jaX=ax+sw-jaW,jaY=cy+18;
-   x.save();impRR(x,jaX,jaY,jaW,jaH,13);x.fillStyle='rgba(255,255,255,.12)';x.fill();
-   impTxt(x,jaLbl,jaX+jaW/2,jaY+jaH/2,jaW-8,18,800,'rgba(255,255,255,.65)','center',12);x.restore();
-   /* zona MC B */
-   const bx=cx+cw/2+26;
-   impTxt(x,it.b||'',bx,ay,sw,38,900,cb,'left',20);
-   /* mini badge J para MC B */
-   const jbX=bx,jbY=cy+18;
-   x.save();impRR(x,jbX,jbY,jaW,jaH,13);x.fillStyle='rgba(255,255,255,.12)';x.fill();
-   impTxt(x,jbLbl,jbX+jaW/2,jbY+jaH/2,jaW-8,18,800,'rgba(255,255,255,.65)','center',12);x.restore();
-   /* número de batalla en esquina superior derecha */
-   impTxt(x,'#'+(i+1),P+CW-8,y+28,60,20,700,'rgba(255,255,255,.28)','right',14);
-  });
+  sp.items.forEach((it,i)=>{const y=TOP+i*128,cx=W/2,cw=178,sc=it.sa!=null&&it.sb!=null;
+   impRR(x,P,y,CW,112,30);x.fillStyle='rgba(255,255,255,.07)';x.fill();x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.12)';x.stroke();
+   impRR(x,cx-cw/2,y+20,cw,72,36);
+   if(sc){const cg=x.createLinearGradient(cx-cw/2,0,cx+cw/2,0);cg.addColorStop(0,c1);cg.addColorStop(1,c2);x.fillStyle=cg}else x.fillStyle='rgba(255,255,255,.10)';x.fill();
+   impTxt(x,sc?fmt(it.sa)+' – '+fmt(it.sb):(it.tag||'VS'),cx,y+57,cw-24,sc?42:30,900,sc?(impLum(impMix(c1,c2,.5))>.72?'#111':'#fff'):'rgba(255,255,255,.7)','center',20);
+   const sw=(CW-cw)/2-48,wa=sc&&it.sa>it.sb,wb=sc&&it.sb>it.sa,ca=sc?(wa||it.sa===it.sb?'#fff':'rgba(255,255,255,.5)'):'#fff',cb=sc?(wb||it.sa===it.sb?'#fff':'rgba(255,255,255,.5)'):'#fff';
+   impTxt(x,it.a,cx-cw/2-26,y+57,sw,40,800,ca,'right',22);impTxt(x,it.b,cx+cw/2+26,y+57,sw,40,800,cb,'left',22)});
  }else{
   const rows=sp.rows,live=!!sp.live;
-  /* tarjeta contenedora */
-  x.save();x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=28;x.shadowOffsetY=10;
-  impRR(x,P,TOP,CW,cardH,36);x.fillStyle='rgba(255,255,255,.07)';x.fill();x.restore();
-  x.lineWidth=1.5;x.strokeStyle='rgba(255,255,255,.13)';x.stroke();
-  const hy=TOP+PD+HH/2,sx=[602,712,820,932],nx=P+134,nw=558-nx,hc='rgba(255,255,255,.52)';
-  /* encabezados de columna */
-  ['Pos','Participante'].forEach((_,k)=>{});
-  impTxt(x,'POS',P+66,hy,90,22,800,hc,'center');impTxt(x,'PARTICIPANTE',nx,hy,nw,22,800,hc,'left');
-  ['PTS','G','P',sp.last||'PTB'].forEach((t,i)=>impTxt(x,t,sx[i],hy,110,22,800,hc,'center'));
-  /* línea separadora encabezado */
-  x.save();x.globalAlpha=.18;x.fillStyle='#fff';x.fillRect(P+16,TOP+PD+HH-2,CW-32,1.5);x.restore();
-  rows.forEach((q,i)=>{
-   const y=TOP+PD+HH+i*96,cy=y+48,ch=live&&i===0,dn=live&&n>=5&&i>=n-2;
-   /* fila alternada */
-   if(i%2===0){impRR(x,P+8,y+2,CW-16,92,20);x.fillStyle='rgba(255,255,255,.045)';x.fill()}
-   if(ch||dn){impRR(x,P+8,y+2,CW-16,92,20);x.fillStyle=ch?'rgba(250,204,21,.13)':'rgba(239,68,68,.12)';x.fill();x.lineWidth=1.5;x.strokeStyle=ch?'rgba(250,204,21,.45)':'rgba(239,68,68,.40)';x.stroke()}
-   /* posición – top 3 con círculo degradado, resto texto */
-   if(i===0){x.save();x.shadowColor='rgba(250,204,21,.5)';x.shadowBlur=16;
-    const pg=x.createLinearGradient(P+40,cy-26,P+92,cy+26);pg.addColorStop(0,'#FACC15');pg.addColorStop(1,'#F97316');
-    x.beginPath();x.arc(P+66,cy,28,0,Math.PI*2);x.fillStyle=pg;x.fill();x.restore();
-    impTxt(x,'1',P+66,cy+1,42,30,900,'#111','center',18)}
-   else if(i===1){const pg=x.createLinearGradient(P+40,cy-24,P+92,cy+24);pg.addColorStop(0,'#E2E8F0');pg.addColorStop(1,'#94A3B8');x.beginPath();x.arc(P+66,cy,25,0,Math.PI*2);x.fillStyle=pg;x.fill();impTxt(x,'2',P+66,cy+1,38,28,900,'#1E293B','center',18)}
-   else if(i===2){const pg=x.createLinearGradient(P+40,cy-24,P+92,cy+24);pg.addColorStop(0,'#FCD34D');pg.addColorStop(1,'#92400E');x.beginPath();x.arc(P+66,cy,25,0,Math.PI*2);x.fillStyle=pg;x.fill();impTxt(x,'3',P+66,cy+1,38,28,900,'#fff','center',18)}
-   else impTxt(x,i+1,P+66,cy,60,30,800,'rgba(255,255,255,.55)','center',18);
-   const tag=ch?'LÍDER':dn?'DESCENSO':'';
-   impTxt(x,q.n,nx,tag?cy-13:cy,nw,36,800,'#fff','left',20);
-   if(tag)impTxt(x,tag,nx,cy+20,nw,19,800,ch?'#FACC15':'#F87171','left',13);
-   /* puntos con acento de color */
-   impTxt(x,q.pts,sx[0],cy,110,48,900,impMix(c2,'#ffffff',.18),'center',24);
-   [q.w,q.l,fmt(Math.round(q.ptb*10)/10)].forEach((v,k)=>impTxt(x,v,sx[k+1],cy,110,36,700,'rgba(255,255,255,.88)','center',20));
-  });
+  impRR(x,P,TOP,CW,cardH,34);x.fillStyle='rgba(255,255,255,.06)';x.fill();x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.12)';x.stroke();
+  const hy=TOP+PD+HH/2,sx=[636,740,844,948],nx=P+126,nw=572-nx,hc='rgba(255,255,255,.55)';
+  impTxt(x,'Pos',P+62,hy,90,26,700,hc,'center');impTxt(x,'Participante',nx,hy,nw,26,700,hc,'left');['Pts','G','P',sp.last||'PTB'].forEach((t,i)=>impTxt(x,t,sx[i],hy,100,26,700,hc,'center'));
+  rows.forEach((q,i)=>{const y=TOP+PD+HH+i*92,cy=y+46,ch=live&&i===0,dn=live&&n>=5&&i>=n-2;
+   impRR(x,P+12,y+4,CW-24,84,22);x.fillStyle=ch?'rgba(250,204,21,.16)':dn?'rgba(239,68,68,.15)':(i%2?'rgba(255,255,255,.0)':'rgba(255,255,255,.04)');x.fill();
+   if(ch||dn){x.lineWidth=2;x.strokeStyle=ch?'rgba(250,204,21,.5)':'rgba(239,68,68,.45)';x.stroke()}
+   if(i<3){const pg=x.createLinearGradient(P+38,cy-24,P+86,cy+24);pg.addColorStop(0,c1);pg.addColorStop(1,c2);x.beginPath();x.arc(P+62,cy,25,0,Math.PI*2);x.fillStyle=pg;x.fill();impTxt(x,i+1,P+62,cy+1,40,28,900,impLum(impMix(c1,c2,.5))>.72?'#111':'#fff','center',18)}
+   else impTxt(x,i+1,P+62,cy,60,30,800,'rgba(255,255,255,.7)','center',18);
+   const tag=ch?'CAMPEÓN':dn?'DESCENSO':'';
+   impTxt(x,q.n,nx,tag?cy-12:cy,nw,36,800,'#fff','left',20);
+   if(tag)impTxt(x,tag,nx,cy+22,nw,20,800,ch?'#FACC15':'#F87171','left',14);
+   impTxt(x,q.pts,sx[0],cy,100,46,900,impMix(c2,'#ffffff',.25),'center',24);
+   [q.w,q.l,fmt(Math.round(q.ptb*10)/10)].forEach((v,k)=>impTxt(x,v,sx[k+1],cy,100,38,700,'rgba(255,255,255,.92)','center',22))});
  }
- /* marca VotaFMS o pie */
- const footY=H-36;
- if(!shopOwns('nowm')){impTxt(x,'VotaFMS',W/2,footY,CW,24,700,'rgba(255,255,255,.38)','center',14)}
+ if(!shopOwns('nowm'))impTxt(x,'VotaFMS',W/2,H-44,CW,26,700,'rgba(255,255,255,.45)','center',16);
  return cv}
 async function impGo(k){const sp=IMGR[k];if(!sp)return;
  try{const cv=await impDraw(sp),bl=await new Promise(r=>cv.toBlob(r,'image/png'));if(!bl)throw new Error('blob');
@@ -6660,10 +6583,56 @@ async function impRun(file){const I=S.imp;if(!I)return;I.busy=true;I.step='read'
  catch(e){console.error('import',e);if(!S.imp)return;I.busy=false;I.step='err';I.err=(e&&e.message==='lib')?'No se pudo cargar el lector de imágenes. Revisa tu conexión e inténtalo otra vez.':(e&&e.message==='img')?'No pude abrir esa imagen. Prueba con otra.':'No pude leer la imagen. Prueba con una foto más nítida y de frente.';impRender()}}
 function impProg(){const e=document.getElementById('impmsg');if(e&&S.imp)e.textContent=S.imp.msg+(S.imp.pct?' '+S.imp.pct+'%':'');const b=document.getElementById('impbar');if(b&&S.imp)b.style.width=(S.imp.pct||4)+'%'}
 /* ===== Importar v2: coloca cada número por su posición (encabezado / fila / columna), valida y marca lo dudoso en naranja ===== */
-const IMP_HDR=[['random','rand'],['ida'],['vuelta'],['acapella','acapela','acapell'],['deluxe','delux']];
+const IMP_HDR=[['random','rand'],['ida'],['vuelta'],['acapella','acapela','acapell'],['deluxe','delux'],['easymode','easy'],['hardmode','hard'],['tematica','tematic'],['sangre'],['sangr']];
 function impHdrIdx(w){const n=impNorm(w);if(n.length<3)return -1;
- for(let i=0;i<IMP_HDR.length;i++)for(const h of IMP_HDR[i]){if(n===h)return i;if(h.length>=5&&impLev(n,h)<=1)return i}
+ for(let i=0;i<IMP_HDR.length;i++)for(const h of IMP_HDR[i]){if(n===h)return i;if(h.length>=4&&impLev(n,h)<=1)return i}
  return -1}
+/* detecta si la imagen es de una batalla diferente a la actual */
+function impDetectWrongBattle(W,bt){
+ /* recoge todas las palabras largas que no son números ni cabeceras conocidas */
+ const norms=W.map(w=>({raw:w.t,n:impNorm(w.t),xc:(w.x0+w.x1)/2,yc:(w.y0+w.y1)/2})).filter(w=>w.n.length>=3&&impNum(w.raw)==null&&impHdrIdx(w.raw)<0);
+ /* para cada palabra, calcula distancia al MC A y MC B actuales */
+ const matchA=n=>impNameDist(n,bt.a),matchB=n=>impNameDist(n,bt.b);
+ /* recoge candidatos que encajan MUY bien con algún MC (dist ≤ 1) */
+ const foundA=norms.filter(w=>matchA(w.n)<=1),foundB=norms.filter(w=>matchB(w.n)<=1);
+ /* si encontró ambos MC correctos, todo bien */
+ if(foundA.length&&foundB.length)return null;
+ /* busca nombres que encajen con CUALQUIER MC conocido pero NO con los de esta batalla */
+ const allMcNames=(typeof L!=='undefined'?L:[]).flatMap(lg=>(lg.mc||[]));
+ /* palabras que parecen nombres propios largos y no coinciden con ningún MC de esta batalla */
+ const strangers=norms.filter(w=>{if(matchA(w.n)<=2||matchB(w.n)<=2)return false;/* podría ser el nombre */
+  /* ¿es suficientemente largo para ser un nombre de MC? */
+  return w.n.length>=4});
+ /* palabras grandes (posiblemente nombres en mayúsculas) en la parte superior de la imagen */
+ const topY=Math.min(...norms.map(w=>w.yc).filter(Boolean));
+ const topNames=strangers.filter(w=>w.yc-topY<80&&w.n.length>=4);
+ if(!topNames.length)return null;
+ /* los dos candidatos más a la izquierda y derecha = nombres de los MCs en la imagen */
+ const sorted=[...topNames].sort((a,b)=>a.xc-b.xc);
+ const nameA=sorted[0]&&sorted[0].raw,nameB=sorted[sorted.length-1]&&sorted[sorted.length-1].raw;
+ if(!nameA||nameA===nameB)return null;
+ return {nameA,nameB}}
+/* lee formato Royale League: números a izquierda y derecha de etiquetas de ronda */
+function impReadRL(W,bt){
+ /* etiquetas de ronda que usa Royale League */
+ const RL_ROUNDS=[['easymode','easy mode','easy'],['hardmode','hard mode','hard'],['tematica','tematicas','tematico'],['randommode','random mode','random'],['sangre'],['deluxe','delux']];
+ const norms=W.map(w=>({raw:w.t,n:impNorm(w.t),v:impNum(w.t),xc:(w.x0+w.x1)/2,yc:(w.y0+w.y1)/2}));
+ /* encuentra filas con etiqueta de ronda */
+ const rlRows=[];
+ norms.forEach(w=>{if(w.v!=null)return;
+  const n=w.n;
+  for(const syns of RL_ROUNDS){if(syns.some(s=>n===s||(s.length>=4&&impLev(n,s)<=1))){rlRows.push({label:syns[0],yc:w.yc,xc:w.xc});return}}});
+ if(!rlRows.length)return null;
+ /* para cada ronda, busca números en la misma fila, uno a izq y uno a dcha */
+ const nums=norms.filter(w=>w.v!=null);
+ const mh=20;
+ const rounds=rlRows.map(row=>{const same=nums.filter(n=>Math.abs(n.yc-row.yc)<=mh*1.2);if(!same.length)return null;
+  const left=same.filter(n=>n.xc<row.xc).sort((a,b)=>b.xc-a.xc)[0];
+  const right=same.filter(n=>n.xc>row.xc).sort((a,b)=>a.xc-b.xc)[0];
+  if(!left&&!right)return null;
+  return {label:row.label,va:left?left.v:null,vb:right?right.v:null}}).filter(Boolean);
+ if(!rounds.length)return null;
+ return rounds}
 const impSumV=a=>a.reduce((s,x)=>s+x,0);
 const impMed=a=>{if(!a.length)return 0;const s=[...a].sort((p,q)=>p-q);return s[Math.floor(s.length/2)]};
 /* Quita el total de una fila si es el último número y es la suma de los anteriores */
@@ -6682,6 +6651,10 @@ function impAnalyze(words,bt){
  const blocks=impBlocks(),nb=blocks.length;
  const isAct=nb===1&&blocks[0].lab.join('|')===ACT.map(x=>x.k).join('|');
  const res=Object.assign({},base,{cells:blocks.map(bk=>[0,1].map(()=>Array(bk.lab.length).fill(null))),doubt:{},hints:[],fmtSeen:'',fmtApp:isAct?'actual':'antigua',layout:'',imgTot:[null,null]});
+ /* detección de batalla incorrecta */
+ try{const wb=impDetectWrongBattle(W,bt);if(wb)res.wrongBattle=wb}catch(e){}
+ /* detección formato Royale League */
+ try{const rl=impReadRL(W,bt);if(rl&&rl.length>=2)res.rlRounds=rl}catch(e){}
  const nt=impNorm(W.map(w=>w.t).join(' '));
  /* encabezados de la planilla actual (RANDOM, IDA, VUELTA, ACAPELLA, DELUXE) */
  const hdr=[];W.forEach(w=>{const i=impHdrIdx(w.t);if(i>=0)hdr.push({i,xc:(w.x0+w.x1)/2,yc:(w.y0+w.y1)/2})});
@@ -6789,10 +6762,20 @@ function impAnalyze(words,bt){
 /* Vuelca el resultado en la planilla de importación (solo las casillas que la planilla tiene) */
 function impApply(res){const I=S.imp;I.sc=S.sc.map(r=>[r[0].map(()=>null),r[1].map(()=>null)]);
  const blocks=impBlocks();let total=0,f=[0,0];
+ /* si hay rondas RL detectadas, colocarlas bloque a bloque por orden */
+ if(res.rlRounds&&res.rlRounds.length){
+  res.rlRounds.forEach((rd,bi)=>{if(bi>=blocks.length)return;const bk=blocks[bi];
+   const n=bk.lab.length;
+   if(rd.va!=null){const each=Math.round(rd.va/n*2)/2;for(let j=0;j<n;j++){I.sc[bk.k][0][bk.off+j]=each;f[0]++}}
+   if(rd.vb!=null){const each=Math.round(rd.vb/n*2)/2;for(let j=0;j<n;j++){I.sc[bk.k][1][bk.off+j]=each;f[1]++}}});
+  blocks.forEach(bk=>total+=bk.lab.length);
+  I.found=f;I.total=total;I.doubt={};I.hints=res.hints||[];I.imgTot=res.imgTot||[null,null];return}
  blocks.forEach((bk,bi)=>{total+=bk.lab.length;[0,1].forEach(m=>res.cells[bi][m].forEach((v,j)=>{I.sc[bk.k][m][bk.off+j]=v;if(v!=null)f[m]++}))});
  I.found=f;I.total=total;I.doubt=res.doubt||{};I.hints=res.hints||[];I.imgTot=res.imgTot||[null,null]}
 
 function impChkV2(chk,R0,b){const I=S.imp;if(!I)return;
+ if(R0.wrongBattle){I.wrongBattle=true;chk.unshift(`🚫 <b>La imagen parece ser de otra batalla</b>: en la foto aparecen <b>${esc(R0.wrongBattle.nameA)}</b> y <b>${esc(R0.wrongBattle.nameB)}</b>, pero esta batalla es <b>${esc(b.a)} vs ${esc(b.b)}</b>. Sube la imagen correcta.`)}else{I.wrongBattle=false}
+ if(R0.rlRounds&&R0.rlRounds.length){chk.push(`✅ Detecté formato Royale League: leí ${R0.rlRounds.length} ronda${R0.rlRounds.length>1?'s':''} (${R0.rlRounds.map(r=>esc(r.label)).join(', ')}). Los números se colocaron en las rondas de arriba.`)}
  if(R0.fmtSeen&&R0.fmtSeen!==R0.fmtApp)chk.push(`⚠️ La imagen parece de la <b>planilla ${R0.fmtSeen==='actual'?'actual':'antigua'}</b> y esta votación está en la ${R0.fmtApp==='actual'?'actual':'antigua'}. Revisa que sea el mismo formato`);
  const nd=Object.keys(I.doubt||{}).length;if(nd)chk.push(`🟠 ${nd} casilla${nd>1?'s':''} en naranja: la página no está segura. Compárala${nd>1?'s':''} con tu captura`)}
 function impHintsV(){const I=S.imp;if(!I||!I.hints||!I.hints.length)return '';const b=S.bt||{a:'',b:''};
@@ -6855,9 +6838,11 @@ function impRender(){const I=S.imp;let el=document.getElementById('impov');
    return `<div style="margin-top:12px"><div style="font-weight:800;font-size:13px;margin-bottom:4px">${esc(bk.title)}</div><div style="overflow-x:auto;padding-bottom:4px">${hd}${row(0)}${row(1)}</div></div>`}).join('');
   const t=impTotals();
   if(I.manual){chk.length=0;chk.push('✍️ Modo manual: escribe tú cada número en su casilla. Va a tu historial y estadísticas, y no da monedas (igual que una importación), así que no hay riesgo de sanción.')}
+  const wrongBanner=I.wrongBattle?`<div style="background:rgba(239,68,68,.15);border:1.5px solid rgba(239,68,68,.5);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13px;line-height:1.5;color:#F87171"><b>🚫 Imagen de otra batalla</b><br>Sube la foto correcta de <b>${esc(b.a)} vs ${esc(b.b)}</b>.</div>`:'';
   body=`<b style="font-size:18px;display:block;text-align:center;padding:0 30px">${I.manual?'Rellenar a mano':'Revisa la votación'}</b>
   <div style="display:flex;gap:10px;align-items:center;margin:10px 0">${I.thumb?`<img src="${I.thumb}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px">`:''}<div class="mu" style="font-size:12.5px;line-height:1.5">${chk.join('<br>')}</div></div>
-  <div class="mu" style="font-size:12.5px;margin-bottom:2px">Corrige cualquier número que la página haya leído mal. Se aceptan valores de 0 al máximo de la casilla, con medio punto (3,5).</div>
+  ${wrongBanner}
+  ${I.wrongBattle?'':`<div class="mu" style="font-size:12.5px;margin-bottom:2px">Corrige cualquier número que la página haya leído mal. Se aceptan valores de 0 al máximo de la casilla, con medio punto (3,5).</div>
   ${impHintsV()}${grid}
   <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 4px"><span id="impcnt" class="mu" style="font-size:12px"></span><span class="score" style="margin:0"><span style="color:var(--ac);font-weight:800;font-size:13px">${esc(b.a)}</span> <span id="imptot"><b>${fmt(t[0])}</b> – <b>${fmt(t[1])}</b></span> <span style="color:var(--b2);font-weight:800;font-size:13px">${esc(b.b)}</span></span></div>
   ${I.warn?`<div style="color:#F87171;font-size:13px;margin:6px 0">${esc(I.warn)}</div>`:''}
@@ -6865,6 +6850,7 @@ function impRender(){const I=S.imp;let el=document.getElementById('impov');
   <button class="btn s" style="width:100%;margin:8px 0 0" onclick="impSwap()">⇄ Intercambiar lados (${esc(b.a)} ↔ ${esc(b.b)})</button>
   <button class="btn" style="width:100%;margin:8px 0 0" onclick="impSave()">Guardar votación importada</button>
   <div class="mu" style="font-size:11.5px;margin-top:8px;text-align:center">Las votaciones importadas no suman monedas.</div>`}
+  ${I.wrongBattle?`<button class="btn" style="width:100%;margin:8px 0 0" onclick="impPick(false)">🖼️ Elegir otra imagen</button><button class="btn s" style="width:100%;margin:6px 0 0" onclick="S.imp.step='pick';impRender()">← Volver</button>`:''}`}
  el.innerHTML=`<div class="sh" style="position:relative;border-radius:24px;max-width:480px;width:100%;max-height:92vh;overflow:auto" onclick="event.stopPropagation()">${x}${body}</div>`;
  if(I.step==='edit')impTot()}
 /* Botón «¿Tienes una votación de otro sitio?» dentro de la votación */
