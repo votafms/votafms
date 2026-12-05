@@ -9105,18 +9105,14 @@ document.head.appendChild(st);
  let key='';
  const want=()=>{if(!(window.wcOn&&window.wcOn()&&S.v==='vote'&&S.bt))return null;const ids=ytIds(S.bt.y);if(!ids.length)return null;const vpi=(S.vpart&&S.vpart.y===S.bt.y&&ids[S.vpart.i])?S.vpart.i:0;return {ids,vpi}};
  function sync(){const w=want();
-  if(!w){if(key){host.innerHTML='';key=''}host.style.display='none';return}
+  if(!w){if(key){host.innerHTML='';key='';host._p=0}host.style.display='none';return}
   const k=S.bt.a+'|'+S.bt.b+'|'+S.bt.y;
   if(k!==key){key=k;host.innerHTML='<iframe id="vpf" src="https://www.youtube-nocookie.com/embed/'+w.ids[w.vpi]+ytQ(S.bt.y,w.vpi)+'" title="Video de la batalla" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="width:100%;height:100%;border:0"></iframe>'}
   const slot=document.getElementById('wcslot');
-  if(!slot){host.style.display='none';return}
-  const r=slot.getBoundingClientRect();
+  if(!slot){host.style.display='none';if(!host._p){host._p=1;try{const f=host.firstChild;f&&f.contentWindow&&f.contentWindow.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}),'*')}catch(e){}}return}
+  host._p=0;const r=slot.getBoundingClientRect();
   host.style.display='';host.style.left=r.left+'px';host.style.top=r.top+'px';host.style.width=r.width+'px';host.style.height=r.height+'px'}
  (function loop(){try{sync()}catch(e){}requestAnimationFrame(loop)})();
- /* el video también se ve en las pantallas de elegir MCs, de tus 3 enfrentamientos y del resultado */
- const _v=VIEW.vote;VIEW.vote=function(){const h=_v.apply(this,arguments);
-  try{if(wcOn()&&['hub','lu','fin'].includes(S.wcf.ph)&&ytIds(S.bt.y).length)return h.replace('</button>','</button><div class="video" id="wcslot" style="margin:12px 0 0"></div>')}catch(e){}
-  return h};
 })();
 </script>
 </body></html>
