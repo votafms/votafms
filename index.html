@@ -3824,7 +3824,7 @@ function statsCard(votes){const n=votes.length,by=L.map(l=>({l,c:votes.filter(v=
  const ring=by.map(o=>{const len=o.c/n*C,s=`<circle r="44" cx="60" cy="60" fill="none" stroke="${colr(o.l)}" stroke-width="14" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=len;return s}).join('');
  return `<div class="card"><div class="stats" style="margin-bottom:14px"><div class="stat"><big>${n}</big><span>Batallas votadas</span></div><div class="stat"><big>${by.length}</big><span>Ligas votadas</span></div></div>${n?`<div class="row"><svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Votos por liga"><circle r="44" cx="60" cy="60" fill="none" stroke="var(--bd)" stroke-width="14"/>${ring}<text x="60" y="67" text-anchor="middle" font-size="22" font-weight="900" fill="var(--tx)">${n}</text></svg><div style="flex:1;min-width:0">${by.map(o=>`<div style="font-size:13px;margin:5px 0"><span style="color:${colr(o.l)};font-size:16px">●</span> ${esc(o.l.n)} <span class="mu">· ${o.c}</span></div>`).join('')}</div></div>`:'<div class="mu">Sin votos todavía.</div>'}</div>`}
 function voteList(list,from){if(list===null)return '<div class="card mu">Cargando votos…</div>';
- const body=list.length?list.map((v,i)=>{const l=L.find(x=>x.i===v.l);return `<button class="vrow" onclick="viewVote(${i},'${from}')">${l?logo(l,34):''}<div style="flex:1;min-width:0"><span class="pill ${v.free?'':'next'}">${v.free?'Batalla libre':'Batalla de liga'}${v.fmt==='actual'?' · Actual':''}${' · Temporada '+seasonLabel(v.temp||'2026',v.l).replace('Temporada ','')}</span><b style="display:block;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v.a)} vs ${esc(v.b)}</b><div class="mu" style="font-size:12px">${esc(l?l.n:'')} · ${esc(v.date||'')}</div></div><b>${fmt(v.ta)} – ${fmt(v.tb)}</b></button>`}).join(''):'<div class="card mu">Sin votos todavía.</div>';
+ const body=list.length?list.map((v,i)=>{const l=L.find(x=>x.i===v.l);return `<button class="vrow" onclick="viewVote(${i},'${from}')">${l?logo(l,34):''}<div style="flex:1;min-width:0"><span class="pill ${v.free?'':'next'}">${v.free?'Batalla libre':((v.l==='wc'&&window.wcTag&&wcTag(v))||'Batalla de liga')}${v.fmt==='actual'?' · Actual':''}${' · Temporada '+seasonLabel(v.temp||'2026',v.l).replace('Temporada ','')}</span><b style="display:block;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${(v.l==='wc'&&!v.free&&window.wcNm)?wcNm(v):esc(v.a)+' vs '+esc(v.b)}</b><div class="mu" style="font-size:12px">${esc(l?l.n:'')} · ${esc(v.date||'')}</div></div><b>${(v.l==='wc'&&!v.free&&window.wcPQ)?wcPQ(v):fmt(v.ta)+' – '+fmt(v.tb)}</b></button>`}).join(''):'<div class="card mu">Sin votos todavía.</div>';
  return list.length>5?`<div class="vscroll">${body}</div><div class="mu" style="text-align:center;font-size:12px;margin-top:6px">Desliza para ver los ${list.length-5} votos restantes</div>`:body}
 function viewVote(i,from){S.viewList=from==='perfil'?(S.myVotes||[]):(S.uVotes||[]);S.vi=i;S.vb=from;go('vd')}
 function userV(){if(!S.uProf)return `<button class="back" onclick="go('search')">${ico('back',18)} Buscar</button><div class="card mu">Cargando perfil…</div>`;
@@ -8631,7 +8631,7 @@ const C={},AL={},GR=['A','B','C','D','E'];
 const wn=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'');
 T.forEach(([g,id,n,cd,f,m])=>{C[id]={id,g,n,cd,f,m:m.split(',').map(x=>x.replace('*','')),cap:(m.split(',').find(x=>x.includes('*'))||'').replace('*','')};AL[wn(n)]=id;AL[cd.toLowerCase()]=id});
 Object.assign(AL,{rd:'dom',repdominicana:'dom',rdominicana:'dom',salvador:'slv',pr:'pur'});
-const wid=s=>AL[wn(s)]||null,info=s=>C[wid(s)]||null;window.WC_C=C;
+const wid=s=>AL[wn(s)]||null,info=s=>C[wid(s)]||null;window.WC_C=C;window.wcInfo=info;
 const BT=[{n:'1 vs 1',p:1,k:1,f:['Minuto de ida · 40 s por MC','Minuto de vuelta · 40 s por MC','Libre 4x4 · 120 s']},{n:'2 vs 2',p:2,k:2,f:['Rematador · 60 s por MC','Libre 4x4 · 120 s']},{n:'3 vs 3',p:3,k:3,f:['Minuto de ida · 60 s por MC','Minuto de vuelta · 60 s por MC','Deluxe: 2 entradas a capela + 4x4 · 150 s']}];
 const RP={n:'Réplica · 3 vs 3',p:2,k:3,f:['Se juega cuando el enfrentamiento acaba 3-3']};
 const num=x=>{const n=parseFloat(String(x==null?'':x).replace(',','.'));return isNaN(n)?null:n};
@@ -8706,7 +8706,7 @@ function luH(){const f=S.wcf,b=S.bt,l=curL(),[a1,a2]=accentOf(l),A=info(b.a),B=i
  const fi=ok?`<div class="mu" style="font-weight:800;margin:12px 0 6px">¿Quién empieza?</div><div class="seg" style="margin:0"><button class="${f.first===0?'on':''}" onclick="wcFirst(0)">${esc(f.lu.a.length===1?f.lu.a[0]:A.n)}</button><button class="${f.first===1?'on':''}" onclick="wcFirst(1)">${esc(f.lu.b.length===1?f.lu.b[0]:B.n)}</button></div>`:'';
  const steps=[...K,...(f.k===3?[RPL]:[])];
  return `<div class="lgwrap vw wcv" style="--ac:${a1};--ac2:${a2};--lc:${l.c}"><button class="back" onclick="wcBack()">${ico('back',18)} ${esc(l.n)}</button>
- <div class="card wch"><div class="t"><div class="c"><i>${A.f}</i>${esc(A.n)}</div><div class="s">${sc.P} – ${sc.Q}</div><div class="c"><i>${B.f}</i>${esc(B.n)}</div></div><div class="mu" style="margin-top:8px">Grupo ${A.g} · ${esc(b.j||'')}</div><span class="k">${f.k===3?'Réplica':'Batalla '+(f.k+1)+' de 3'} · ${d.n} · ${d.p} ${d.p===1?'punto':'puntos'}</span></div>
+ <div class="card wch"><div class="t"><div class="c"><i>${A.f}</i>${esc(A.n)}</div><div class="s">${sc.P} – ${sc.Q}</div><div class="c"><i>${B.f}</i>${esc(B.n)}</div></div><div class="mu" style="margin-top:8px">${esc(b.j||('Grupo '+A.g))}</div><span class="k">${f.k===3?'Réplica':'Batalla '+(f.k+1)+' de 3'} · ${d.n} · ${d.p} ${d.p===1?'punto':'puntos'}</span></div>
  <div class="card wcb"><div class="bh"><b>${d.n}</b><span class="pp">${d.p} ${d.p===1?'PUNTO':'PUNTOS'}</span></div><div class="ff">${esc(d.f)}</div>${st}<div class="lu">${chips(A,0)}${chips(B,1)}</div>${fi}</div>
  <button class="btn" style="margin-top:14px" ${ok?'':'disabled'} onclick="wcGoVote()">Ir a votar ${d.n}</button></div>`}
 /* resumen de una batalla (lo muestra la planilla al terminar las rondas) */
@@ -8742,6 +8742,49 @@ window.wcSave=async()=>{const f=S.wcf,b=S.bt;if(!f||f.ph!=='fin')return;const {P
  const v={l:'wc',a:b.a,b:b.b,ta:T2.ta,tb:T2.tb,rows:[0,1,2].map(i=>({r:K[i].n,ta:f.res[i].ta,tb:f.res[i].tb,rep:false})),date:today(),free:false,j:b.j||'',y:b.y||null,rep:f.res[3]?'voted':'none',fmt:'antigua',temp:'2026',first:0,dif:null,sc:[],wc:{b:[0,1,2].map(i=>cl(f.res[i])),r:f.res[3]?cl(f.res[3]):null,om:!!f.om}};
  if(f.res[3]){v.ra=f.res[3].ta;v.rb=f.res[3].tb}
  if(!S.me){S.pend=v;return openAuth('create')}await pushVote(v);if(S.v==='res')S.wcf=null};
+})();
+</script>
+<script>
+/* ===== World Cup: Jornada + Grupo en cada batalla, voto guardado claro, progreso, y arreglo del guardado/2 vs 2 ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent='.wcgt{display:flex;align-items:center;gap:8px;margin:12px 2px 6px}.wcgt b{font-size:11px;font-weight:900;letter-spacing:.4px;color:var(--ac);padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--ac) 16%,transparent);border:1px solid color-mix(in srgb,var(--ac) 42%,transparent)}.wcgt span{font-size:12px;font-weight:700;color:var(--mu)}.wcgt i{margin-left:auto;font-style:normal;font-size:15px}';
+ document.head.appendChild(st);
+ const wcOnNow=()=>!!(S.lg==='wc'&&S.wcf&&!S.libre);
+ const jor=s=>{const m=String(s||'').match(/Jornada\s*(\d+)/i);return m?'Jornada '+m[1]:''};
+ const grp=(a,b)=>{const A=window.wcInfo&&wcInfo(a),B=window.wcInfo&&wcInfo(b);return A&&(!B||A.g===B.g)?A.g:(B?B.g:'')};
+ window.wcTag=v=>{const g=grp(v.a,v.b),j=jor(v.j);return [g?'Grupo '+g:'',j].filter(Boolean).join(' · ')};
+ window.wcNm=v=>{const A=wcInfo(v.a),B=wcInfo(v.b);return (A?A.f+' ':'')+esc(v.a)+' vs '+esc(v.b)+(B?' '+B.f:'')};
+ const pq=v=>{let P=0,Q=0;((v.wc&&v.wc.b)||[]).forEach((e,i)=>{if(e.w==='a')P+=i+1;else if(e.w==='b')Q+=i+1});return [P,Q]};
+ window.wcPQ=v=>{if(!v.wc)return fmt(v.ta)+' – '+fmt(v.tb);const [P,Q]=pq(v);return P+' – '+Q};
+ {const _bo=batOf;batOf=function(e,b){const r=_bo.apply(this,arguments);if(e&&e.i==='wc'){const g=grp(r.a,r.b),t=[g?'Grupo '+g:'',jLabel(e)].filter(Boolean).join(' · ');if(t)r.j=t}return r}}
+ {const _lg=VIEW.lg;VIEW.lg=function(){const h=_lg.apply(this,arguments);if(S.lg!=='wc'||typeof h!=='string')return h;
+   return h.replace(/<button class="bat" onclick="startBat\((\d+),(\d+)\)">/g,(m,ci,bi)=>{try{const e=CAL[+ci],x=batOf(e,e.b[+bi]),A=wcInfo(x.a),B=wcInfo(x.b),g=grp(x.a,x.b);if(!g)return m;return `<div class="wcgt"><b>GRUPO ${g}</b><span>${esc(jLabel(e))}</span><i>${A?A.f:''} ${B?B.f:''}</i></div>`+m}catch(_){return m}})}}
+ {const _vd=VIEW.vd;VIEW.vd=function(){const v=S.viewList[S.vi];if(!v||v.l!=='wc'||!v.wc||!v.wc.b)return _vd.apply(this,arguments);
+   const l=L.find(x=>x.i==='wc'),[a1,a2]=accentOf(l),A=wcInfo(v.a)||{f:'',cd:'A',n:v.a},B=wcInfo(v.b)||{f:'',cd:'B',n:v.b},[P,Q]=pq(v),o=outcomeOf(v),w=outcomeText(v,o);
+   const nm=['1 vs 1','2 vs 2','3 vs 3'];
+   const bl=v.wc.b.map((e,i)=>`<div class="wcm"><b>${nm[i]}</b><span>${esc((e.lu&&e.lu.a||[]).join(', '))} ${fmt(e.ta)} – ${fmt(e.tb)} ${esc((e.lu&&e.lu.b||[]).join(', '))} · ${e.w==='a'?A.cd:B.cd} +${i+1}</span></div>`).join('');
+   const rp=v.wc.r?`<div class="wcm"><b>Réplica</b><span>${fmt(v.wc.r.ta)} – ${fmt(v.wc.r.tb)} · ${v.wc.r.w==='a'?A.cd:B.cd}</span></div>`:'';
+   return `<div class="lgwrap vw wcv" style="--ac:${a1};--ac2:${a2};--lc:${l.c}"><button class="back" onclick="go('${S.vb==='perfil'?'perfil':'user'}')">${ico('back',18)} Volver</button>
+ <div class="card wch"><div class="t"><div class="c"><i>${A.f}</i>${esc(v.a)}</div><div class="s">${P} – ${Q}</div><div class="c"><i>${B.f}</i>${esc(v.b)}</div></div><div class="mu" style="margin-top:8px">${esc(wcTag(v)||l.n)} · ${esc(v.date||'')}</div></div>
+ <div class="win" style="margin-top:12px">${w}</div>
+ <div class="card" style="padding:0;margin-top:12px">${bl}${rp}</div>
+ <div class="wcn" style="margin:10px 0 0">PTB del enfrentamiento: ${esc(v.a)} ${fmt(v.ta)} – ${fmt(v.tb)} ${esc(v.b)}</div>
+ ${S.vb==='perfil'?`<div class="row" style="gap:8px;margin-top:12px"><button class="btn" style="margin:0" onclick="editMine()">Editar voto</button><button class="btn s" style="margin:0" onclick="deleteMine()">Borrar voto</button></div>`:'<div class="mu" style="text-align:center;margin-top:12px">Solo lectura: este voto no se puede modificar.</div>'}</div>`}}
+ {const _se=startEdit;startEdit=function(v){if(v&&v.l==='wc'&&!v.free){S.lg='wc';S.libre=false;S.temp='2026';S.msgP='';start({a:v.a,b:v.b,j:v.j||'',y:v.y||null});return}return _se.apply(this,arguments)}}
+ {const _mv=myVoteOf;myVoteOf=function(lg,x){const r=_mv.apply(this,arguments);return lg==='wc'&&r&&!r.wc?null:r}}
+ {const _lp=lgProg;lgProg=function(l){if(!l||l.i!=='wc')return _lp.apply(this,arguments);let tot=0,done=0;const n0=new Date(),hoy=n0.getFullYear()+'-'+String(n0.getMonth()+1).padStart(2,'0')+'-'+String(n0.getDate()).padStart(2,'0');
+   CAL.filter(e=>e.i==='wc'&&(e.k==='done'||!e.dt||e.dt<=hoy)).forEach(e=>(e.b||[]).forEach(b=>{tot++;try{if(myVoteOf('wc',batOf(e,b)))done++}catch(_){}}));return {tot,done}}}
+ {const _fs=fmtSeg;fmtSeg=function(){return wcOnNow()?'':_fs.apply(this,arguments)}}
+ {const _sf=setFmt;setFmt=function(){if(wcOnNow())return;return _sf.apply(this,arguments)}}
+ {const _sv=saveVote;saveVote=function(){if(S.lg==='wc'&&S.bt&&!S.libre&&!S.duelOn&&S.wcf){if(S.wcf.ph==='fin')return wcSave();try{drToast('Falta terminar los 3 enfrentamientos (1 vs 1, 2 vs 2 y 3 vs 3) antes de guardar')}catch(e){}return}return _sv.apply(this,arguments)}}
+ {const _pv=pushVote;pushVote=async function(v){if(v&&v.l==='wc'&&!v.free&&!v.wc){try{drToast('Ese voto estaba incompleto y no se guardó')}catch(e){}return}return _pv.apply(this,arguments)}}
+ const PK=()=>'vfms_wcp_'+((S.me&&S.me.uid)||'x'),pkey=()=>S.bt?bkey({l:'wc',temp:'2026',a:S.bt.a,b:S.bt.b}):'';
+ const pGet=()=>{try{return JSON.parse(localStorage.getItem(PK())||'{}')||{}}catch(e){return {}}};
+ const pSave=()=>{try{const f=S.wcf;if(!f||!S.bt||S.editId)return;const m=pGet();m[pkey()]={ts:Date.now(),f:{k:f.k,res:f.res,first:f.first,tie:f.tie,om:f.om,ph:f.ph==='fin'?'fin':'lu',lu:f.ph==='fin'?f.lu:{a:[],b:[]}}};localStorage.setItem(PK(),JSON.stringify(m))}catch(e){}};
+ ['wcNext','wcRep','wcRepEnd'].forEach(n=>{const o=window[n];window[n]=function(){const r=o.apply(this,arguments);pSave();return r}});
+ {const o=window.wcSave;window.wcSave=async function(){const k=pkey();await o.apply(this,arguments);if(S.last&&S.last.l==='wc'&&S.v==='res'){try{const m=pGet();delete m[k];localStorage.setItem(PK(),JSON.stringify(m))}catch(e){}}}}
+ {const _s=start;start=function(b){const r=_s.apply(this,arguments);try{if(S.lg==='wc'&&S.wcf&&!S.editId&&S.me&&b&&!b.libre&&S.wcf.k===0&&!S.wcf.res.length){const d=pGet()[pkey()];if(d&&Date.now()-d.ts<864e5&&d.f&&d.f.res&&d.f.res.some(Boolean)){Object.assign(S.wcf,d.f,{warn:0});R();try{drToast('Retomaste tu votación donde la dejaste ▶')}catch(e){}}}}catch(e){}return r}}
 })();
 </script>
 
