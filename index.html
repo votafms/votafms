@@ -8690,7 +8690,11 @@ window.wcPn=m=>{if(!wcOn()||S.wcf.ph!=='vote')return m?S.bt.b:S.bt.a;const lu=S.
 function initF(){return {fmt:'actual',hf:0,ph:'hub',k:0,res:[],lu:{a:[],b:[]},first:0,tie:{},om:false}}
 {const _s=start;start=function(b){const A=b&&info(b.a),B=b&&info(b.b);
  if(S.lg==='wc'&&b&&!b.libre&&!S.duelOn&&A&&B&&A.g===B.g){S.bt=b;S.libre=false;S.temp='2026';S.firstSet=true;S.first=0;S.hf=0;S.dif=null;S.rep=null;S.fmt='antigua';S.rounds=[];S.sc=[];S.ri=0;S.pi=0;S.selB=null;
-  const ex=(S.myVotes||[]).find(x=>!x.free&&x.l==='wc'&&bkey(x)===bkey({l:'wc',temp:'2026',a:b.a,b:b.b}));S.editId=ex?ex.id:null;S.wcf=initF();S.v='vote';R();window.scrollTo(0,0);return}
+  const ex=(S.myVotes||[]).find(x=>!x.free&&x.l==='wc'&&bkey(x)===bkey({l:'wc',temp:'2026',a:b.a,b:b.b}));S.editId=ex?ex.id:null;S.wcf=initF();
+  if(ex&&ex.wc&&Array.isArray(ex.wc.b)){const w=ex.wc,f=S.wcf,ld=e=>e?{w:e.w,ta:e.ta,tb:e.tb,lu:{a:(e.lu&&e.lu.a)||[],b:(e.lu&&e.lu.b)||[]},rows:e.rw||[]}:null;
+   f.fmt=w.fm==='actual'?'actual':'antigua';f.hf=(w.fm==='actual'&&w.hf)?1:0;f.res=[0,1,2].map(i=>ld(w.b[i]));if(w.r)f.res[3]=ld(w.r);f.om=!!w.om;f.tie={};[0,1,2].forEach(i=>{if(f.res[i])f.tie[i]=f.res[i].w});if(f.res[3])f.tie[3]=f.res[3].w;
+   if(f.res.slice(0,3).every(Boolean)){f.ph='hub'}}
+  S.v='vote';R();window.scrollTo(0,0);return}
  S.wcf=null;return _s.apply(this,arguments)}}
 const sc3=f=>{let P=0,Q=0;[0,1,2].forEach(i=>{const e=f.res[i];if(!e)return;if(e.w==='a')P+=i+1;else if(e.w==='b')Q+=i+1});return {P,Q}};
 window.wcMc=(s,n)=>{const f=S.wcf,a=f.lu[s===0?'a':'b'],k=kd(f.k).k,x=a.indexOf(n);if(x>=0)a.splice(x,1);else if(a.length<k)a.push(n);else f.warn=1;R()};
