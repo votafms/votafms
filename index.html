@@ -8677,12 +8677,17 @@ const RD=[
  [{n:'Minuto de ida',p:[{t:'Minuto de ida',c:4,sl:0}]},{n:'Minuto de vuelta',p:[{t:'Minuto de vuelta',c:4,sl:0}]},{n:'Libre 4x4',p:[{t:'Libre 4x4',c:6,sl:0}]}],
  [{n:'Rematador',p:[{t:'Rematador 1',c:6,sl:0},{t:'Rematador 2',c:6,sl:1}]},{n:'Libre 4x4',p:[{t:'Libre 4x4',c:6,sl:-1}]}],
  [{n:'Minuto de ida',p:P3('Ida')},{n:'Minuto de vuelta',p:P3('Vuelta')},{n:'Deluxe',p:[{t:'Deluxe',c:10,sl:-1}]}]];
+const A10=(...n)=>n.map(k=>({k,max:10}));
+const ACTW=[A10('MINUTO IDA','MINUTO VUELTA','LIBRE 4X4'),A10('REMATADOR 1','REMATADOR 2','LIBRE 4X4'),[...A10('IDA 1','IDA 2','IDA 3','VUELTA 1','VUELTA 2','VUELTA 3'),{k:'ACAPELLA 1',max:4},{k:'ACAPELLA 2',max:4},{k:'DELUXE 4X4',max:10}]];
+const actRows=k=>ACTW[k===3?2:k];
+function wcActApply(k){window.__actOvr=actRows(k).map(x=>x.k);try{fmtRounds('actual',curL())}finally{window.__actOvr=null}}
+window.wcFmt=x=>{const f=S.wcf;if(!f||f.k!==0||f.res.length)return;f.fmt=x==='antigua'?'antigua':'actual';R()};
 const kd=k=>k===3?RPL:K[k],rdOf=k=>RD[k===3?2:k].map(r=>({n:r.n,p:r.p.map(x=>({...x}))}));
 const wcOn=()=>!!(S.lg==='wc'&&S.bt&&!S.libre&&S.wcf);window.wcOn=wcOn;
 /* nombre que sale en cada fila de la planilla: el MC que le toca en ese paso */
 window.wcPn=m=>{if(!wcOn()||S.wcf.ph!=='vote')return m?S.bt.b:S.bt.a;const lu=S.wcf.lu[m?'b':'a']||[],rd=S.rounds[S.ri],pt=rd&&rd.p[S.pi],sl=pt?pt.sl:-1;
  if(sl>=0&&lu[sl])return lu[sl];return lu.length?lu.join(' + '):(m?S.bt.b:S.bt.a)};
-function initF(){return {ph:'lu',k:0,res:[],lu:{a:[],b:[]},first:0,tie:{},om:false}}
+function initF(){return {fmt:'actual',ph:'lu',k:0,res:[],lu:{a:[],b:[]},first:0,tie:{},om:false}}
 {const _s=start;start=function(b){const A=b&&info(b.a),B=b&&info(b.b);
  if(S.lg==='wc'&&b&&!b.libre&&!S.duelOn&&A&&B&&A.g===B.g){S.bt=b;S.libre=false;S.temp='2026';S.firstSet=true;S.first=0;S.hf=0;S.dif=null;S.rep=null;S.fmt='antigua';S.rounds=[];S.sc=[];S.ri=0;S.pi=0;S.selB=null;
   const ex=(S.myVotes||[]).find(x=>!x.free&&x.l==='wc'&&bkey(x)===bkey({l:'wc',temp:'2026',a:b.a,b:b.b}));S.editId=ex?ex.id:null;S.wcf=initF();S.v='vote';R();window.scrollTo(0,0);return}
@@ -8690,24 +8695,37 @@ function initF(){return {ph:'lu',k:0,res:[],lu:{a:[],b:[]},first:0,tie:{},om:fal
 const sc3=f=>{let P=0,Q=0;[0,1,2].forEach(i=>{const e=f.res[i];if(!e)return;if(e.w==='a')P+=i+1;else if(e.w==='b')Q+=i+1});return {P,Q}};
 window.wcMc=(s,n)=>{const f=S.wcf,a=f.lu[s===0?'a':'b'],k=kd(f.k).k,x=a.indexOf(n);if(x>=0)a.splice(x,1);else if(a.length<k)a.push(n);else f.warn=1;R()};
 window.wcFirst=i=>{S.wcf.first=i;R()};
-window.wcGoVote=()=>{const f=S.wcf,k=kd(f.k).k;if(f.lu.a.length!==k||f.lu.b.length!==k)return;S.rounds=rdOf(f.k);S.sc=S.rounds.map(rd=>[Array(szOf(rd)).fill(null),Array(szOf(rd)).fill(null)]);S.ri=0;S.pi=0;S.first=f.first;S.firstSet=true;S._sbk=null;S.hideTot=false;f.ph='vote';f.warn=0;R();window.scrollTo(0,0)};
+window.wcGoVote=()=>{const f=S.wcf,k=kd(f.k).k;if(f.lu.a.length!==k||f.lu.b.length!==k)return;if(f.fmt==='actual'){S.fmt='actual';S.hf=0;S.rep=null;S.dif=null;wcActApply(f.k);const n=actRows(f.k).length;S.rounds=[ACTR];S.sc=[[Array(n).fill(null),Array(n).fill(null)]];S.selA=null;S.sheet=null}else{S.fmt='antigua';S.hf=0;S.rounds=rdOf(f.k);S.sc=S.rounds.map(rd=>[Array(szOf(rd)).fill(null),Array(szOf(rd)).fill(null)])}S.ri=0;S.pi=0;S.first=f.first;S.firstSet=true;S._sbk=null;S.hideTot=false;f.ph='vote';f.warn=0;R();window.scrollTo(0,0)};
 window.wcTie=w=>{const f=S.wcf;f.tie[f.k]=w;R()};
 window.wcNext=()=>{const f=S.wcf,k=f.k,e=wcStage(f,k);if(!e.w)return;f.res[k]=e;if(k>=2){f.ph='fin'}else{f.k=k+1;f.lu={a:[],b:[]};f.ph='lu';f.warn=0}R();window.scrollTo(0,0)};
-function wcStage(f,k){const ta=mainTot(0),tb=mainTot(1);return {ta,tb,w:ta>tb?'a':tb>ta?'b':(f.tie[k]||''),lu:{a:f.lu.a.slice(),b:f.lu.b.slice()},rows:S.rounds.map((r,i)=>({r:r.n,ta:sumR(i,0),tb:sumR(i,1)}))}}
+function wcStage(f,k){const ta=mainTot(0),tb=mainTot(1);return {ta,tb,w:ta>tb?'a':tb>ta?'b':(f.tie[k]||''),lu:{a:f.lu.a.slice(),b:f.lu.b.slice()},rows:f.fmt==='actual'?ACT.map((x,i)=>({r:x.k,ta:S.sc[0][0][i],tb:S.sc[0][1][i]})):S.rounds.map((r,i)=>({r:r.n,ta:sumR(i,0),tb:sumR(i,1)}))}}
 window.wcRep=y=>{const f=S.wcf;if(y){f.k=3;f.lu={a:[],b:[]};f.ph='lu';f.om=false;f.warn=0}else{f.om=true;f.res[3]=null}R();window.scrollTo(0,0)};
 window.wcRepEnd=()=>{const f=S.wcf,e=wcStage(f,3);if(!e.w){if(!f.tie[3])return;e.w=f.tie[3]}f.res[3]=e;f.ph='fin';R();window.scrollTo(0,0)};
 window.wcBack=()=>{S.wcf=null;go('lg')};
+function wcActV(){const f=S.wcf,k=f.k,A=info(S.bt.a),B=info(S.bt.b),d=kd(k),lb=actRows(k).map(x=>x.k);
+ if(ACT.map(x=>x.k).join('|')!==lb.join('|'))wcActApply(k);
+ if(!S.sc[0]||S.sc[0][0].length!==lb.length)S.sc=[[Array(lb.length).fill(null),Array(lb.length).fill(null)]];
+ const c1=S.sc[0][0],c2=S.sc[0][1],full=c1.every(x=>x!=null)&&c2.every(x=>x!=null),ta=sum(c1),tb=sum(c2),tie=full&&ta===tb,w=full?(ta>tb?'a':tb>ta?'b':(f.tie[k]||'')):'';
+ const cell=(m,i)=>{const v=S.sc[0][m][i],sl=S.selA&&S.selA.ri===0&&S.selA.m===m&&S.selA.idx===i;return `<button class="cell ${v==null?'empty':'set'}${m?' b':''}${sl?' sel':''}" onclick="pickA(0,${m},${i})">${v==null?'–':fmt(v)}</button>`};
+ const rows=ACT.map((x,i)=>`<div class="arow"><span class="alab">${esc(x.k)}</span>${cell(0,i)}${cell(1,i)}</div>`).join('');
+ const hd=(X,L,m)=>`<span class="ah" style="color:${m?'var(--ac2)':'var(--ac)'}">${X.f} ${esc(X.cd)}<small style="display:block;font-weight:600;opacity:.8">${esc(L.join(' + '))}</small></span>`;
+ const tot=`<div class="arow atot"><span class="alab">TOTAL</span><div class="tot">${S.hideTot?'·':fmt(ta)}</div><div class="tot">${S.hideTot?'·':fmt(tb)}</div></div>`;
+ const tieH=tie?`<div class="card" style="text-align:center;margin-top:12px"><div class="mu" style="margin-bottom:8px">Quedó igualado en PTB. ¿Quién ganó esta batalla?</div><div class="seg" style="margin:0"><button class="${f.tie[k]==='a'?'on':''}" onclick="wcTie('a')">${esc(A.n)}</button><button class="${f.tie[k]==='b'?'on':''}" onclick="wcTie('b')">${esc(B.n)}</button></div></div>`:'';
+ const nx=k===3?'Ver resultado final':k>=2?'Ver resultado del enfrentamiento':'Siguiente: '+K[k+1].n;
+ return `<div class="pl-card"><div class="pl-head"><div><div class="pl-kicker">${k===3?'Réplica':'Batalla '+(k+1)+' de 3'} · Planilla actual</div><div class="pl-title">${d.n}</div></div><span class="tbg">${plQuickH()}<button class="tbtn" onclick="S.hideTot=!S.hideTot;R()">${S.hideTot?'Mostrar totales':'Ocultar totales'}</button></span></div><div class="pl-scroll"><div class="apl"><div class="arow ahead"><span class="alab"></span>${hd(A,f.lu.a,0)}${hd(B,f.lu.b,1)}</div>${rows}${tot}</div></div></div>${kbHint()}${full?'':'<div class="mu" style="text-align:center;margin:10px 0">Completa todas las casillas de cada país para continuar.</div>'}${tieH}<button class="btn" style="margin-top:12px" ${full&&w?'':'disabled'} onclick="wcActNext()">${nx}</button>`}
+window.wcActNext=()=>{const f=S.wcf,k=f.k,e=wcStage(f,k);if(!e.w)return;if(k===3)wcRepEnd();else wcNext()};
 /* pantalla previa a cada batalla: elegir quién sale (obligatorio) y quién empieza */
 function luH(){const f=S.wcf,b=S.bt,l=curL(),[a1,a2]=accentOf(l),A=info(b.a),B=info(b.b),d=kd(f.k),sc=sc3(f),k=d.k;
  const chips=(X,s)=>{const a=f.lu[s===0?'a':'b'];return `<div><small>${X.f} ${esc(X.n.toUpperCase())} · elige ${k}</small>${X.m.map(n=>{const i=a.indexOf(n);return `<button class="ch ${i>=0?'on':''}" onclick="wcMc(${s},'${esc(n).replace(/'/g,"\\'")}')">${i>=0?`<b>${i+1}</b>`:''}${esc(n)}${n===X.cap?' ©':''}</button>`}).join('')}</div>`};
  const ok=f.lu.a.length===k&&f.lu.b.length===k;
+ const fsel=(f.k===0&&!f.res.length)?`<div class="seg" style="margin:0 0 10px"><button class="${f.fmt==='actual'?'on':''}" onclick="wcFmt('actual')">Planilla actual</button><button class="${f.fmt==='actual'?'':'on'}" onclick="wcFmt('antigua')">Planilla antigua</button></div>`:'';
  const ns=(a)=>a.join(k===1?'':' + ');
  const st=ok?`<div class="wcok">✅ Ya elegiste a <b>${esc(f.lu.a.join(', '))}</b> y <b>${esc(f.lu.b.join(', '))}</b>. Elige quién empieza y ve a votar.</div>`:`<div class="wcn" style="margin:0 0 10px">Tienes que elegir ${k} MC${k===1?'':'s'} de cada país${k>1?' (el orden en que los toques es el orden en que salen)':''}.${f.warn?' <b style="color:#F59E0B">Ya elegiste el máximo: quita uno para cambiar.</b>':''}</div>`;
  const fi=ok?`<div class="mu" style="font-weight:800;margin:12px 0 6px">¿Quién empieza?</div><div class="seg" style="margin:0"><button class="${f.first===0?'on':''}" onclick="wcFirst(0)">${esc(f.lu.a.length===1?f.lu.a[0]:A.n)}</button><button class="${f.first===1?'on':''}" onclick="wcFirst(1)">${esc(f.lu.b.length===1?f.lu.b[0]:B.n)}</button></div>`:'';
  const steps=[...K,...(f.k===3?[RPL]:[])];
  return `<div class="lgwrap vw wcv" style="--ac:${a1};--ac2:${a2};--lc:${l.c}"><button class="back" onclick="wcBack()">${ico('back',18)} ${esc(l.n)}</button>
  <div class="card wch"><div class="t"><div class="c"><i>${A.f}</i>${esc(A.n)}</div><div class="s">${sc.P} – ${sc.Q}</div><div class="c"><i>${B.f}</i>${esc(B.n)}</div></div><div class="mu" style="margin-top:8px">${esc(b.j||('Grupo '+A.g))}</div><span class="k">${f.k===3?'Réplica':'Batalla '+(f.k+1)+' de 3'} · ${d.n} · ${d.p} ${d.p===1?'punto':'puntos'}</span></div>
- <div class="card wcb"><div class="bh"><b>${d.n}</b><span class="pp">${d.p} ${d.p===1?'PUNTO':'PUNTOS'}</span></div><div class="ff">${esc(d.f)}</div>${st}<div class="lu">${chips(A,0)}${chips(B,1)}</div>${fi}</div>
+ <div class="card wcb"><div class="bh"><b>${d.n}</b><span class="pp">${d.p} ${d.p===1?'PUNTO':'PUNTOS'}</span></div>${fsel}<div class="ff">${esc(f.fmt==='actual'?actRows(f.k).map(x=>x.k).join(' · '):d.f)}</div>${st}<div class="lu">${chips(A,0)}${chips(B,1)}</div>${fi}</div>
  <button class="btn" style="margin-top:14px" ${ok?'':'disabled'} onclick="wcGoVote()">Ir a votar ${d.n}</button></div>`}
 /* resumen de una batalla (lo muestra la planilla al terminar las rondas) */
 function wcSum(){const f=S.wcf,k=f.k,A=info(S.bt.a),B=info(S.bt.b),e=wcStage(f,k),d=kd(k),isR=k===3,tie=!e.w&&!f.tie[k];
@@ -8721,7 +8739,7 @@ function wcSum(){const f=S.wcf,k=f.k,A=info(S.bt.a),B=info(S.bt.b),e=wcStage(f,k
  ${tie?`<div class="card" style="text-align:center"><div class="mu" style="margin-bottom:8px">Quedó igualado en PTB. ¿Quién ganó esta batalla?</div><div class="seg" style="margin:0"><button onclick="wcTie('a')">${esc(A.n)}</button><button onclick="wcTie('b')">${esc(B.n)}</button></div></div>`:''}
  ${acc}<div class="card"><div class="tbl"><span></span><span class="h" style="color:var(--ac)">${esc(A.n)}</span><span class="h" style="color:var(--b2)">${esc(B.n)}</span>${rows}<b>Total</b><span class="c">${fmt(e.ta)}</span><span class="c">${fmt(e.tb)}</span></div></div>
  ${next}<button class="btn s" onclick="goR(${S.rounds.length-1})">Volver a las rondas</button>`}
-{const _b=bodyV;bodyV=function(){return wcOn()&&S.wcf.ph==='vote'?(S.ri>=S.rounds.length?wcSum():roundV()):_b.apply(this,arguments)}}
+{const _b=bodyV;bodyV=function(){return wcOn()&&S.wcf.ph==='vote'?(S.wcf.fmt==='actual'?wcActV():S.ri>=S.rounds.length?wcSum():roundV()):_b.apply(this,arguments)}}
 /* resultado final del enfrentamiento: directa, réplica o decisión por PTB */
 const totals=f=>({ta:[0,1,2].reduce((t,i)=>t+f.res[i].ta,0),tb:[0,1,2].reduce((t,i)=>t+f.res[i].tb,0)});
 function finH(){const f=S.wcf,b=S.bt,l=curL(),[a1,a2]=accentOf(l),A=info(b.a),B=info(b.b),{P,Q}=sc3(f),T2=totals(f),tie=P===Q;
@@ -8738,8 +8756,8 @@ function finH(){const f=S.wcf,b=S.bt,l=curL(),[a1,a2]=accentOf(l),A=info(b.a),B=
  <button class="btn" style="margin-top:14px" ${can?'':'disabled'} onclick="wcSave()">Guardar mi voto</button></div>`}
 {const _v=VIEW.vote;VIEW.vote=function(){if(wcOn()){const p=S.wcf.ph;if(p==='lu')return luH();if(p==='fin')return finH()}return _v.apply(this,arguments)}}
 window.wcSave=async()=>{const f=S.wcf,b=S.bt;if(!f||f.ph!=='fin')return;const {P,Q}=sc3(f);if(P===Q&&!f.res[3]&&!f.om)return;const T2=totals(f);
- const cl=e=>({w:e.w,ta:e.ta,tb:e.tb,lu:e.lu});
- const v={l:'wc',a:b.a,b:b.b,ta:T2.ta,tb:T2.tb,rows:[0,1,2].map(i=>({r:K[i].n,ta:f.res[i].ta,tb:f.res[i].tb,rep:false})),date:today(),free:false,j:b.j||'',y:b.y||null,rep:f.res[3]?'voted':'none',fmt:'antigua',temp:'2026',first:0,dif:null,sc:[],wc:{b:[0,1,2].map(i=>cl(f.res[i])),r:f.res[3]?cl(f.res[3]):null,om:!!f.om}};
+ const cl=e=>({w:e.w,ta:e.ta,tb:e.tb,lu:e.lu,rw:f.fmt==='actual'?e.rows:null});
+ const v={l:'wc',a:b.a,b:b.b,ta:T2.ta,tb:T2.tb,rows:[0,1,2].map(i=>({r:K[i].n,ta:f.res[i].ta,tb:f.res[i].tb,rep:false})),date:today(),free:false,j:b.j||'',y:b.y||null,rep:f.res[3]?'voted':'none',fmt:'antigua',temp:'2026',first:0,dif:null,sc:[],wc:{fm:f.fmt==='actual'?'actual':'antigua',b:[0,1,2].map(i=>cl(f.res[i])),r:f.res[3]?cl(f.res[3]):null,om:!!f.om}};
  if(f.res[3]){v.ra=f.res[3].ta;v.rb=f.res[3].tb}
  if(!S.me){S.pend=v;return openAuth('create')}await pushVote(v);if(S.v==='res')S.wcf=null};
 })();
@@ -8763,7 +8781,7 @@ window.wcSave=async()=>{const f=S.wcf,b=S.bt;if(!f||f.ph!=='fin')return;const {P
  {const _vd=VIEW.vd;VIEW.vd=function(){const v=S.viewList[S.vi];if(!v||v.l!=='wc'||!v.wc||!v.wc.b)return _vd.apply(this,arguments);
    const l=L.find(x=>x.i==='wc'),[a1,a2]=accentOf(l),A=wcInfo(v.a)||{f:'',cd:'A',n:v.a},B=wcInfo(v.b)||{f:'',cd:'B',n:v.b},[P,Q]=pq(v),o=outcomeOf(v),w=outcomeText(v,o);
    const nm=['1 vs 1','2 vs 2','3 vs 3'];
-   const bl=v.wc.b.map((e,i)=>`<div class="wcm"><b>${nm[i]}</b><span>${esc((e.lu&&e.lu.a||[]).join(', '))} ${fmt(e.ta)} – ${fmt(e.tb)} ${esc((e.lu&&e.lu.b||[]).join(', '))} · ${e.w==='a'?A.cd:B.cd} +${i+1}</span></div>`).join('');
+   const bl=v.wc.b.map((e,i)=>`<div class="wcm"><b>${nm[i]}</b><span>${esc((e.lu&&e.lu.a||[]).join(', '))} ${fmt(e.ta)} – ${fmt(e.tb)} ${esc((e.lu&&e.lu.b||[]).join(', '))} · ${e.w==='a'?A.cd:B.cd} +${i+1}</span></div>${e.rw?`<div class="mu" style="padding:0 12px 9px;font-size:12px">${e.rw.map(r=>esc(r.r)+' '+fmt(r.ta)+'–'+fmt(r.tb)).join(' · ')}</div>`:''}`).join('');
    const rp=v.wc.r?`<div class="wcm"><b>Réplica</b><span>${fmt(v.wc.r.ta)} – ${fmt(v.wc.r.tb)} · ${v.wc.r.w==='a'?A.cd:B.cd}</span></div>`:'';
    return `<div class="lgwrap vw wcv" style="--ac:${a1};--ac2:${a2};--lc:${l.c}"><button class="back" onclick="go('${S.vb==='perfil'?'perfil':'user'}')">${ico('back',18)} Volver</button>
  <div class="card wch"><div class="t"><div class="c"><i>${A.f}</i>${esc(v.a)}</div><div class="s">${P} – ${Q}</div><div class="c"><i>${B.f}</i>${esc(v.b)}</div></div><div class="mu" style="margin-top:8px">${esc(wcTag(v)||l.n)} · ${esc(v.date||'')}</div></div>
@@ -8781,13 +8799,13 @@ window.wcSave=async()=>{const f=S.wcf,b=S.bt;if(!f||f.ph!=='fin')return;const {P
  {const _pv=pushVote;pushVote=async function(v){if(v&&v.l==='wc'&&!v.free&&!v.wc){try{drToast('Ese voto estaba incompleto y no se guardó')}catch(e){}return}return _pv.apply(this,arguments)}}
  const PK=()=>'vfms_wcp_'+((S.me&&S.me.uid)||'x'),pkey=()=>S.bt?bkey({l:'wc',temp:'2026',a:S.bt.a,b:S.bt.b}):'';
  const pGet=()=>{try{return JSON.parse(localStorage.getItem(PK())||'{}')||{}}catch(e){return {}}};
- const pSave=()=>{try{const f=S.wcf;if(!f||!S.bt||S.editId)return;const m=pGet();m[pkey()]={ts:Date.now(),f:{k:f.k,res:f.res,first:f.first,tie:f.tie,om:f.om,ph:f.ph==='fin'?'fin':'lu',lu:f.ph==='fin'?f.lu:{a:[],b:[]}}};localStorage.setItem(PK(),JSON.stringify(m))}catch(e){}};
+ const pSave=()=>{try{const f=S.wcf;if(!f||!S.bt||S.editId)return;const m=pGet();m[pkey()]={ts:Date.now(),f:{fmt:f.fmt,k:f.k,res:f.res,first:f.first,tie:f.tie,om:f.om,ph:f.ph==='fin'?'fin':'lu',lu:f.ph==='fin'?f.lu:{a:[],b:[]}}};localStorage.setItem(PK(),JSON.stringify(m))}catch(e){}};
  ['wcNext','wcRep','wcRepEnd'].forEach(n=>{const o=window[n];window[n]=function(){const r=o.apply(this,arguments);pSave();return r}});
  {const o=window.wcSave;window.wcSave=async function(){const k=pkey();await o.apply(this,arguments);if(S.last&&S.last.l==='wc'&&S.v==='res'){try{const m=pGet();delete m[k];localStorage.setItem(PK(),JSON.stringify(m))}catch(e){}}}}
  const adv=()=>{const f=S.wcf;if(!wcOnNow()||f.ph!=='vote'||S.ri<S.rounds.length)return;const ta=mainTot(0),tb=mainTot(1);if(ta===tb&&!f.tie[f.k])return;if(f.k===3)wcRepEnd();else wcNext()};
  {const _gs=goStep;goStep=function(){const r=_gs.apply(this,arguments);try{adv()}catch(e){}return r}}
  {const _wt=window.wcTie;window.wcTie=function(){const r=_wt.apply(this,arguments);try{adv()}catch(e){}return r}}
- {const _s=start;start=function(b){const r=_s.apply(this,arguments);try{if(S.lg==='wc'&&S.wcf&&!S.editId&&S.me&&b&&!b.libre&&S.wcf.k===0&&!S.wcf.res.length){const d=pGet()[pkey()];if(d&&Date.now()-d.ts<864e5&&d.f&&d.f.res&&d.f.res.some(Boolean)){Object.assign(S.wcf,d.f,{warn:0});R();try{drToast('Retomaste tu votación donde la dejaste ▶')}catch(e){}}}}catch(e){}return r}}
+ {const _s=start;start=function(b){const r=_s.apply(this,arguments);try{if(S.lg==='wc'&&S.wcf&&S.editId){const ex=(S.myVotes||[]).find(x=>x.id===S.editId);if(ex&&ex.wc&&ex.wc.fm!=='actual')S.wcf.fmt='antigua'}}catch(e){}try{if(S.lg==='wc'&&S.wcf&&!S.editId&&S.me&&b&&!b.libre&&S.wcf.k===0&&!S.wcf.res.length){const d=pGet()[pkey()];if(d&&Date.now()-d.ts<864e5&&d.f&&d.f.res&&d.f.res.some(Boolean)){Object.assign(S.wcf,d.f,{warn:0});R();try{drToast('Retomaste tu votación donde la dejaste ▶')}catch(e){}}}}catch(e){}return r}}
 })();
 </script>
 
