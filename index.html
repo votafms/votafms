@@ -4242,7 +4242,7 @@ async function saveUsername(){const m=S.me;if(!m)return;const nu=(document.getEl
  R();}
 const RANKS=['Underground','Regional','Semiprofesional','Profesional','Elite','Maestro','Mítico','Inmortal'];
 const RANK_V=4; /* versión de la escala de puntos: los rp guardados con otra versión están desactualizados */
-const LP={ws:150,es:130,in:110,ar:100,mx:95,cl:90,co:85,pe:80,ca:75};
+const LP={rl:0,wc:0,ws:150,es:130,in:110,ar:100,mx:95,cl:90,co:85,pe:80,ca:75};
 const RANK_TH=[100,250,450,700,1000,1350,1750,2200,2700,3300,4000,4800,5700,6700,7800,9000,10300,11700,13200,14800,16500,18300,20200];
 const RANK_CUT=Date.parse('2026-11-14T12:00:00-04:00'); /* los votos desde esta fecha dan 5% menos puntos de rango */
 function leaguePts(l,ts){let t=null;for(const x of ECO.rk){if((+ts||0)>=x.f)t=x}if(t&&t.L[l]!=null&&+t.L[l]>=0)return Math.floor(+t.L[l]);const b=LP[l]||0;return ts>=RANK_CUT?Math.floor(b*.95):b}
@@ -4476,8 +4476,8 @@ function ecoV(){const D=S.ecoD||(S.ecoD=ecoDraft()),O=S.ecoO||(S.ecoO={alb:true}
  const fcr=D.fc.T.map((x,i)=>`<div class="row" style="gap:8px;align-items:center;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)"><i class="coin"></i>${inp(x[0],`ecoFcA(${i},this.value)`,76)}<span class="mu" style="flex:1;font-size:13px">monedas · prob. %</span>${inp(x[1],`ecoFcP(${i},this.value)`,76)}<button class="btn s sm" style="color:#FF6B7A" onclick="ecoFcDel(${i})">✕</button></div>`).join('');
  const sm=D.fc.T.reduce((a,b)=>a+(+b[1]||0),0);
  return msg+`<div class="card"><b style="display:block;margin-bottom:8px">💰 Precios</b><div class="row" style="gap:8px;margin-bottom:6px"><input class="alq" type="number" inputmode="decimal" placeholder="Cambiar todos %" value="${esc(String(S.ecoPctV||''))}" oninput="S.ecoPctV=this.value" style="margin:0;flex:1"><button class="btn s" onclick="ecoPct()">Aplicar</button></div><button class="btn s" style="width:100%;margin-bottom:8px" onclick="ecoOrig()">↩ Volver a los precios originales</button>${alb}${pas}${shop}${sv('Guardar precios')}</div>
-<div class="card"><b style="display:block;margin-bottom:8px">🪙 Monedas por votar</b>${ecoLg().map(l=>row(esc(l.n),inp(D.L[l.i],`S.ecoD.L['${l.i}']=this.value`))).join('')}${row('Otras ligas',inp(D.d,'S.ecoD.d=this.value'))}${row('Segundos de espera entre votos',inp(D.g,'S.ecoD.g=this.value'))}${row('Máximo de batallas con monedas al día',inp(D.pd,'S.ecoD.pd=this.value'))}<div class="mu" style="font-size:12px;margin-top:6px">Vale para los votos desde ahora.</div>${sv('Guardar monedas')}</div>
-<div class="card"><b style="display:block;margin-bottom:8px">🏆 Puntos de rango por voto</b>${Object.keys(LP).map(k=>{const l=L.find(x=>x.i===k);return row(esc(l?l.n:k),inp(D.rk[k],`S.ecoD.rk['${k}']=this.value`))}).join('')}<div class="mu" style="font-size:12px;margin-top:6px">Puntos de rango que da cada batalla votada de esa liga. Vale para los votos desde ahora; los votos anteriores no cambian.</div>${sv('Guardar puntos de rango')}</div>
+<div class="card"><b style="display:block;margin-bottom:8px">🪙 Monedas por votar</b>${ecoLg().slice().sort((a,b)=>(b.i==='rl'||b.i==='wc')-(a.i==='rl'||a.i==='wc')).map(l=>row((l.i==='rl'||l.i==='wc'?'⭐ ':'')+esc(l.n),inp(D.L[l.i],`S.ecoD.L['${l.i}']=this.value`))).join('')}${row('Otras ligas',inp(D.d,'S.ecoD.d=this.value'))}${row('Segundos de espera entre votos',inp(D.g,'S.ecoD.g=this.value'))}${row('Máximo de batallas con monedas al día',inp(D.pd,'S.ecoD.pd=this.value'))}<div class="mu" style="font-size:12px;margin-top:6px">Vale para los votos desde ahora.</div>${sv('Guardar monedas')}</div>
+<div class="card"><b style="display:block;margin-bottom:8px">🏆 Puntos de rango por voto</b>${Object.keys(LP).map(k=>{const l=L.find(x=>x.i===k);return row((k==='rl'||k==='wc'?'⭐ ':'')+esc(l?l.n:k),inp(D.rk[k],`S.ecoD.rk['${k}']=this.value`))}).join('')}<div class="mu" style="font-size:12px;margin-top:6px">Puntos de rango que da cada batalla votada de esa liga. Vale para los votos desde ahora; los votos anteriores no cambian.</div>${sv('Guardar puntos de rango')}</div>
 <div class="card"><b style="display:block;margin-bottom:8px">🎈 Moneda voladora</b>${row('Segundos entre una y otra',inp(D.fc.every,'S.ecoD.fc.every=this.value'))}${row('Segundos para agarrarla',inp(D.fc.life,'S.ecoD.fc.life=this.value'))}${fcr}<div class="row" style="gap:8px;margin-top:8px;align-items:center"><button class="btn s sm" onclick="ecoFcAdd()">+ Añadir</button><span class="mu" id="ecoft" style="font-size:12px">Total ${Math.round(sm*10)/10}%${Math.abs(sm-100)>.05?' · se ajusta a 100%':''}</span></div>${sv('Guardar moneda voladora')}</div>`}
 async function ecoSave(){if(!isAdmin()||S.ecoBusy)return;const D=S.ecoD;if(!D)return;
  const bad=m=>{S.ecoMsg=m;R()},n=v=>Math.floor(+v);
@@ -8678,7 +8678,7 @@ const RD=[
  [{n:'Rematador',p:[{t:'Rematador 1',c:6,sl:0},{t:'Rematador 2',c:6,sl:1}]},{n:'Libre 4x4',p:[{t:'Libre 4x4',c:6,sl:-1}]}],
  [{n:'Minuto de ida',p:P3('Ida')},{n:'Minuto de vuelta',p:P3('Vuelta')},{n:'Deluxe',p:[{t:'Deluxe',c:10,sl:-1}]}]];
 const A10=(...n)=>n.map(k=>({k,max:10}));
-const ACTW=[A10('MINUTO IDA','MINUTO VUELTA','LIBRE 4X4'),A10('REMATADOR 1','REMATADOR 2','LIBRE 4X4'),[...A10('IDA 1','IDA 2','IDA 3','VUELTA 1','VUELTA 2','VUELTA 3'),{k:'ACAPELLA 1',max:4},{k:'ACAPELLA 2',max:4},{k:'DELUXE 4X4',max:10}]];
+const ACTW=[A10('MINUTO IDA','MINUTO VUELTA','LIBRE 4X4'),A10('REMATADOR','LIBRE 4X4'),[...A10('IDA','VUELTA'),{k:'ACAPELLA',max:4},{k:'DELUXE 4X4',max:10}]];
 const actRows=k=>ACTW[k===3?2:k];
 function wcActApply(k){window.__actOvr=actRows(k).map(x=>x.k);try{fmtRounds('actual',curL())}finally{window.__actOvr=null}}
 window.wcFmt=x=>{const f=S.wcf;if(!f||f.res.some(Boolean))return;f.fmt=x==='antigua'?'antigua':'actual';R()};
@@ -8975,7 +8975,7 @@ document.head.appendChild(st);
    h+=`<div style="margin-top:12px;text-align:center"><div style="width:190px;margin:0 auto">${stkSvg(30,true,ids)}</div><b style="display:block;margin-top:6px">${esc(a.draft.n)}</b><div class="mu" style="font-size:13px">${esc(a.draft.d)}</div></div><div class="row" style="gap:8px;margin-top:10px"><button class="btn s" style="flex:1" onclick="awPub()">✅ Publicar · ${num(a.p||a.draft.p)} <i class="coin"></i></button><button class="btn s" style="flex:1" onclick="awDiscard()">Descartar</button></div>`}
   if(AW.items.length)h+=`<b style="display:block;margin:14px 0 4px">En la tienda ahora</b>`+AW.items.map(x=>`<div class="row" style="gap:8px;align-items:center;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(x.n)}</span><span class="mu" style="white-space:nowrap">${num(x.p)} <i class="coin"></i></span><button class="btn s sm" onclick="awDel('${x.id}')">Quitar</button></div>`).join('');
   return w==='awstats'?hStats:h+'</div>'}
- ADM_TABS.push(['awstats','📊 Estadísticas'],['awia','🤖 Taller IA']);
+ 
  const _av=adminV;
  adminV=function(){
   if(!isAdmin())return _av();
