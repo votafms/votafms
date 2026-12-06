@@ -6591,6 +6591,7 @@ async function impPrep(file){
  finally{URL.revokeObjectURL(url)}}
 function impOpen(){
  if(S.imp&&S.imp.busy)return;
+ try{if(S.fmt==='actual'&&!hasScores()&&!S.duelOn)setFmt('antigua')}catch(e){}
  S.imp={step:'pick',msg:'',pct:0,thumb:'',sc:null,res:null,found:[0,0],total:0,busy:false,err:''};impRender()}
 function impClose(){const I=S.imp;if(I&&I.busy)return;S.imp=null;const e=document.getElementById('impov');if(e)e.remove()}
 function impPick(cam){const old=document.getElementById('impfile');if(old)old.remove();
@@ -9413,12 +9414,12 @@ html.perf-lo *,html.perf-lo *::before,html.perf-lo *::after{-webkit-backdrop-fil
 window.POP={ids:new Set(),ts:0,l:0,b:0};
 async function popLoad(){try{const fm=FB.fm,d=await fm.getDoc(fm.doc(FB.db,'config','tienda'));if(d.exists()){const x=d.data();POP.ids=new Set(Array.isArray(x.pop)?x.pop.slice(0,3):[]);POP.ts=+x.ts||0}}catch(e){}
  POP.l=2;try{R()}catch(e){}
- try{if(isAdmin()&&Date.now()-POP.ts>216e5)popCalc()}catch(e){}}
+ try{if(isAdmin()&&Date.now()-POP.ts>36e5)popCalc()}catch(e){}}
 async function popCalc(){if(POP.b)return;POP.b=1;
  try{const us=await B.listUsersFull(),c={};
   us.forEach(u=>{const o=u.shop&&Array.isArray(u.shop.own)?u.shop.own:[];new Set(o).forEach(id=>{c[id]=(c[id]||0)+1})});
   const now=Date.now(),on=SHOP.filter(x=>x.k!=='boost'&&c[x.id]&&(!x.until||x.until>now)&&(!x.from||x.from<=now)).sort((a,b)=>c[b.id]-c[a.id]);
-  const pop=on.filter(x=>c[x.id]>=3).slice(0,3).map(x=>x.id),fm=FB.fm;
+  const pop=on.filter(x=>c[x.id]>=2).slice(0,3).map(x=>x.id),fm=FB.fm;
   await fm.setDoc(fm.doc(FB.db,'config','tienda'),{pop,counts:c,ts:now,by:S.me.uid});
   POP.ids=new Set(pop);POP.ts=now;try{R()}catch(e){}}
  catch(e){console.error('popCalc',e);POP.ts=Date.now()-18e5*10}
