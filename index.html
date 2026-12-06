@@ -2469,7 +2469,7 @@ function watchAuth(){
    - Mis votos: se leen UNA vez y se guardan en el teléfono (4 h); al votar se añaden en local en vez de volver a leerlos todos.
    - Votos de una batalla / de una liga: caché en memoria. - Likes: se cuentan en el servidor (1 lectura en vez de cientos). */
 const _VC={},_KC={},_LC={};
-const VC_TTL_OWN=4*36e5,VC_TTL=15*6e4,KC_TTL=8*6e4,LG_TTL=30*6e4;
+const VC_TTL_OWN=36e5,VC_TTL=15*6e4,KC_TTL=8*6e4,LG_TTL=30*6e4;
 const vcOwn=uid=>!!(S.me&&S.me.uid===uid),vcKey=uid=>'vfms_vc_'+uid;
 function vcSave(uid){if(!vcOwn(uid))return;try{const c=_VC[uid];if(c&&c.v)localStorage.setItem(vcKey(uid),JSON.stringify({at:c.at,v:c.v}))}catch(e){}}
 async function votesCached(uid,fn){let c=_VC[uid];
@@ -4238,6 +4238,13 @@ function cfgSync(){const mv=document.getElementById('cfgmvol');if(mv)mv.disabled
 function cfgTog(k){const C=window.VCFG;window.vcfgSet(k,!C[k]);try{SFX.toggle(!!C[k])}catch(e){}const b=document.querySelector('[data-cfg="'+k+'"]');if(b){b.classList.toggle('on',!!C[k]);b.setAttribute('aria-checked',C[k]?'true':'false')}cfgSync()}
 function cfgFps(i){window.vcfgSet('fps',CFG_FPS[+i]||60);cfgSync()}
 function cfgRow(k,t,d){const C=window.VCFG;return `<div class="frow" style="align-items:center;gap:12px"><div style="flex:1;min-width:0"><b>${t}</b><div class="mu" style="margin-top:2px;line-height:1.35">${d}</div></div><button class="sw${C[k]?' on':''}" data-cfg="${k}" role="switch" aria-checked="${C[k]?'true':'false'}" aria-label="${t}" onclick="cfgTog('${k}')"><i></i></button></div>`}
+async function syncNow(){if(!S.me||S.syncBusy)return;
+ const w=60000-(Date.now()-(S.syncAt||0));if(w>0){S.syncMsg='Espera '+Math.ceil(w/1000)+' s para volver a sincronizar.';R();return}
+ S.syncBusy=true;S.syncMsg='';R();
+ try{const uid=S.me.uid;delete _VC[uid];try{localStorage.removeItem(vcKey(uid))}catch(e){}
+  S.myVotes=await cleanMine();S.syncAt=Date.now();S.syncMsg='✓ Listo: tus votos están al día ('+(S.myVotes||[]).length+').'}
+ catch(e){S.syncMsg='No se pudo sincronizar. Revisa tu conexión e inténtalo de nuevo.'}
+ S.syncBusy=false;R()}
 function cfgSheet(){const C=window.VCFG,fi=Math.max(0,CFG_FPS.indexOf(C.fps));
  return `<div class="ov" onclick="closeCfg()"><div class="sh" onclick="event.stopPropagation()"><div class="cfgh"><b style="font-size:19px">Ajustes</b><button class="ib" onclick="closeCfg()" aria-label="Cerrar">✕</button></div>
  <div class="cfgs">🎞️ Pantalla</div><div class="cfgc">${cfgRow('noAnim','Sin animaciones','Quita brillos y efectos (25 FPS)')}
@@ -4247,6 +4254,7 @@ function cfgSheet(){const C=window.VCFG,fi=Math.max(0,CFG_FPS.indexOf(C.fps));
  <div class="cfgbox"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Volumen</b><span class="cfgvv" id="cfgvv">${C.vol}%</span></div>
  <input type="range" class="cfgr" id="cfgvol" min="0" max="100" step="5" value="${C.vol}" ${C.sound===false?'disabled':''} oninput="cfgVol(this.value)" onchange="try{SFX.hit(.5)}catch(e){}" aria-label="Volumen"></div>
  ${cfgRow('haptic','Vibración','Al ganar monedas o subir de rango')}</div>
+ ${S.me?`<div class="cfgs">🔄 Datos</div><div class="cfgc"><div class="cfgbox"><b>Sincronizar mis votos</b><div class="mu" style="font-size:12.5px;margin:4px 0 10px">Trae tus votos más recientes si votaste en otro dispositivo. Se actualizan solos cada hora.</div><button class="btn s" style="width:100%" ${S.syncBusy?'disabled':''} onclick="syncNow()">${S.syncBusy?'Sincronizando…':'🔄 Sincronizar ahora'}</button>${S.syncMsg?`<div class="mu" style="font-size:12.5px;margin-top:8px">${esc(S.syncMsg)}</div>`:''}</div></div>`:''}
  <div class="cfgs">🎄 Música navideña</div><div class="cfgc">${cfgRow('xmas','Música navideña','Villancicos de fondo mientras usas la app')}
 <div class="cfgbox"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Volumen de la música</b><span class="cfgvv" id="cfgmv">${C.mvol}%</span></div>
 <input type="range" class="cfgr" id="cfgmvol" min="0" max="100" step="5" value="${C.mvol}" ${C.xmas===false?'disabled':''} oninput="cfgMvol(this.value)" onchange="cfgMvol(this.value)" aria-label="Volumen de la música"></div></div>
