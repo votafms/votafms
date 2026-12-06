@@ -3097,7 +3097,7 @@ const REPA={n:'Réplica',rep:1,act:1,p:[]};
 const REPA6={n:'Réplica',rep:1,act:1,six:1,p:[]};
 const repN=()=>(S.sc&&S.sc[1]&&S.sc[1][0])?S.sc[1][0].length:6;
 const repMaxA=()=>repN()===1?10:4;
-function fmtRounds(f,l){if(f==='actual')return [ACTR];if(S.libre)return RF.libre.slice();if(l&&l.i==='in')return RF.in.slice();if(S.temp==='2017')return RF.t17.slice();if(S.temp==='2023')return RF.t23.slice();if(S.temp==='2024'||S.temp==='2025')return RF.t25.slice();if(S.temp==='2021')return RF.t21.slice();if(S.temp==='2020')return RF.t20.slice();if(S.temp==='2018'||S.temp==='2019')return RF.t18.slice();return RF[l.f].slice()}
+function fmtRounds(f,l){if(f==='actual')return [ACTR];if(S.libre)return RF.libre.slice();if(S.temp==='2020'&&l&&l.i==='in'&&S.bt&&/Fase de grupos/.test(S.bt.j||''))return RF.g20.slice();if(l&&l.i==='in')return RF.in.slice();if(S.temp==='2017')return RF.t17.slice();if(S.temp==='2023')return RF.t23.slice();if(S.temp==='2024'||S.temp==='2025')return RF.t25.slice();if(S.temp==='2021')return RF.t21.slice();if(S.temp==='2020')return RF.t20.slice();if(S.temp==='2018'||S.temp==='2019')return RF.t18.slice();return RF[l.f].slice()}
 function szOf(rd){return rd.act?(rd.rep?(rd.six?6:1):ACT.length):sz(rd)}
 function bodyV(){if(S.fmt==='actual')return actualV();return S.ri>=S.rounds.length?summaryV():roundV()}
 function hasScores(){return (S.sc||[]).some(rd=>rd.some(side=>side.some(v=>v!=null)))}
@@ -3391,7 +3391,8 @@ function standingsCard(l){
  if(extra)return head+sel+extra;
  const o=ji==='all'?{}:{noTags:true,title:ttl};
  if(GRP23[l.i]&&tv==='2023')return head+sel+mv+['A','B'].map(g=>tablaHTML(standings(l.i,votes,tv,GRP23[l.i][g]),l,{title:(ttl?ttl+' · ':'')+'Grupo '+g,noTags:true})).join('');
- if(l.i==='in'&&tv==='2020')return head+sel+mv+Object.keys(GRP20).map(g=>{const ks=new Set(grp20b(GRP20[g]).map(b=>bkey({l:'in',temp:'2020',a:b[0],b:b[1]})));return tablaHTML(standings('in',votes.filter(v=>ks.has(bkey(v))),tv,GRP20[g]),l,{title:(ttl?ttl+' · ':'')+GRP20N[g],noTags:true})}).join('');
+ if(l.i==='in'&&tv==='2020'){const gk=Object.keys(GRP20),gi=Math.min(S.g20||0,gk.length-1),g=gk[gi],ks=new Set(grp20b(GRP20[g]).map(b=>bkey({l:'in',temp:'2020',a:b[0],b:b[1]})));
+  return head+sel+mv+`<div class="wcsel"><button onclick="g20Go(-1)" aria-label="Grupo anterior">‹</button><div class="wcg"><b>${GRP20N[g]}</b><small>${GRP20[g].join(' · ')}</small></div><button onclick="g20Go(1)" aria-label="Grupo siguiente">›</button></div><div class="wcd">${gk.map((x,i)=>`<button class="${i===gi?'on':''}" onclick="g20Set(${i})">${x}</button>`).join('')}</div>`+tablaHTML(standings('in',votes.filter(v=>ks.has(bkey(v))),tv,GRP20[g]),l,{title:(ttl?ttl+' · ':'')+GRP20N[g],noTags:true})}
  return head+sel+mv+tablaHTML(standings(l.i,votes,tv),l,o);
 }
 const sedeOk=e=>!!(e&&e.s&&!/confirmar/i.test(e.s));
@@ -3439,6 +3440,7 @@ const S18ar=[{n:1,b:[['Cacha','Stuart'],['Dtoke','Dani'],['Wos','MKS'],['Papo','
 RF.in=[{n:'Easy · Hard',p:[{t:'Easy Mode',c:6},{t:'Hard Mode',c:6,rv:1}]},{n:'Temáticas',p:[{t:'Primera Temática',c:4},{t:'Segunda Temática',c:4}]},{n:'Random Mode',p:[{c:8}]},{n:'Minutos libres',p:[{t:'Minuto 1',c:6},{t:'Minuto 2',c:6}]},{n:'Deluxe',p:[{c:12}]}];
 RF.t23=[{n:'Incremental',p:[{c:6}]},{n:'Random Mode',p:[{c:6}]},{n:'Minutos',p:[{t:'Minuto 1',c:6},{t:'Minuto 2',c:6}]},{n:'Deluxe',p:[{c:7}]}];
 RF.t21=[{n:'Easy',p:[{c:6}]},{n:'Hard',p:[{c:6,rv:1}]},{n:'Temáticas',p:[{t:'Primera Temática',c:4},{t:'Segunda Temática',c:4}]},{n:'Random',p:[{c:6}]},{n:'Minutos libres',p:[{t:'Minuto 1',c:6},{t:'Minuto 2',c:6}]},{n:'Deluxe',p:[{c:9}]}];
+RF.g20=[{n:'Incremental Mode',p:[{c:9}]},{n:'8x8',p:[{c:8}]},{n:'6 casillas',p:[{c:6}]}];
 RF.t20=[{n:'Easy',p:[{c:6}]},{n:'Hard',p:[{c:6,rv:1}]},{n:'Temáticas',p:[{t:'Primera Temática',c:4},{t:'Segunda Temática',c:4}]},{n:'Random',p:[{c:8}]},{n:'Minutos a sangre',p:[{t:'Minuto 1',c:6},{t:'Minuto 2',c:6}]},{n:'Deluxe',p:[{c:11}]}];
 RF.t25=[{n:'Random Mode',p:[{c:6}]},{n:'Minutos',p:[{t:'Minuto 1',c:6},{t:'Minuto 2',c:6}]},{n:'Deluxe',p:[{c:9}]}];
 RF.t18=[{n:'Easy',p:[{c:6}]},{n:'Hard',p:[{c:6,rv:1}]},{n:'Temáticas',p:[{t:'Primera Temática',c:4},{t:'Segunda Temática',c:4}]},{n:'Random',p:[{c:6}]},{n:'Minutos a sangre',p:[{t:'Minuto 1',c:6},{t:'Minuto 2',c:6}]},{n:'Deluxe',p:[{c:11}]}];
@@ -3685,12 +3687,15 @@ let KLAST=null;
 const bSel=(m,idx)=>{const c=bCur();return !!c&&c.m===m&&c.idx===idx};
 function bRange(){const rd=S.rounds&&S.rounds[S.ri],part=rd&&rd.p[S.pi];if(!part)return null;let off=0;for(let k=0;k<S.pi;k++)off+=rd.p[k].c+3;return {off,vals:part.c+3,part}}
 function bCur(){if(!isPC()||S.fmt==='actual'||!S.selB||!S.rounds||S.ri>=S.rounds.length)return null;const r=bRange(),c=S.selB;if(!r||c.ri!==S.ri||c.idx<r.off||c.idx>=r.off+r.vals)return null;return c}
-function bOrder(){const st=stepsList(),o=[];st.forEach((x,i)=>{const rd=S.rounds[x.ri],part=rd.p[x.pi];let off=0;for(let k=0;k<x.pi;k++)off+=rd.p[k].c+3;const vals=part.c+3,ms=((i+(S.first||0))%2===0)?[0,1]:[1,0];ms.forEach(m=>{for(let j=0;j<vals;j++)o.push({ri:x.ri,pi:x.pi,m,idx:off+j})})});return o}
+function bOrder(){const st=stepsList(),o=[];st.forEach((x,i)=>{const rd=S.rounds[x.ri],part=rd.p[x.pi];let off=0;for(let k=0;k<x.pi;k++)off+=rd.p[k].c+3;const vals=part.c+3,ms=((i+(S.first||0))%2===0)?[0,1]:[1,0];const n=(isPC()&&altOn())?altN(rd,part):0;
+  if(n){for(let j=0;j<part.c;j+=n)ms.forEach(m=>{for(let q=j;q<Math.min(j+n,part.c);q++)o.push({ri:x.ri,pi:x.pi,m,idx:off+q})});ms.forEach(m=>{for(let q=part.c;q<vals;q++)o.push({ri:x.ri,pi:x.pi,m,idx:off+q})})}
+  else ms.forEach(m=>{for(let j=0;j<vals;j++)o.push({ri:x.ri,pi:x.pi,m,idx:off+j})})});return o}
 function bStep(c,d){const o=bOrder(),i=o.findIndex(x=>x.ri===c.ri&&x.m===c.m&&x.idx===c.idx);if(i<0)return c;return o[Math.max(0,Math.min(o.length-1,i+d))]}
 function bGo(c){if(!c)return;KBUF='';clearTimeout(KT);S.selB={ri:c.ri,m:c.m,idx:c.idx};if(c.pi!=null&&(c.ri!==S.ri||c.pi!==S.pi)){S.ri=c.ri;S.pi=c.pi}R()}
 function bOpenSheet(){const c=bCur();if(!c)return;const cur=S.sc[S.ri][c.m][c.idx];S.sheet={m:c.m,idx:c.idx,max:maxAt(c.idx),str:cur==null?'':fmtKey(cur)};S.selB=null;KLAST=null;S.kpe='';R()}
 function bHintH(){if(!isPC()||S.fmt==='actual')return '';const c=bCur(),r=bRange();const mx=c?maxAt(c.idx):(r&&r.part.max)||4;
- return `<div class="kbhint">⌨ ${c?`Escribe de 0 a ${mx} · coma, punto o espacio = medio punto`:'Selecciona una casilla y escribe el número con tu teclado.'} <span>Flechas, Tab o Enter para moverte · Retroceso para borrar${c?` · <a href="#" onclick="event.preventDefault();bOpenSheet()">Abrir selector</a>`:''}</span></div>`}
+ const _rd=S.rounds[S.ri],_pt=_rd&&_rd.p&&_rd.p[S.pi],_an=_pt?altN(_rd,_pt):0;
+ return `<div class="kbhint">${_an?`<button class="altb${altOn()?' on':''}" onclick="altToggle()" title="Al pasar a la siguiente casilla salta al otro competidor (cada ${_an>1?_an+' casillas':'casilla'})">⇄ Alternar${altOn()?' ✓':''}</button>`:''}⌨ ${c?`Escribe de 0 a ${mx} · coma, punto o espacio = medio punto`:'Selecciona una casilla y escribe el número con tu teclado.'} <span>Flechas, Tab o Enter para moverte · Retroceso para borrar${c?` · <a href="#" onclick="event.preventDefault();bOpenSheet()">Abrir selector</a>`:''}</span></div>`}
 function bKey(e){
  if(S.difKb||S.sheet||S.difSheet||S.plSheet)return;
  if(e.ctrlKey||e.metaKey||e.altKey)return;
@@ -9433,6 +9438,15 @@ async function popCalc(){if(POP.b)return;POP.b=1;
 <style>
 .shpop{position:absolute;left:8px;top:8px;z-index:6;font-size:10px;font-weight:900;line-height:1;letter-spacing:.3px;text-transform:uppercase;padding:4px 8px;border-radius:99px;background:rgba(15,10,5,.62);color:#FDBA74;border:1px solid rgba(251,146,60,.55)}
 </style>
+<script>
+/* ===== Alternar (PC): al avanzar con flecha/Enter/Tab salta al otro competidor. 4x4 / Random = cada casilla (Incremental no alterna); 8x8 / Deluxe = cada 2 casillas ===== */
+function altOn(){if(S.alt===undefined){try{S.alt=localStorage.getItem('vfms_alt')==='1'}catch(e){S.alt=false}}return !!S.alt}
+function altN(rd,part){const t=((rd&&rd.n)||'')+' '+((part&&part.t)||'');if(/minuto|acape|tem[aá]tic/i.test(t))return 0;if(/12x12/i.test(t))return 3;if(/8x8|deluxe/i.test(t))return 2;if(/4x4|random|6 casillas/i.test(t))return 1;return 0}
+function altToggle(){S.alt=!altOn();try{localStorage.setItem('vfms_alt',S.alt?'1':'0')}catch(e){}R()}
+function g20Go(d){const n=Object.keys(GRP20).length;S.g20=((S.g20||0)+d+n)%n;R()}
+function g20Set(i){S.g20=i;R()}
+{const st=document.createElement('style');st.textContent='.altb{float:right;margin:0 0 4px 8px;padding:4px 10px;border-radius:99px;border:1.5px solid var(--ac);background:transparent;color:var(--tx);font:800 12px/1.2 inherit;cursor:pointer}.altb.on{background:var(--ac);color:#111}';document.head.appendChild(st)}
+</script>
 </body></html>
 
 
