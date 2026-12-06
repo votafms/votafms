@@ -3104,7 +3104,7 @@ function hasScores(){return (S.sc||[]).some(rd=>rd.some(side=>side.some(v=>v!=nu
 function difVals(){const a=[];if(S.fmt==='actual'&&!S.hf){for(let i=1;i<=6;i++)a.push(i)}else{for(let i=2;i<=12;i++)a.push(i/2)}return a}
 /* Diferencia por defecto para que sea directa, por temporada (no aplica a FMS Internacional, batalla libre ni duelos). El usuario puede cambiarla. */
 const DEF_DIF={'2017':5,'2018':5,'2019':5,'2020':5,'2021':4.5,'2023':2,'2024':0.5,'2025':0.5,'2026':0.5};
-function defDif(){if(S.libre||S.duelOn||S.lg==='in')return null;let d=DEF_DIF[S.temp];if(d==null)return null;
+function defDif(){if(S.libre||S.duelOn)return null;if(S.lg==='in')return (S.temp==='2020'&&S.bt&&/Fase de grupos/.test(S.bt.j||''))?2:null;let d=DEF_DIF[S.temp];if(d==null)return null;
  /* La planilla actual (sin 0,5) solo tiene puntos enteros: con enteros, diferencia >=4,5 equivale a >=5 y >=0,5 equivale a >=1 */
  if(S.fmt==='actual'&&!S.hf&&d%1)d=Math.ceil(d);return d}
 function initDif(){const k=S.lg+'|'+S.temp,m=S.difMap||{};if(S.difUser&&S.difUser[k])return m[k]||null;const d=defDif();return d!=null?d:(m[k]||null)}
@@ -3440,7 +3440,7 @@ const S18ar=[{n:1,b:[['Cacha','Stuart'],['Dtoke','Dani'],['Wos','MKS'],['Papo','
 RF.in=[{n:'Easy · Hard',p:[{t:'Easy Mode',c:6},{t:'Hard Mode',c:6,rv:1}]},{n:'Temáticas',p:[{t:'Primera Temática',c:4},{t:'Segunda Temática',c:4}]},{n:'Random Mode',p:[{c:8}]},{n:'Minutos libres',p:[{t:'Minuto 1',c:6},{t:'Minuto 2',c:6}]},{n:'Deluxe',p:[{c:12}]}];
 RF.t23=[{n:'Incremental',p:[{c:6}]},{n:'Random Mode',p:[{c:6}]},{n:'Minutos',p:[{t:'Minuto 1',c:6},{t:'Minuto 2',c:6}]},{n:'Deluxe',p:[{c:7}]}];
 RF.t21=[{n:'Easy',p:[{c:6}]},{n:'Hard',p:[{c:6,rv:1}]},{n:'Temáticas',p:[{t:'Primera Temática',c:4},{t:'Segunda Temática',c:4}]},{n:'Random',p:[{c:6}]},{n:'Minutos libres',p:[{t:'Minuto 1',c:6},{t:'Minuto 2',c:6}]},{n:'Deluxe',p:[{c:9}]}];
-RF.g20=[{n:'Incremental Mode',p:[{c:9}]},{n:'8x8',p:[{c:8}]},{n:'6 casillas',p:[{c:6}]}];
+RF.g20=[{n:'Incremental Mode',p:[{c:9}]},{n:'8x8',p:[{c:8}]},{n:'Random Mode',p:[{c:6}]}];
 RF.t20=[{n:'Easy',p:[{c:6}]},{n:'Hard',p:[{c:6,rv:1}]},{n:'Temáticas',p:[{t:'Primera Temática',c:4},{t:'Segunda Temática',c:4}]},{n:'Random',p:[{c:8}]},{n:'Minutos a sangre',p:[{t:'Minuto 1',c:6},{t:'Minuto 2',c:6}]},{n:'Deluxe',p:[{c:11}]}];
 RF.t25=[{n:'Random Mode',p:[{c:6}]},{n:'Minutos',p:[{t:'Minuto 1',c:6},{t:'Minuto 2',c:6}]},{n:'Deluxe',p:[{c:9}]}];
 RF.t18=[{n:'Easy',p:[{c:6}]},{n:'Hard',p:[{c:6,rv:1}]},{n:'Temáticas',p:[{t:'Primera Temática',c:4},{t:'Segunda Temática',c:4}]},{n:'Random',p:[{c:6}]},{n:'Minutos a sangre',p:[{t:'Minuto 1',c:6},{t:'Minuto 2',c:6}]},{n:'Deluxe',p:[{c:11}]}];
@@ -7817,6 +7817,7 @@ ACT_OLD['2023']=[...A10('INCREMENTAL','RANDOM','IDA','VUELTA'),AC4,...A10('DELUX
 function actSync(l,t){let rows=null;const base=ACT_BASE||ACT.map(x=>({...x}));
  if(l&&l.i==='ws'&&t==='2025')rows=WS12().concat(base);
  else if(l&&l.i==='rl'&&!S.libre)rows=A10('ESTÍMULOS 1','ESTÍMULOS 2','IDA','VUELTA','DELUXE');
+ else if(l&&l.i==='in'&&t==='2020'&&!S.libre&&!S.duelOn&&S.bt&&/Fase de grupos/.test(S.bt.j||''))rows=A10('INCREMENTAL','8X8');
  else if(!S.libre&&!S.duelOn&&ACT_OLD[t])rows=ACT_OLD[t];
  const ov=window.__actOvr;
  if(ov&&ov.join('|')!==(rows||base).map(x=>x.k).join('|'))rows=ov.map(k=>({k:String(k),max:/^ACAPELLA/i.test(k)?4:10}));
