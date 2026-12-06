@@ -3460,7 +3460,7 @@ const S20pe=[{n:1,fecha:'',ciudad:'',b:[['Jota','Jaze'],['Skill','Choque'],['Nek
 const GRP20={A:['Tirpa','RC','Jota','Jokker','Nacho'],B:['Wolf','Stick','Sweet Pain','Yoiker','Skill'],C:['Nitro','Gazir','Skiper','Klan','Nekroos'],D:['Rapder','Papo','Pepe Grillo','Strike','Zasko'],E:['Jaze','Acertijo','Mecha','Mnak','Garza'],R:['Wolf','Joqerr','Skill','Yoiker','Tirpa']};
 const GRP20N={A:'Grupo A',B:'Grupo B',C:'Grupo C',D:'Grupo D',E:'Grupo E',R:'Grupo Reservas'};
 const grp20b=n=>{const o=[];for(let i=0;i<n.length;i++)for(let k=i+1;k<n.length;k++)o.push([n[i],n[k]]);return o};
-const S20in=[...Object.keys(GRP20).map(g=>({lab:'Fase de grupos · '+GRP20N[g],fecha:'',ciudad:'',b:grp20b(GRP20[g])})),{lab:'Octavos de Final',fecha:'',ciudad:'',b:[['Acertijo','Gazir'],['RC','Yoiker'],['Pepe Grillo','Mnak'],['Aczino','Papo'],['Sweet Pain','Nacho'],['Tirpa','Nitro'],['Zasko','Wolf'],['Skiper','Mecha']]},{lab:'Cuartos de Final',fecha:'',ciudad:'',b:[['Tirpa','Wolf'],['Aczino','Mecha'],['RC','Mnak'],['Nacho','Gazir']]},{lab:'Semifinales',fecha:'',ciudad:'',b:[['Tirpa','Aczino'],['RC','Gazir']]},{lab:'Final',fecha:'',ciudad:'',b:[['Tirpa','Gazir']]}];
+const S20in=[...Object.keys(GRP20).map(g=>({lab:'Fase de grupos · '+GRP20N[g],fecha:'',ciudad:'',b:grp20b(GRP20[g]).map(x=>g==='R'?[x[0],x[1],false,'res']:x)})),{lab:'Octavos de Final',fecha:'',ciudad:'',b:[['Acertijo','Gazir'],['RC','Yoiker'],['Pepe Grillo','Mnak'],['Aczino','Papo'],['Sweet Pain','Nacho'],['Tirpa','Nitro'],['Zasko','Wolf'],['Skiper','Mecha']]},{lab:'Cuartos de Final',fecha:'',ciudad:'',b:[['Tirpa','Wolf'],['Aczino','Mecha'],['RC','Mnak'],['Nacho','Gazir']]},{lab:'Semifinales',fecha:'',ciudad:'',b:[['Tirpa','Aczino'],['RC','Gazir']]},{lab:'Final',fecha:'',ciudad:'',b:[['Tirpa','Gazir']]}];
 function lineFromJor(J){const o=[];J.forEach(j=>j.b.forEach(b=>{if(b[2]===true)return;[b[0],b[1]].forEach(n=>{if(!o.includes(n))o.push(n)})}));return o}
 const LINEUP20={es:lineFromJor(S20es),ar:lineFromJor(S20ar),cl:lineFromJor(S20cl),mx:lineFromJor(S20mx),pe:lineFromJor(S20pe),in:lineFromJor(S20in)};
 const SEASON_NAMES={'2017':'Temporada 2017','2018':'Temporada 2018','2019':'Temporada 2019','2020':'Temporada 2020','2021':'Temporada 2021/2022','2023':'Temporada 2023','2024':'Temporada 2024','2025':'Temporada 2025','2026':'Temporada 2026'};
@@ -5322,6 +5322,9 @@ async function vidRead(file){const h=new Uint8Array(await file.slice(0,8).arrayB
  const t=await vidDecode(file);
  if(/<table[\s>]/i.test(t.slice(0,20000)))return vidParseHtml(t);
  return vidParseCsv(t)}
+/* Archivos exportados de YouTube (columnas Title y Video url): empareja cada título con una batalla de la fase de grupos de FMS Internacional, sin importar el año del título */
+function vidMatchTitle(t){const T=vq(t),I=vidIdx().filter(x=>x.lg==='in'&&/fase de grupos/i.test(x.jl)),gm=T.match(/ grupo ([a-e]) /),gl=gm?gm[1].toUpperCase():(/ reservas? /.test(T)?'R':null);let best=null,bs=-1;
+ I.forEach(x=>{if(!T.includes(x.qa)||!T.includes(x.qb))return;let sc=1;const xg=/Reservas/.test(x.jl)?'R':x.jl.slice(-1);if(gl&&xg===gl)sc+=3;if(sc>bs){bs=sc;best=x}});return best}
 async function vidImpFile(file){if(!file||!isAdmin())return;S.vimpMsg='';
  try{const rows=await vidRead(file);if(rows.length<2){S.vimp=null;S.vimpMsg='El archivo está vacío.';return R()}
   const nh=rows[0].map(x=>nrm(String(x)));const ix=(...f)=>nh.findIndex(x=>f.some(k=>x.startsWith(k)));
@@ -5330,6 +5333,11 @@ async function vidImpFile(file){if(!file||!isAdmin())return;S.vimpMsg='';
   if(iL>=0&&iK>=0){rows.slice(1).forEach((r,n)=>data.push({raw:String(r[iL]||'').trim(),key:String(r[iK]||'').trim(),line:n+2,nm:(r[iA]||'')+' vs '+(r[iB]||'')}))}
   else if(iL>=0&&iA>=0&&iB>=0&&iG>=0&&iT>=0){rows.slice(1).forEach((r,n)=>{const lg=L.find(x=>nrm(x.n)===nrm(r[iG])||x.i===nrm(r[iG])),a=String(r[iA]||'').trim(),b=String(r[iB]||'').trim();
    data.push({raw:String(r[iL]||'').trim(),key:lg?linkKey(lg.i,String(r[iT]||'').trim(),a,b):'',line:n+2,nm:a+' vs '+b})})}
+  else if(rows[0].some(h=>/^title$|^titulo$|^título$/i.test(String(h).trim()))&&rows[0].some(h=>/^video ?url$/i.test(String(h).trim()))){
+   const iTt=rows[0].findIndex(h=>/^t[ií]tulo$|^title$/i.test(String(h).trim())),iVu=rows[0].findIndex(h=>/^video ?url$/i.test(String(h).trim()));let miss=0;
+   rows.slice(1).forEach((r,n)=>{const f=vidMatchTitle(String(r[iTt]||''));if(f)data.push({raw:String(r[iVu]||'').trim(),key:f.key,line:n+2,nm:f.a+' vs '+f.b});else if(String(r[iVu]||'').trim())miss++});
+   if(!data.length){S.vimp=null;S.vimpMsg='Leí el archivo, pero ningún título coincide con una batalla de la fase de grupos de FMS Internacional.';return R()}
+   if(miss)S.vimpNote=miss+' videos del archivo no coinciden con ninguna batalla de grupos y se ignoraron.'}
   else{rows.forEach((r,n)=>{const kc=r.find(c=>/^\d{4}\|/.test(String(c).trim())),lc=r.find(c=>c!==kc&&/youtu/i.test(String(c)));
    if(kc&&lc)data.push({raw:String(lc).trim(),key:String(kc).trim(),line:n+1,nm:String(kc).trim().split('|').slice(-2).join(' vs ')})});
    if(!data.length){S.vimp=null;S.vimpMsg='No encuentro los links junto a su clave. Usa la plantilla descargada desde aquí.';return R()}}
