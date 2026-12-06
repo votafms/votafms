@@ -2731,7 +2731,7 @@ function coinPass(list){
 function coinWhy(ts){let w='';try{coinPass(splitDups(S.myVotes||[]).keep).forEach((x,v)=>{if((+v.ts||0)===ts)w=x.why})}catch(e){}return w}
 function cnoteH(){const w=S.coinNote;return `<div class="cgain"><i class="coin bigc" style="width:40px;height:40px;filter:grayscale(1);opacity:.55"></i><div style="flex:1"><b>Esta batalla no sumó monedas</b><div class="mu" style="margin:0;font-size:12px">${w==='imp'?'Las votaciones importadas de otro sitio se guardan en tu historial y en tu rango, pero no dan monedas.':w==='rapido'?'Votaste muy pronto después de tu voto anterior. Para ganar monedas debes pasar al menos '+ecoGapTxt(ecoRule(Date.now()).minGap)+' en la votación de cada batalla.':'Ya llegaste al máximo de '+ecoRule(Date.now()).perDay+' batallas con monedas hoy. Mañana vuelves a ganar.'}</div></div></div>`}
 function coinsEarned(){const bn=Math.max(0,+(shopS().bonus)||0),mv=S.myVotes;if(!mv)return (S._ce||0)+bn;if(S._cev===mv)return S._ce+bn;let t=0;try{coinPass(splitDups(mv).keep).forEach(x=>{t+=x.c})}catch(e){mv.forEach(v=>{t+=coinOf(v)})}S._cev=mv;S._ce=t;return t+bn}
-function coinBal(){return Math.max(0,coinsEarned()-(shopS().spent||0))}
+function coinBal(){return Math.max(0,coinsEarned()-(shopS().spent||0)+(+S.apNet||0)-(+S.apOpen||0))}
 function frOf(u){if(!u)return '';let f='';const sh=u.shop;if(sh&&typeof sh==='object')f=(sh.v>=2&&sh.frame)||'';else if(u.uid&&S.me&&S.me.uid===u.uid&&S.me.shop)f=S.me.shop.frame||'';else{const p=u.uid&&S.pf&&S.pf[u.uid];f=(p&&p.fr)||''}return FRAME_IDS.includes(f)?f:''}
 function ttOf(u){if(!u)return '';const sh=u.shop;const t=(sh&&typeof sh==='object'&&sh.v>=2)?(sh.title||''):'';return TITLES[t]?t:''}
 function ttH(u){const t=ttOf(u);return t?`<div class="ptt pt-${t} tr-${TT_TIER[t]||'com'}"><span>${TITLES[t].ic}</span>${esc(TITLES[t].t)}</div>`:''}
@@ -9615,6 +9615,27 @@ ${difCard}
  setInterval(()=>{try{if(S.dr&&drPurge()&&S.v==='home')R()}catch(e){}},60000);
  window.addEventListener('pageshow',()=>{_sig=''});
 }
+</script>
+<script>
+/* ===== APUESTAS (página aparte, mismo Firebase) =====
+   VotaFMS publica tu saldo en ap_users/{uid}.base y descuenta lo que apuestas (open) / suma lo que ganas o pierdes (net). */
+const AP_URL='https://linex-sys.github.io/Votafms-apuestas/';
+{let last=null,lt=0,busy=0;
+ const base=()=>Math.max(0,Math.floor(coinsEarned()-(shopS().spent||0)));
+ async function sync(){if(busy||!S.me||!FB||!FB.fm)return;busy=1;const fm=FB.fm,ref=fm.doc(FB.db,'ap_users',S.me.uid);
+  try{const d=await fm.getDoc(ref),x=d.exists()?d.data():{};const n=+x.net||0,o=+x.open||0;
+   if(n!==(S.apNet||0)||o!==(S.apOpen||0)){S.apNet=n;S.apOpen=o;S._apc=1;R()}
+   if(S.myVotes){const b=base();if(!d.exists()||x.base!==b){await fm.setDoc(ref,{u:S.me.u||'',base:b,ts:Date.now()},{merge:true});last=b;lt=Date.now()}}}
+  catch(e){}busy=0}
+ window.apSync=sync;
+ const _R=R;R=function(){const r=_R.apply(this,arguments);try{if(S.me&&S.myVotes&&!S._apc&&Date.now()-lt>45000&&base()!==last){lt=Date.now();sync()}S._apc=0}catch(e){}return r};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+ setInterval(()=>{if(!document.hidden)sync()},180000);
+ const _sm=setMe;setMe=function(u,p){S.apNet=0;S.apOpen=0;last=null;const r=_sm(u,p);setTimeout(sync,1500);return r};
+}
+{const _c=comunidadV;comunidadV=function(){const h=_c.apply(this,arguments);
+ return `<a class="card nxr" href="${AP_URL}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;margin-bottom:12px;background:linear-gradient(110deg,rgba(124,58,237,.35),rgba(219,39,119,.35),rgba(245,158,11,.35))"><span style="font-size:30px">🎲</span><span style="flex:1;min-width:0"><b style="display:block">Apuestas</b><span class="mu" style="font-size:13px">Únete para apostar tus monedas. Entra con tu misma cuenta de VotaFMS.</span></span><span class="nxc">›</span></a>`+h};
+ try{VIEW.comunidad=comunidadV}catch(e){}}
 </script>
 </body></html>
 
