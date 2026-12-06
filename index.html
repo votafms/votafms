@@ -2282,11 +2282,11 @@ html.noanim .xmL .sn{display:none}
 /* Ajustes de la app: sin animaciones/brillos, límite de FPS y accesibilidad (se guardan en este dispositivo) */
 (function(){
  var H=document.documentElement,D=document,KEY='vfms_cfg';
- var C={noAnim:false,fps:60,big:false,hc:false,font:false,focus:false,sound:true,vol:70,haptic:true,xmas:true,mvol:35};
+ var C={noAnim:false,perf:'mid',big:false,hc:false,font:false,focus:false,sound:true,vol:70,haptic:true,xmas:true,mvol:35};
  try{var o=JSON.parse(localStorage.getItem(KEY)||'{}');for(var k in C)if(k in o)C[k]=o[k]}catch(e){}
- if([30,45,60].indexOf(C.fps)<0)C.fps=60;if(typeof C.vol!=='number'||C.vol<0||C.vol>100)C.vol=70;
+ if(!(o&&'perf' in o))C.perf=(o&&o.fps===30)?'lo':'mid';if(['hi','mid','lo'].indexOf(C.perf)<0)C.perf='mid';if(typeof C.vol!=='number'||C.vol<0||C.vol>100)C.vol=70;
  window.VCFG=C;
- function eff(){return C.noAnim?25:C.fps}
+ function eff(){return C.noAnim?60:(C.perf==='lo'?30:60)}
  window.vcfgEff=eff;
  /* requestAnimationFrame limitado a los FPS elegidos (afecta a todo lo que se dibuja por JavaScript) */
  var raf0=window.requestAnimationFrame.bind(window),q=[],id=0,loop=0,due=0;
@@ -2299,7 +2299,7 @@ html.noanim .xmL .sn{display:none}
  /* Animaciones CSS a menos de 60 FPS: se pausan y se avanzan a mano al ritmo elegido (siguen, pero menos fluidas) */
  var M=new WeakMap(),sv=0;
  function stepA(t){sv=0;
-  if(C.noAnim||C.fps>=60||!D.getAnimations)return;
+  return;
   var as;try{as=D.getAnimations()}catch(e){return}
   for(var i=0;i<as.length;i++){var a=as[i];
    if(a.timeline!==D.timeline)continue;
@@ -2311,10 +2311,18 @@ html.noanim .xmL .sn{display:none}
     a.currentTime=s.t}catch(e){}}
   sv=window.requestAnimationFrame(stepA)}
  function resume(){if(!D.getAnimations)return;try{D.getAnimations().forEach(function(a){if(M.has(a)){M.delete(a);try{a.play()}catch(e){}}})}catch(e){}}
+ /* Pausa las animaciones de lo que no se ve en pantalla (no se nota y quita mucha carga). Al volver a verse, siguen solas. */
+ var OFF={io:null,mo:null,seen:null,tm:0},OSEL='.shi,.pl-card,.plv,.suitb,.frw,.ptt,.vrow,.ccard,.bat,.card';
+ function offScan(){OFF.tm=0;if(!OFF.io)return;var n=D.querySelectorAll(OSEL);for(var i=0;i<n.length;i++){var e=n[i];if(!OFF.seen.has(e)){OFF.seen.add(e);OFF.io.observe(e)}}}
+ function offOn(){if(OFF.io||!window.IntersectionObserver)return;OFF.seen=new WeakSet();
+  OFF.io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++)es[i].target.classList.toggle('vz-off',!es[i].isIntersecting)},{rootMargin:'160px 0px'});
+  OFF.mo=new MutationObserver(function(){if(!OFF.tm)OFF.tm=setTimeout(offScan,250)});OFF.mo.observe(D.body,{childList:true,subtree:true});offScan()}
+ function offOff(){if(!OFF.io)return;OFF.io.disconnect();OFF.mo.disconnect();OFF.io=OFF.mo=OFF.seen=null;clearTimeout(OFF.tm);OFF.tm=0;var n=D.querySelectorAll('.vz-off');for(var i=0;i<n.length;i++)n[i].classList.remove('vz-off')}
  function apply(){
   var T=function(c,v){H.classList.toggle(c,!!v)};
-  T('noanim',C.noAnim);T('a-big',C.big);T('a-hc',C.hc);T('a-font',C.font);T('a-focus',C.focus);
-  if(C.noAnim||C.fps>=60)resume();else if(!sv)sv=window.requestAnimationFrame(stepA);
+  T('noanim',C.noAnim);T('perf-hi',C.perf==='hi');T('perf-mid',C.perf==='mid');T('perf-lo',C.perf==='lo');T('a-big',C.big);T('a-hc',C.hc);T('a-font',C.font);T('a-focus',C.focus);
+  resume();
+  if(!C.noAnim&&C.perf!=='hi'){if(D.body)offOn();else D.addEventListener('DOMContentLoaded',function(){if(!C.noAnim&&C.perf!=='hi')offOn()})}else offOff();
   try{D.dispatchEvent(new Event('vcfg'))}catch(e){}}
  window.vcfgSet=function(k,v){C[k]=v;try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}apply();try{window.SFX.sync()}catch(e){}};
  apply();
@@ -4207,16 +4215,17 @@ function inboxSheet(){const n=S.inbox.notifs||[];
  const empty='Todavía no hay actividad de tus amigos. Cuando un amigo vote una batalla, aparecerá aquí.';
  return `<div class="ov" onclick="closeInbox()"><div class="sh" onclick="event.stopPropagation()"><b style="font-size:19px">Actividad de tus amigos</b>${items.length?`<div style="margin:12px 0 10px"><button class="btn s" style="width:100%;margin:0 0 10px" onclick="event.stopPropagation();clearAllInbox()">Borrar toda la bandeja</button>${items.map(it=>`<div class="frow" style="align-items:flex-start"><div style="flex:1;min-width:0"><span class="pill">${it.t}</span>${it.nw?'<span class="pill" style="margin-left:6px">Nuevo</span>':''}<div style="margin-top:6px;font-size:14px">${esc(it.txt)}</div><div class="mu" style="font-size:11px;margin-top:2px">${it.ts?new Date(it.ts).toLocaleString('es'):''}</div></div><button class="fbtn sent" onclick="event.stopPropagation();delNotifFromInbox('${esc(it.id)}')">Borrar</button></div>`).join('')}</div>`:`<div class="mu" style="margin:12px 0 4px">${empty}</div>`}</div></div>`}
 /* ===== Ajustes (tuerca): sin animaciones/brillos, FPS y accesibilidad ===== */
-const CFG_FPS=[30,45,60];
+const CFG_PERF=[['hi','Calidad','Todo se ve y se mueve al máximo. Puede dar lag en equipos lentos.'],['mid','Equilibrado','Mantiene todas las animaciones, pero pausa las que no se ven en pantalla y baja las brasas y la nieve de fondo. Recomendado.'],['lo','Ahorro','Para equipos lentos: sin brasas, nieve ni grano, fondo quieto y sin desenfoques. Marcos, planillas y efectos siguen animados.']];
 function openCfg(){S.cfgOpen=true;R()}
 function closeCfg(){S.cfgOpen=false;R()}
-function cfgFpsTxt(){const C=window.VCFG;return C.noAnim?'25 FPS · modo sin animaciones':C.fps+' FPS'}
+function cfgPerfTxt(){const C=window.VCFG,p=CFG_PERF.find(x=>x[0]===C.perf)||CFG_PERF[1];return p[2]}
 function cfgVol(v){window.vcfgSet('vol',+v);const e=document.getElementById('cfgvv');if(e)e.textContent=v+'%'}
 function cfgMvol(v){window.vcfgSet('mvol',+v);const e=document.getElementById('cfgmv');if(e)e.textContent=v+'%'}
-function cfgSync(){const mv=document.getElementById('cfgmvol');if(mv)mv.disabled=window.VCFG.xmas===false;const C=window.VCFG,r=document.getElementById('cfgfps'),v=document.getElementById('cfgfv'),vs=document.getElementById('cfgvol');if(vs)vs.disabled=C.sound===false;if(r){r.disabled=!!C.noAnim;r.value=String(Math.max(0,CFG_FPS.indexOf(C.fps)))}if(v)v.textContent=cfgFpsTxt()}
-function cfgTog(k){const C=window.VCFG;window.vcfgSet(k,!C[k]);try{SFX.toggle(!!C[k])}catch(e){}const b=document.querySelector('[data-cfg="'+k+'"]');if(b){b.classList.toggle('on',!!C[k]);b.setAttribute('aria-checked',C[k]?'true':'false')}cfgSync()}
-function cfgFps(i){window.vcfgSet('fps',CFG_FPS[+i]||60);cfgSync()}
-function cfgRow(k,t,d){const C=window.VCFG;return `<div class="frow" style="align-items:center;gap:12px"><div style="flex:1;min-width:0"><b>${t}</b><div class="mu" style="margin-top:2px;line-height:1.35">${d}</div></div><button class="sw${C[k]?' on':''}" data-cfg="${k}" role="switch" aria-checked="${C[k]?'true':'false'}" aria-label="${t}" onclick="cfgTog('${k}')"><i></i></button></div>`}
+function cfgSync(){const C=window.VCFG,mv=document.getElementById('cfgmvol'),vs=document.getElementById('cfgvol'),ps=document.getElementById('cfgperf');if(mv)mv.disabled=C.xmas===false;if(vs)vs.disabled=C.sound===false;if(ps)ps.classList.toggle('cfgoff',!!C.noAnim)}
+function cfgTog(k){const C=window.VCFG;window.vcfgSet(k,!C[k]);const b=document.querySelector('[data-cfg="'+k+'"]'),on=b&&b.dataset.inv==='1'?!C[k]:!!C[k];try{SFX.toggle(on)}catch(e){}if(b){b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')}cfgSync()}
+function cfgPerf(v){window.vcfgSet('perf',v);document.querySelectorAll('[data-perf]').forEach(b=>b.classList.toggle('on',b.dataset.perf===v));const d=document.getElementById('cfgpd');if(d)d.textContent=cfgPerfTxt()}
+function cfgRow(k,t,d,inv){const C=window.VCFG,on=inv?!C[k]:!!C[k];return `<div class="frow" style="align-items:center;gap:12px"><div style="flex:1;min-width:0"><b>${t}</b><div class="mu" style="margin-top:2px;line-height:1.35">${d}</div></div><button class="sw${on?' on':''}" data-cfg="${k}" data-inv="${inv?1:0}" role="switch" aria-checked="${on?'true':'false'}" aria-label="${t}" onclick="cfgTog('${k}')"><i></i></button></div>`}
+function cfgSlider(id,vid,t,val,dis,on1,on2,lbl){return `<div class="cfgbox"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${t}</b><span class="cfgvv" id="${vid}">${val}%</span></div><input type="range" class="cfgr" id="${id}" min="0" max="100" step="5" value="${val}" ${dis?'disabled':''} oninput="${on1}" onchange="${on2}" aria-label="${lbl}"></div>`}
 async function syncNow(){if(!S.me||S.syncBusy)return;
  const w=60000-(Date.now()-(S.syncAt||0));if(w>0){S.syncMsg='Espera '+Math.ceil(w/1000)+' s para volver a sincronizar.';R();return}
  S.syncBusy=true;S.syncMsg='';R();
@@ -4224,20 +4233,15 @@ async function syncNow(){if(!S.me||S.syncBusy)return;
   S.myVotes=await cleanMine();S.syncAt=Date.now();S.syncMsg='✓ Listo: tus votos están al día ('+(S.myVotes||[]).length+').'}
  catch(e){S.syncMsg='No se pudo sincronizar. Revisa tu conexión e inténtalo de nuevo.'}
  S.syncBusy=false;R()}
-function cfgSheet(){const C=window.VCFG,fi=Math.max(0,CFG_FPS.indexOf(C.fps));
+function cfgSheet(){const C=window.VCFG;
+ const sync=S.me?`<div class="cfgs">🔄 Datos</div><div class="cfgc"><div class="cfgbox" style="border-top:0"><b>Sincronizar mis votos</b><div class="mu" style="font-size:12.5px;margin:4px 0 10px">Trae tus votos más recientes si votaste en otro dispositivo. Se actualizan solos cada hora.</div><button class="btn s" style="width:100%" ${S.syncBusy?'disabled':''} onclick="syncNow()">${S.syncBusy?'Sincronizando…':'🔄 Sincronizar ahora'}</button>${S.syncMsg?`<div class="mu" style="font-size:12.5px;margin-top:8px">${esc(S.syncMsg)}</div>`:''}</div></div>`:'';
  return `<div class="ov" onclick="closeCfg()"><div class="sh" onclick="event.stopPropagation()"><div class="cfgh"><b style="font-size:19px">Ajustes</b><button class="ib" onclick="closeCfg()" aria-label="Cerrar">✕</button></div>
- <div class="cfgs">🎞️ Pantalla</div><div class="cfgc">${cfgRow('noAnim','Sin animaciones','Quita brillos y efectos (25 FPS)')}
- <div class="cfgbox"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Fluidez (FPS)</b><span class="cfgfv" id="cfgfv">${cfgFpsTxt()}</span></div>
- <input type="range" class="cfgr" id="cfgfps" min="0" max="2" step="1" value="${fi}" ${C.noAnim?'disabled':''} oninput="cfgFps(this.value)" onchange="cfgFps(this.value)" aria-label="FPS máximos"><div class="cfgt"><span>30</span><span>45</span><span>60</span></div></div></div>
- <div class="cfgs">🔊 Sonido</div><div class="cfgc">${cfgRow('sound','Sonidos','Votos, monedas, rangos y avisos')}
- <div class="cfgbox"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Volumen</b><span class="cfgvv" id="cfgvv">${C.vol}%</span></div>
- <input type="range" class="cfgr" id="cfgvol" min="0" max="100" step="5" value="${C.vol}" ${C.sound===false?'disabled':''} oninput="cfgVol(this.value)" onchange="try{SFX.hit(.5)}catch(e){}" aria-label="Volumen"></div>
- ${cfgRow('haptic','Vibración','Al ganar monedas o subir de rango')}</div>
- ${S.me?`<div class="cfgs">🔄 Datos</div><div class="cfgc"><div class="cfgbox"><b>Sincronizar mis votos</b><div class="mu" style="font-size:12.5px;margin:4px 0 10px">Trae tus votos más recientes si votaste en otro dispositivo. Se actualizan solos cada hora.</div><button class="btn s" style="width:100%" ${S.syncBusy?'disabled':''} onclick="syncNow()">${S.syncBusy?'Sincronizando…':'🔄 Sincronizar ahora'}</button>${S.syncMsg?`<div class="mu" style="font-size:12.5px;margin-top:8px">${esc(S.syncMsg)}</div>`:''}</div></div>`:''}
- <div class="cfgs">🎄 Música navideña</div><div class="cfgc">${cfgRow('xmas','Música navideña','Villancicos de fondo mientras usas la app')}
-<div class="cfgbox"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Volumen de la música</b><span class="cfgvv" id="cfgmv">${C.mvol}%</span></div>
-<input type="range" class="cfgr" id="cfgmvol" min="0" max="100" step="5" value="${C.mvol}" ${C.xmas===false?'disabled':''} oninput="cfgMvol(this.value)" onchange="cfgMvol(this.value)" aria-label="Volumen de la música"></div></div>
-<div class="cfgs">♿ Accesibilidad</div><div class="cfgc">${cfgRow('big','Texto grande','Agranda la app')}${cfgRow('hc','Alto contraste','Textos y bordes más marcados')}${cfgRow('font','Letra legible','Títulos con letra normal')}${cfgRow('focus','Resaltar selección','Borde grueso con el teclado')}</div>${vzPanelH()}
+ <div class="cfgs">🎞️ Pantalla y rendimiento</div><div class="cfgc">${cfgRow('noAnim','Animaciones','Marcos, brillos, planillas y efectos en movimiento. Apágalas si tu equipo va lento.',1)}
+ <div class="cfgbox${C.noAnim?' cfgoff':''}" id="cfgperf"><b>Rendimiento</b><div class="seg" style="margin:10px 0 8px">${CFG_PERF.map(([k,n])=>`<button data-perf="${k}" class="${C.perf===k?'on':''}" onclick="cfgPerf('${k}')">${n}</button>`).join('')}</div><div class="mu" id="cfgpd" style="font-size:12.5px;line-height:1.4">${cfgPerfTxt()}</div></div></div>
+ <div class="cfgs">🔊 Sonido y vibración</div><div class="cfgc">${cfgRow('sound','Sonidos','Votos, monedas, rangos y avisos')}${cfgSlider('cfgvol','cfgvv','Volumen de los sonidos',C.vol,C.sound===false,'cfgVol(this.value)',"try{SFX.hit(.5)}catch(e){}",'Volumen de los sonidos')}${cfgRow('haptic','Vibración','Al ganar monedas o subir de rango')}</div>
+ <div class="cfgs">🎄 Música</div><div class="cfgc">${cfgRow('xmas','Música navideña','Villancicos de fondo mientras usas la app')}${cfgSlider('cfgmvol','cfgmv','Volumen de la música',C.mvol,C.xmas===false,'cfgMvol(this.value)','cfgMvol(this.value)','Volumen de la música')}</div>
+ <div class="cfgs">♿ Accesibilidad</div><div class="cfgc">${cfgRow('big','Texto grande','Aumenta el tamaño de la letra en toda la app')}${cfgRow('hc','Alto contraste','Textos y bordes más marcados')}${cfgRow('font','Letra simple en títulos','Cambia las letras decorativas por una letra normal')}${cfgRow('focus','Resaltar selección con teclado','Borde grueso en lo que seleccionas con el teclado')}</div>${vzPanelH()}
+ ${sync}
  <button class="btn s" style="width:100%;margin:14px 0 0" onclick="closeCfg()">Listo</button></div></div>`}
 function openFriends(){S.friendsOpen=true;S.frTab=S.frTab||'amigos';R();refreshPres()}
 function friendsSheet(){const me=S.me?S.me.uid:null;if(!me)return '';
@@ -7112,11 +7116,11 @@ var cv=mkc('fxb',-1),cx=cv.getContext('2d'),w=1,h=1,N=mobile?40:84,P=[],sp=[],la
 function size(){w=cv.width=Math.max(1,W.innerWidth);h=cv.height=Math.max(1,W.innerHeight)}
 function cols(){var a=rgbVar('--acr','234,179,8'),b=rgbVar('--acr2','250,204,21'),k=a+'|'+b;if(k!==lastCol){lastCol=k;sp=[sprite(a,64),sprite(b,64),sprite('255,244,200',64)]}}
 function spawn(p,init){var r=Math.random();p.x=Math.random()*w;p.y=init?Math.random()*h:h+30+Math.random()*80;p.s=10+Math.random()*(mobile?24:30);p.vy=14+Math.random()*36;p.sw=Math.random()*6.283;p.sa=8+Math.random()*24;p.sf=.4+Math.random()*.9;p.k=r<.55?0:(r<.9?1:2);p.a=.35+Math.random()*.55;p.tw=Math.random()*6.283}
-function frame(t){raf=0;if(D.hidden)return;if(H.classList.contains('noanim')){cx.clearRect(0,0,w,h);return}
+function frame(t){raf=0;if(D.hidden)return;if(H.classList.contains('noanim')||H.classList.contains('perf-lo')){cx.clearRect(0,0,w,h);return}
  if(t-t0<30){raf=requestAnimationFrame(frame);return}
  var dt=Math.min(.05,((t-t0)/1000)||.016);t0=t;if(t-lastC>1500){lastC=t;cols()}
  cx.clearRect(0,0,w,h);var L=light();cx.globalCompositeOperation=L?'source-over':'lighter';var k=L?.55:1,ts=t/1000;
- for(var i=0;i<P.length;i++){var p=P[i];p.y-=p.vy*dt;p.x+=Math.sin(ts*p.sf+p.sw)*p.sa*dt;if(p.y<-40)spawn(p,false);
+ var nP=H.classList.contains('perf-mid')?(P.length>>1):P.length;for(var i=0;i<nP;i++){var p=P[i];p.y-=p.vy*dt;p.x+=Math.sin(ts*p.sf+p.sw)*p.sa*dt;if(p.y<-40)spawn(p,false);
   var edge=Math.max(0,Math.min(1,Math.min((h-p.y)/80,p.y/160))),al=p.a*(.62+.38*Math.sin(ts*2+p.tw))*edge*k;if(al<=.01)continue;
   cx.globalAlpha=al;cx.drawImage(sp[p.k],p.x-p.s/2,p.y-p.s/2,p.s,p.s)}
  cx.globalAlpha=1;raf=requestAnimationFrame(frame)}
@@ -9383,6 +9387,17 @@ html.luzw :is(.sec>span:last-child:not(:first-child),.pill.next,.cchev,.shs-t em
 })();
 </script>
 
+<style id="perf-ajustes">
+/* Rendimiento: lo que no se ve en pantalla se queda pausado (se reanuda solo al volver a verse) */
+.vz-off,.vz-off *,.vz-off::before,.vz-off::after,.vz-off *::before,.vz-off *::after{animation-play-state:paused!important}
+html.perf-mid .sn:nth-child(2n){display:none}
+html.perf-mid::before{--bs:min(110vmax,900px)}
+html.perf-lo .sn{display:none}
+html.perf-lo body::before,html.perf-lo::before{animation:none!important;will-change:auto}
+html.perf-lo::after{background:radial-gradient(ellipse 125% 92% at 50% 45%,transparent 56%,var(--vig) 100%)!important}
+html.perf-lo *,html.perf-lo *::before,html.perf-lo *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.cfgoff{opacity:.45;pointer-events:none}
+</style>
 </body></html>
 
 
