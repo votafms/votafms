@@ -9646,10 +9646,9 @@ const AP_URL='https://linex-sys.github.io/Votafms-apuestas/';
 .apx-m{display:flex;justify-content:center;align-items:center;gap:10px;font-family:var(--dsp,Anton,Impact,sans-serif);font-size:22px;letter-spacing:1px}
 .apx-m span{padding:6px 14px;border-radius:12px;background:rgba(0,0,0,.5);border:2px solid #fde047;color:#fde047;transform:skewX(-8deg)}
 .apx-m i{font-style:normal;font-size:22px}
-.apx-dice{position:absolute;z-index:1;opacity:.95;filter:drop-shadow(0 12px 14px rgba(0,0,0,.5))}
-.apx-dice.d1{left:4%;top:12%;width:58px}.apx-dice.d2{right:5%;top:8%;width:46px}.apx-dice.d3{right:12%;bottom:6%;width:40px}.apx-dice.d4{left:9%;bottom:8%;width:34px}
+.apx-dr{display:flex;justify-content:center;gap:14px;margin-bottom:12px}.apx-dice{width:40px;height:40px;filter:drop-shadow(0 10px 12px rgba(0,0,0,.5))}
 .apx-tick{overflow:hidden;white-space:nowrap;border-radius:14px;background:#1a1300;border:1px solid rgba(250,204,21,.4);margin-bottom:14px;padding:9px 0}
-.apx-tick div{display:inline-block;padding-left:100%;font-weight:900;font-size:13px;letter-spacing:1px;color:#fde047;text-transform:uppercase}
+.apx-tick .tr{display:inline-flex;white-space:nowrap;font-weight:900;font-size:13px;letter-spacing:1px;color:#fde047;text-transform:uppercase}
 .apx-st{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
 .apx-st div{border-radius:18px;padding:12px 6px;text-align:center;background:linear-gradient(180deg,rgba(250,204,21,.14),rgba(0,0,0,.2));border:1px solid rgba(250,204,21,.35)}
 .apx-st b{display:block;font-family:var(--dsp,Anton,Impact,sans-serif);font-weight:400;font-size:24px;letter-spacing:.5px;color:#fde047}
@@ -9671,17 +9670,15 @@ body.animate .apx-dice.d2{animation:apxF 5s ease-in-out -1s infinite reverse}
 body.animate .apx-dice.d3{animation:apxS 7s linear infinite}
 body.animate .apx-dice.d4{animation:apxF 4.5s ease-in-out -2s infinite}
 body.animate .apx-t{animation:apxP 2.4s ease-in-out infinite}
-body.animate .apx-tick div{animation:apxT 18s linear infinite}
+body.animate .apx-tick .tr{animation:apxT 22s linear infinite}
 body.animate .apx-go:after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:apxSh 2.6s ease-in-out infinite}
 body.animate .apx-hero{animation:apxG 6s ease-in-out infinite}
 @keyframes apxF{0%,100%{transform:translateY(0) rotate(-12deg)}50%{transform:translateY(-14px) rotate(14deg)}}
 @keyframes apxS{to{transform:rotate(360deg)}}
 @keyframes apxP{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
-@keyframes apxT{to{transform:translateX(-100%)}}
+@keyframes apxT{to{transform:translateX(-50%)}}
 @keyframes apxSh{0%{left:-80px}60%,100%{left:120%}}
 @keyframes apxG{0%,100%{box-shadow:0 24px 60px rgba(124,58,237,.45),0 0 0 1px rgba(250,204,21,.35) inset}50%{box-shadow:0 24px 70px rgba(219,39,119,.6),0 0 0 1px rgba(250,204,21,.6) inset}}
-.apx-tick div{padding-left:0}
-body.animate .apx-tick div{padding-left:100%}
 `;
  const st=document.createElement('style');st.id='apx-css';st.textContent=css;document.head.appendChild(st);
  const PIPS={1:[[12,12]],2:[[7,7],[17,17]],3:[[7,7],[12,12],[17,17]],4:[[7,7],[17,7],[7,17],[17,17]],5:[[7,7],[17,7],[12,12],[7,17],[17,17]],6:[[7,6.5],[17,6.5],[7,12],[17,12],[7,17.5],[17,17.5]]};
@@ -9695,13 +9692,13 @@ body.animate .apx-tick div{padding-left:100%}
    ?`<div class="apx-warn"><span class="e">🔐</span><div><b>Entra con tu MISMA cuenta</b><p>Para que tus monedas se sincronicen con las apuestas, inicia sesión en Apuestas con la <em>misma cuenta</em> con la que estás aquí${S.me.u?` (<em>${String(S.me.u).replace(/[&<>"']/g,'')}</em>)`:''}. Si usas otra cuenta, verás tus monedas en 0.</p></div></div>`
    :`<div class="apx-warn"><span class="e">⚠️</span><div><b>Primero inicia sesión en VotaFMS</b><p>Necesitas una cuenta para apostar. Entra o crea tu cuenta en <em>Perfil</em> y luego vuelve aquí: tus monedas se sincronizan solo si usas la misma cuenta en las dos páginas.</p></div></div>`;
   return `<div class="apx">
-  <div class="apx-hero">${DADO(5,'d1')}${DADO(3,'d2')}${DADO(6,'d3')}${DADO(2,'d4')}
+  <div class="apx-hero"><div class="apx-dr">${DADO(5,'d1')}${DADO(3,'d2')}${DADO(6,'d3')}${DADO(2,'d4')}</div>
    <span class="apx-k">★ CASINO FREESTYLE ★</span>
    <h1 class="apx-t">Apuestas</h1>
    <p class="apx-p">Elige quién gana la batalla y multiplica tus monedas. ¡Cuanto menos favorito, más pagas!</p>
    <div class="apx-m"><span>x1.49</span><i>⭐</i><span>x2.86</span></div>
   </div>
-  <div class="apx-tick"><div>${tk}${tk}</div></div>
+  <div class="apx-tick"><div class="tr" style="animation-delay:-${((Date.now()/1000)%22).toFixed(2)}s"><span>${tk}</span><span>${tk}</span></div></div>
   ${me?`<div class="apx-st"><div><b>🪙 ${bal}</b><small>Disponibles</small></div><div><b>${nf(open)}</b><small>En juego</small></div><div><b style="color:${net<0?'#fb7185':'#4ade80'}">${net>=0?'+':''}${nf(net)}</b><small>Neto</small></div></div>`:''}
   ${warn}
   ${me?`<button class="apx-go" onclick="apOpen()">${DADO(6,'',1)} Entrar a Apuestas</button>`:`<button class="apx-go" onclick="go('perfil')">${DADO(6,'',1)} Iniciar sesión</button>`}
