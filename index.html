@@ -2631,7 +2631,7 @@ const kratosLive=()=>Date.now()>=KRATOS_START&&Date.now()<KRATOS_END;
 let SUIT2_START=Date.parse('2026-11-18T00:00:00-04:00'),SUIT2_END=Date.parse('2026-11-30T00:00:00-04:00'),SUIT2_IDS=['gta_gorra','gta_lentes','gta_cadena','gta_capa','gta_aura'];
 const SUITS={suit_familia:{ids:SUIT_IDS,end:SUIT_END,f1:'#FB923C',f2:'#FDE047'},suit_neon:{ids:SUIT2_IDS,end:SUIT2_END,f1:'#F472B6',f2:'#22D3EE'}};
 const suitIds=sid=>(SUITS[sid]||SUITS.suit_familia).ids;
-const suitLive=()=>(Date.now()>=SUIT_START&&Date.now()<SUIT_END)||(Date.now()>=SUIT2_START&&Date.now()<SUIT2_END)||!!(SUITS.suit_navidad&&Date.now()>=SUITS.suit_navidad.start&&Date.now()<SUITS.suit_navidad.end);
+const suitLive=()=>(Date.now()>=SUIT_START&&Date.now()<SUIT_END)||(Date.now()>=SUIT2_START&&Date.now()<SUIT2_END)||Object.values(SUITS).some(z=>z.start&&Date.now()>=z.start&&Date.now()<z.end);
 const fitOk=o=>o.set?shopOwns(o.set):stkDays()>=o.need;
 SHOP_BASE.push({id:'suit_neon',k:'suit',n:'Traje Neón Miami',d:'Edición limitada por el estreno de GTA 6: gorra tropical, lentes de atardecer, cadena con $, capa con palmeras y aura neón rosa y turquesa para tu mascota de racha. Se equipa completo con un toque.',p:1000,nw:1,until:SUIT2_END});
 SHOP_BASE.push({id:'suit_familia',k:'suit',n:'Traje Noche en Familia',d:'Edición limitada de noviembre: gorro, lentes, bufanda, manta, y aura de hojas y corazones para tu mascota de racha. Se equipa completo con un toque.',p:1000,nw:1,until:SUIT_END});
@@ -8447,6 +8447,68 @@ c+='.nxtb{display:grid;grid-template-columns:24px 70px 28px 32px;gap:2px;font-si
 c+='.nxvt,.nxvit{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px;border-radius:14px}.nxvt i{width:34px;height:48px;display:grid;place-items:center;border-radius:6px;background:rgba(0,0,0,.35);font-style:normal}.nxvit{margin:0 0 14px}.nxsl{min-width:0;min-height:130px;display:grid;place-items:center;padding:3px;border:0;border-radius:10px;background:rgba(0,0,0,.28);color:#fff;font-size:24px;overflow:hidden}.nxsl>div{width:100%;pointer-events:none}.vit_madera{background:linear-gradient(#A16207,#573211);border:3px solid #3B1F08}.vit_neon{background:#0B1024;border:3px solid #22D3EE;box-shadow:0 0 16px rgba(217,70,239,.7)}.vit_oro{background:linear-gradient(135deg,#FDE047,#A16207,#FEF08A);border:3px solid #713F12}.nxpk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.nxpk button{min-width:0;padding:0;border:0;background:none;color:inherit}.nxpk button>div{pointer-events:none}';
 const st=document.createElement('style');st.textContent=c;document.head.appendChild(st);
 limApplyAll();try{R()}catch(e){}later();
+})();
+</script>
+<script>
+/* ===== LEGENDARIO LIMITADO #1 · Traje Fontanero Estelar (2000 monedas · 5 días) =====
+   Para cambiar cuándo sale y cuándo se va: panel de admin → Tipo límite de eventos. */
+(function(){
+const T0=Date.parse('2026-12-06T00:00:00-04:00'),E0=T0+5*864e5;
+const MI=['mr_gorra','mr_bigote','mr_overol','mr_tuberia','mr_aura'];
+SHOP_BASE.push({id:'suit_fontanero',k:'suit',n:'Traje Fontanero Estelar',d:'Legendario exclusivo (5 días): gorra roja con estrella que brilla, bigote bravo que se mueve, overol azul con botones dorados y un guante que saluda, tubería mágica que lanza monedas giratorias y aura de estrella invencible con colores que cambian. Se equipa completo con un toque.',p:2000,nw:1,from:T0,until:E0});
+SUITS.suit_fontanero={ids:MI,start:T0,end:E0,f1:'#DC2626',f2:'#FACC15'};
+[['mr_gorra','Gorra Estelar','🧢','head'],['mr_bigote','Bigote Bravo','🥸','eyes'],['mr_overol','Overol Estelar','👖','neck'],['mr_tuberia','Tubería Mágica','🟢','back'],['mr_aura','Aura de Estrella','⭐','aura']].forEach(([id,n,ic,slot])=>OUTFITS.push({id,n,ic,slot,set:'suit_fontanero'}));
+
+/* ---- Animaciones ---- */
+const st=document.createElement('style');st.id='mrcss';st.textContent=`
+@keyframes mrpul{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.22);filter:brightness(1.45) drop-shadow(0 0 3px #FDE047)}}
+@keyframes mrshn{0%,55%{transform:translateX(-70px) skewX(-20deg)}100%{transform:translateX(90px) skewX(-20deg)}}
+@keyframes mrbg{0%,100%{transform:translateY(0) scaleX(1)}50%{transform:translateY(1.6px) scaleX(1.05)}}
+@keyframes mrbr{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.4px)}}
+@keyframes mrwv{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(26deg)}}
+@keyframes mrtw{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1.25)}}
+@keyframes mrcn{0%{transform:translateY(0) scale(.4);opacity:0}15%{opacity:1}100%{transform:translateY(-58px) scale(1.05);opacity:0}}
+@keyframes mrfl{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.12)}}
+@keyframes mrob{to{transform:rotate(360deg)}}
+@keyframes mrpb{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.mr-pul{transform-box:fill-box;transform-origin:center;animation:mrpul 1.4s ease-in-out infinite}
+.mr-shn{animation:mrshn 3.2s ease-in-out infinite}
+.mr-bg{transform-box:fill-box;transform-origin:center;animation:mrbg 1.1s ease-in-out infinite}
+.mr-br{animation:mrbr 1.8s ease-in-out infinite}
+.mr-wv{transform-box:view-box;transform-origin:90px 134px;animation:mrwv 1s ease-in-out infinite}
+.mr-tw{transform-box:fill-box;transform-origin:center;animation:mrtw 1.6s ease-in-out infinite}
+.mr-cn{transform-box:fill-box;transform-origin:center;opacity:0;animation:mrcn 2.4s ease-out infinite}
+.mr-fl{transform-box:fill-box;transform-origin:center;animation:mrfl .8s linear infinite}
+.mr-ob{transform-box:view-box;transform-origin:70px 96px;animation:mrob 9s linear infinite}
+.mr-ob2{transform-box:view-box;transform-origin:70px 96px;animation:mrob 14s linear infinite reverse}
+.mr-pb{animation:mrpb 2s ease-in-out infinite}
+`;document.head.appendChild(st);
+
+/* ---- Dibujo de cada pieza ---- */
+const star=(r,ri)=>{let p='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?ri:r;p+=(i?'L':'M')+(q*Math.cos(a)).toFixed(2)+' '+(q*Math.sin(a)).toFixed(2)}return p+'Z'};
+const SB=star(8,3.4),SS=star(5,2.1);
+STK_ART.mr_gorra=`<defs><linearGradient id="mrCg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F87171"/><stop offset="1" stop-color="#B91C1C"/></linearGradient><clipPath id="mrCc"><path d="M36 76C36 50 52 44 70 44S104 50 104 76Z"/></clipPath></defs><path d="M36 76C36 50 52 44 70 44S104 50 104 76Z" fill="url(#mrCg)" stroke="#7F1D1D" stroke-width="2.5" stroke-linejoin="round"/><path d="M70 44C62 56 62 66 64 76" fill="none" stroke="#7F1D1D" stroke-opacity=".3" stroke-width="2"/><g clip-path="url(#mrCc)"><rect class="mr-shn" x="30" y="40" width="14" height="40" fill="#fff" fill-opacity=".5"/></g><path d="M90 74Q114 69 120 80Q104 85 86 78Z" fill="#991B1B" stroke="#7F1D1D" stroke-width="2.5" stroke-linejoin="round"/><circle cx="70" cy="60" r="11" fill="#fff" stroke="#7F1D1D" stroke-width="2"/><g transform="translate(70 60)"><path class="mr-pul" d="${SB}" fill="#FACC15" stroke="#A16207" stroke-width="1.4" stroke-linejoin="round"/></g><circle cx="70" cy="44" r="3.2" fill="#FCA5A5" stroke="#7F1D1D" stroke-width="2"/><path d="M48 58Q56 50 64 49" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/>`;
+STK_ART.mr_bigote=`<g class="mr-br" fill="none" stroke="#3B1D0A" stroke-width="4.6" stroke-linecap="round"><path d="M46 75Q55 68 65 73"/><path d="M75 73Q85 68 94 75"/></g><ellipse cx="70" cy="92" rx="6" ry="5.2" fill="#FDBA74" stroke="#C2410C" stroke-width="1.8"/><path d="M66 90Q68 88 70 88.4" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/><g class="mr-bg"><path d="M70 97C66 92 57 92 51 96C47 99 50 104 56 103C62 102 66 100 70 101C74 100 78 102 84 103C90 104 93 99 89 96C83 92 74 92 70 97Z" fill="#3B1D0A" stroke="#1C0A02" stroke-width="2" stroke-linejoin="round"/><path d="M56 97Q61 94 66 96M74 96Q79 94 84 97" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.6" stroke-linecap="round"/></g>`;
+STK_ART.mr_overol=`<defs><linearGradient id="mrOg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient></defs><path d="M50 129h40l-6 37q-1 4-5 4H61q-4 0-5-4z" fill="url(#mrOg)" stroke="#1E3A8A" stroke-width="2.2" stroke-linejoin="round"/><path d="M55 118L60 134M85 118L80 134" stroke="#1D4ED8" stroke-width="5.5" stroke-linecap="round"/><path d="M55 118L60 134M85 118L80 134" stroke="#1E3A8A" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/><circle cx="59" cy="135" r="3.4" fill="#FACC15" stroke="#A16207" stroke-width="1.5"/><circle cx="81" cy="135" r="3.4" fill="#FACC15" stroke="#A16207" stroke-width="1.5"/><path class="stk-gl" d="M64 130l1.6-4 1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6z" fill="#fff"/><rect x="60" y="143" width="20" height="17" rx="4" fill="#2563EB" stroke="#1E3A8A" stroke-width="1.6"/><g transform="translate(70 151.5)"><path class="mr-pul" d="${SS}" fill="#FACC15" stroke="#A16207" stroke-width="1" stroke-linejoin="round"/></g><path d="M52 135Q42 140 37 148" fill="none" stroke="#DC2626" stroke-width="8" stroke-linecap="round"/><circle cx="35" cy="151" r="7" fill="#fff" stroke="#9CA3AF" stroke-width="2"/><path d="M32 149q2-2 4-1" fill="none" stroke="#D1D5DB" stroke-width="1.4" stroke-linecap="round"/><g class="mr-wv"><path d="M88 135Q98 138 105 130" fill="none" stroke="#DC2626" stroke-width="8" stroke-linecap="round"/><circle cx="107" cy="127" r="7" fill="#fff" stroke="#9CA3AF" stroke-width="2"/><path d="M104 125q2-2 4-1" fill="none" stroke="#D1D5DB" stroke-width="1.4" stroke-linecap="round"/></g>`;
+const coin=(x,d)=>`<g class="mr-cn" style="animation-delay:-${d}s"><g class="mr-fl" style="animation-delay:-${d/2}s"><ellipse cx="${x}" cy="122" rx="6.5" ry="7.5" fill="#FACC15" stroke="#A16207" stroke-width="1.8"/><rect x="${x-1.3}" y="117.5" width="2.6" height="9" rx="1.2" fill="#FDE68A" stroke="#A16207" stroke-width=".8"/></g></g>`;
+STK_ART.mr_tuberia=`<defs><linearGradient id="mrPg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#16A34A"/><stop offset=".45" stop-color="#4ADE80"/><stop offset="1" stop-color="#15803D"/></linearGradient></defs><g class="mr-pb"><rect x="102" y="134" width="26" height="38" rx="2" fill="url(#mrPg)" stroke="#14532D" stroke-width="2.4"/><rect x="98" y="124" width="34" height="13" rx="3.5" fill="url(#mrPg)" stroke="#14532D" stroke-width="2.4"/><path d="M106 140v28M104 128h26" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/>${coin(108,0)}${coin(115,.8)}${coin(122,1.6)}</g>`;
+const ORB=[[70,30],[136,96],[70,162],[4,96]].map((p,i)=>`<g transform="translate(${p[0]} ${p[1]})"><path class="mr-tw" style="animation-delay:-${i*.4}s" d="${SB}" fill="#FDE047" stroke="#F59E0B" stroke-width="1.2" stroke-linejoin="round"/></g>`).join('');
+STK_ART.mr_aura=`<defs><radialGradient id="mrAu" cx=".5" cy=".5" r=".5"><stop offset=".45" stop-color="#FDE047" stop-opacity="0"/><stop offset=".8" stop-color="#FDE047" stop-opacity=".5"/><stop offset="1" stop-color="#F472B6" stop-opacity="0"/></radialGradient></defs><g class="stk-rb"><circle class="stk-gw" cx="70" cy="96" r="80" fill="url(#mrAu)"/><circle class="mr-ob" cx="70" cy="96" r="68" fill="none" stroke="#F472B6" stroke-opacity=".8" stroke-width="2.6" stroke-dasharray="4 9" stroke-linecap="round"/><circle class="mr-ob2" cx="70" cy="96" r="58" fill="none" stroke="#22D3EE" stroke-opacity=".7" stroke-width="2.2" stroke-dasharray="3 11" stroke-linecap="round"/><g class="mr-ob">${ORB}</g></g><g font-family="Arial,sans-serif" font-weight="900" fill="#FDE68A"><text class="stk-sp" x="12" y="70" font-size="14">✦</text><text class="stk-sp" style="animation-delay:-.9s" x="124" y="84" font-size="12">✦</text><text class="stk-sp" style="animation-delay:-1.7s" x="22" y="140" font-size="13">✦</text><text class="stk-sp" style="animation-delay:-2.3s" x="118" y="146" font-size="11">✦</text></g>`;
+
+/* ---- La mascota se pone las piezas ---- */
+const _sw=stkWear;stkWear=function(fit){const w=_sw(fit),f=Array.isArray(fit)?fit:[],g=id=>f.includes(id)&&STK_ART[id]?STK_ART[id]:'';
+ return {...w,head:g('mr_gorra')||w.head,eyes:w.eyes+g('mr_bigote'),neck:w.neck+g('mr_overol'),back:g('mr_tuberia')+w.back,aura:g('mr_aura')||w.aura}};
+
+/* ---- Panel de admin (fechas) ---- */
+LIM_ITEMS.splice(LIM_ITEMS.length-1,0,{id:'suit_fontanero',n:'Traje Fontanero Estelar (legendario)',ic:'⭐'});
+LIM_DEF.suit_fontanero={s:T0,e:E0};
+const _la=limApplyAll;limApplyAll=function(){const e=limEff('suit_fontanero');SUITS.suit_fontanero.start=e.s;SUITS.suit_fontanero.end=e.e;_la()};
+
+/* ---- Banner legendario en la tienda ---- */
+const _sb=suitBanner;suitBanner=function(){let h='';const it=SHOP.find(x=>x.id==='suit_fontanero'),n=Date.now();
+ if(it&&n>=it.from&&n<it.until){const d=Math.max(1,Math.ceil((it.until-n)/864e5)),own=shopOwns(it.id);
+ h=`<button class="suitb" style="--f1:#DC2626;--f2:#FACC15;border-color:rgba(250,204,21,.75);background:linear-gradient(135deg,rgba(220,38,38,.3),rgba(250,204,21,.16))" onclick="shopOpen('suit_fontanero')"><div class="suitm">${stkSvg(30,true,MI)}</div><div class="suitt"><em>👑 Legendario · Limitado · ${own?'Ya es tuyo':d+(d===1?' día':' días')}</em><b>Fontanero Estelar</b><span>Gorra, bigote, overol, tubería con monedas y aura de estrella</span></div><span class="suitp">${own?'✓':'<i class="coin"></i>'+it.p}</span></button>`}
+ return h+_sb()};
 })();
 </script>
 <style id="pvcss">.pv{max-width:720px;margin:0 auto}.pv .pbn{flex-direction:column;align-items:center;text-align:center;gap:10px;padding:22px 16px}.pv .pbn>div:last-child{width:100%;display:flex;flex-direction:column;align-items:center}.pv .pbn h1{max-width:100%}.pv .pinfo{text-align:center;margin:0 0 12px}.pv .pinfo .pchips,.pv .pinfo .pmeds{justify-content:center}
