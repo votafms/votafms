@@ -2512,9 +2512,9 @@ const B={
  async addVote(v){const fm=FB.fm;const r=await fm.addDoc(fm.collection(FB.db,'votes'),v);vcAdd(v,r&&r.id)},
  async updateVote(id,v){const fm=FB.fm;await fm.updateDoc(fm.doc(FB.db,'votes',id),v);vcUpd(id,v)},
  async deleteVote(id){const fm=FB.fm;await fm.deleteDoc(fm.doc(FB.db,'votes',id));vcDel(id)},
- async getLinks(){const now=Date.now();if(window._LKc&&now-window._LKc.at<18e5)return window._LKc.v;
-  try{const j=JSON.parse(localStorage.getItem('vfms_links')||'null');if(j&&j.v&&now-j.at<108e5){window._LKc=j;return j.v}}catch(e){}
-  const fm=FB.fm;const q=await fm.getDocs(fm.collection(FB.db,'videos'));const o={};q.docs.forEach(d=>{o[d.id]=d.data().y});window._LKc={at:now,v:o};try{localStorage.setItem('vfms_links',JSON.stringify(window._LKc))}catch(e){}return o},
+ async getLinks(){const now=Date.now(),adm=(typeof isAdmin==='function'&&isAdmin());if(window._LKc&&now-window._LKc.at<(adm?6e4:18e5))return window._LKc.v;
+  if(!adm)try{const j=JSON.parse(localStorage.getItem('vfms_links')||'null');if(j&&j.v&&now-j.at<108e5){window._LKc=j;return j.v}}catch(e){}
+  const fm=FB.fm;const q=await fm.getDocs(fm.collection(FB.db,'videos'));const o={};q.docs.forEach(d=>{o[d.id]=d.data().y});window._LKc={at:now,v:o};if(!adm)try{localStorage.setItem('vfms_links',JSON.stringify(window._LKc))}catch(e){}return o},
  async setLink(id,y){const fm=FB.fm;const by=(FB.auth&&FB.auth.currentUser&&FB.auth.currentUser.uid)||'';await fm.setDoc(fm.doc(FB.db,'videos',id),{y,ts:Date.now(),by});window._LKc=null;try{localStorage.removeItem('vfms_links')}catch(e){}},
   async votesOfLeague(l){return (await memCached(_LC,l,async()=>{const fm=FB.fm;const s=await fm.getDocs(fm.query(fm.collection(FB.db,'votes'),fm.where('l','==',l),fm.limit(2000)));return s.docs.map(d=>d.data())},LG_TTL)).map(vFix)},
  async changeUsername(uid,oldU,newU){const fm=FB.fm;const ex=await fm.getDoc(fm.doc(FB.db,'usernames',newU));if(ex.exists())throw new Error('taken');await fm.setDoc(fm.doc(FB.db,'usernames',newU),{uid});await fm.updateDoc(fm.doc(FB.db,'users',uid),{u:newU,unAt:Date.now()});await fm.deleteDoc(fm.doc(FB.db,'usernames',oldU))},
