@@ -9450,7 +9450,7 @@ async function popCalc(){if(POP.b)return;POP.b=1;
 <script>
 /* ===== Alternar (PC): al avanzar con flecha/Enter/Tab salta al otro competidor. 4x4 / Random = cada casilla (Incremental no alterna); 8x8 / Deluxe = cada 2 casillas ===== */
 function altOn(){if(S.alt===undefined){try{S.alt=localStorage.getItem('vfms_alt')==='1'}catch(e){S.alt=false}}return !!S.alt}
-function altN(rd,part){const t=((rd&&rd.n)||'')+' '+((part&&part.t)||'');if(/minuto|acape|tem[aá]tic/i.test(t))return 0;if(/12x12/i.test(t))return 3;if(/8x8|deluxe/i.test(t))return 2;if(/4x4|random|6 casillas/i.test(t))return 1;return 0}
+function altN(rd,part){const t=((rd&&rd.n)||'')+' '+((part&&part.t)||'');if(/minuto|acape|tem[aá]tic/i.test(t))return 0;if(/12x12/i.test(t))return 3;if(/4x4|deluxe/i.test(t))return 1;if(/8x8|random/i.test(t))return 2;return 0}
 function altToggle(){S.alt=!altOn();try{localStorage.setItem('vfms_alt',S.alt?'1':'0')}catch(e){}R()}
 function g20Go(d){const n=Object.keys(GRP20).length;S.g20=((S.g20||0)+d+n)%n;R()}
 function g20Set(i){S.g20=i;R()}
