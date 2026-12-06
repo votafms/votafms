@@ -3072,6 +3072,14 @@ function renderFloat(){
   rs.addEventListener('pointermove',move);rs.addEventListener('pointerup',up);rs.addEventListener('pointercancel',up);
  });
 }
+const ACT=[{k:'RANDOM',max:10},{k:'IDA',max:10},{k:'VUELTA',max:10},{k:'ACAPELLA',max:4},{k:'DELUXE',max:10}];
+const ACTR={n:'Planilla actual',act:1,p:[]};
+const REPA={n:'Réplica',rep:1,act:1,p:[]};
+const REPA6={n:'Réplica',rep:1,act:1,six:1,p:[]};
+const repN=()=>(S.sc&&S.sc[1]&&S.sc[1][0])?S.sc[1][0].length:6;
+const repMaxA=()=>repN()===1?10:4;
+function fmtRounds(f,l){if(f==='actual')return [ACTR];if(S.libre)return RF.libre.slice();if(l&&l.i==='in')return RF.in.slice();if(S.temp==='2017')return RF.t17.slice();if(S.temp==='2023')return RF.t23.slice();if(S.temp==='2024'||S.temp==='2025')return RF.t25.slice();if(S.temp==='2021')return RF.t21.slice();if(S.temp==='2020')return RF.t20.slice();if(S.temp==='2018'||S.temp==='2019')return RF.t18.slice();return RF[l.f].slice()}
+function szOf(rd){return rd.act?(rd.rep?(rd.six?6:1):ACT.length):sz(rd)}
 function bodyV(){if(S.fmt==='actual')return actualV();return S.ri>=S.rounds.length?summaryV():roundV()}
 function hasScores(){return (S.sc||[]).some(rd=>rd.some(side=>side.some(v=>v!=null)))}
 function difVals(){const a=[];if(S.fmt==='actual'&&!S.hf){for(let i=1;i<=6;i++)a.push(i)}else{for(let i=2;i<=12;i++)a.push(i/2)}return a}
