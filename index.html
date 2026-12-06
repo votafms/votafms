@@ -2593,7 +2593,7 @@ function ecoApply(c){c=c||{};ECO.prices=c.prices&&typeof c.prices==='object'?c.p
  if(c.pass&&window.pfPrices)window.pfPrices(Math.floor(c.pass.f),Math.floor(c.pass.h));
  _shopAll=null;S._cev=null;S._ce=0}
 async function ecoSync(){try{const fm=FB.fm,d=await fm.getDoc(fm.doc(FB.db,'config','economia'));
- if(d.exists()){try{limSync(d.data())}catch(e){}}
+ if(d.exists()){try{limSync(d.data())}catch(e){}try{window.plApplyDoc&&window.plApplyDoc(d.data())}catch(e){}}
  if(d.exists()&&d.data().ts!==ECO.ts){const c=JSON.parse(d.data().cfg||'{}');ECO.ts=d.data().ts;ecoApply(c);if(!(S.v==='admin'&&S.admTab==='eco'))R()}}catch(e){}}
 const SHOP_BASE=[
  {id:'boost',k:'boost',n:'Boost x2',d:'Durante 1 hora todo va al doble: votar World Series da 200 monedas en vez de 100, y la moneda voladora también trae el doble. Lo puedes comprar las veces que quieras; si lo compras con el Boost activo, se suma otra hora.',p:250},
@@ -5577,17 +5577,18 @@ function calEditV(){const D=S.ce=S.ce||{msg:'',lg:'es',busy:false};
 const _adminV5=adminV;
 adminV=function(){const h=_adminV5();if(!isAdmin())return h;const mk='<div class="sec"><span>Directo de una jornada</span></div>';return h.includes(mk)?h.replace(mk,calEditV()+mk):h+calEditV()};
 /* Panel de administrador ordenado en pestañas (solo agrupa lo que ya existe) */
-const ADM_TABS=[['cal','📅 Calendario'],['vid','🎬 Videos'],['coins','🎤 Monedas'],['sorteo','🎰 Sorteo'],['eco','💰 Economía'],['pase','🎄 Pase'],['lim','⏳ Tipo límite de eventos'],['col','👥 Equipo'],['msg','📢 Mensaje'],['ban','🚫 Baneos'],['com','💬 Comentarios']];
+const ADM_TABS=[['cal','📅 Calendario'],['vid','🎬 Videos'],['plan','📋 Planillas'],['coins','🎤 Monedas'],['sorteo','🎰 Sorteo'],['eco','💰 Economía'],['pase','🎄 Pase'],['lim','⏳ Tipo límite de eventos'],['col','👥 Equipo'],['msg','📢 Mensaje'],['ban','🚫 Baneos'],['com','💬 Comentarios']];
 function admTab(k){S.admTab=k;R()}
 const _adminV6=adminV;
 adminV=function(){const h=_adminV6();if(!isAdmin())return h;
- const tp=document.createElement('template');tp.innerHTML=h;const kids=[...tp.content.children],head=[],g={cal:[],vid:[],col:[],com:[],coins:[],lim:[],sorteo:[],eco:[],pase:[],ban:[],msg:[],cartas:[]};let cur=null;
+ const tp=document.createElement('template');tp.innerHTML=h;const kids=[...tp.content.children],head=[],g={cal:[],vid:[],col:[],com:[],coins:[],lim:[],sorteo:[],eco:[],pase:[],ban:[],msg:[],cartas:[],plan:[]};let cur=null;
  const kind=s=>/monedas/i.test(s)?'coins':/colaborador/i.test(s)?'col':/calendario/i.test(s)?'cal':/directo|videos/i.test(s)?'vid':/comentario/i.test(s)?'com':null;
  kids.forEach(k=>{if(k.classList.contains('sec')){const m=kind(k.textContent);if(m){cur=m;if(m==='cal'||m==='col'||m==='coins')return}}if(cur===null)head.push(k);else g[cur].push(k)});
  const tab=ADM_TABS.some(x=>x[0]===S.admTab)?S.admTab:'cal';
  const bar=`<div class="seg" style="flex-wrap:wrap;gap:4px">${ADM_TABS.map(x=>`<button class="${tab===x[0]?'on':''}" onclick="admTab('${x[0]}')" style="font-size:12px;padding:9px 6px;flex:1 1 30%">${x[1]}</button>`).join('')}</div>`;
  try{if(tab==='lim'&&typeof limV==='function'){const t8=document.createElement('template');t8.innerHTML=limV();g.lim=[...t8.content.children]}}catch(e){}
  try{if(typeof sorteoV==='function'&&tab==='sorteo'){const t3=document.createElement('template');t3.innerHTML=sorteoV();g.sorteo=[...t3.content.children]}}catch(e){}
+ try{if(tab==='plan'&&typeof planV==='function'){const t10=document.createElement('template');t10.innerHTML=planV();g.plan=[...t10.content.children]}}catch(e){console.error(e)}
  try{if(tab==='ban'&&typeof banAdminV==='function'){const t6=document.createElement('template');t6.innerHTML=banAdminV();g.ban=[...t6.content.children]}}catch(e){}
  try{if(tab==='cartas'&&typeof cartasAdminV==='function'){const t9=document.createElement('template');t9.innerHTML=cartasAdminV();g.cartas=[...t9.content.children]}}catch(e){console.error(e)}
  try{if(tab==='msg'&&typeof msgAdminV==='function'){const t7=document.createElement('template');t7.innerHTML=msgAdminV();g.msg=[...t7.content.children]}}catch(e){}
@@ -7827,6 +7828,7 @@ function actSync(l,t){let rows=null;const base=ACT_BASE||ACT.map(x=>({...x}));
  else if(l&&l.i==='rl'&&!S.libre)rows=A10('ESTÍMULOS 1','ESTÍMULOS 2','IDA','VUELTA','DELUXE');
  else if(l&&l.i==='in'&&t==='2020'&&!S.libre&&!S.duelOn&&S.bt&&/Fase de grupos/.test(S.bt.j||''))rows=A10('INCREMENTAL','8X8');
  else if(!S.libre&&!S.duelOn&&ACT_OLD[t])rows=ACT_OLD[t];
+ {const po=window.plAct&&window.plAct(l,t);if(po)rows=po}
  const ov=window.__actOvr;
  if(ov&&ov.join('|')!==(rows||base).map(x=>x.k).join('|'))rows=ov.map(k=>({k:String(k),max:/^ACAPELLA/i.test(k)?4:10}));
  if(rows){if(!ACT_BASE)ACT_BASE=base;ACT.splice(0,ACT.length,...rows.map(x=>({...x})))}
@@ -9461,6 +9463,125 @@ function g20Set(i){S.g20=i;R()}
 body.vfs-on .top,body.vfs-on .nav,body.vfs-on .vbar,body.vfs-on .vopts,body.vfs-on .vtools,body.vfs-on .vgear,body.vfs-on #decL,body.vfs-on #fxb,body.vfs-on #fxt,body.vfs-on .kbhint,body.vfs-on .shmini,body.vfs-on .toast{display:none!important}
 body.vfs-on .vfs{isolation:isolate}
 </style>
+<script>
+/* ===== PANEL DE ADMINISTRADOR · PLANILLAS POR LIGA Y TEMPORADA =====
+   Independiente del Modo editor. Eliges liga > temporada > planilla (antigua / actual / actual 0,5)
+   y editas rondas, nombres, casillas, puntos máximos y la diferencia para réplica.
+   Se guarda en config/economia (campo «pl»), así que no necesita reglas nuevas de Firestore. */
+const PL={cfg:{},work:{},ts:0,lg:'es',tp:null,vr:'',fm:'a',dirty:false,busy:false,msg:'',bypass:false};
+const plClone=o=>JSON.parse(JSON.stringify(o));
+const plSame=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const plSan=(s,n)=>String(s==null?'':s).replace(/[<>&"`\\]/g,'').replace(/'/g,'’').slice(0,n||28);
+const plSeasons=lg=>SEASON_OPTS[lg]||[['2026','Temporada 2026 (la actual)']];
+const plKey=(lg,tp,vr)=>lg+'|'+tp+(vr?'|'+vr:'');
+const plKeyNow=(lg,tp)=>plKey(lg,tp,(lg==='in'&&tp==='2020'&&S.bt&&/Fase de grupos/.test(S.bt.j||''))?'g':'');
+/* --- limpieza / validación --- */
+function plCleanA(a){if(!Array.isArray(a)||!a.length||a.length>16)return null;const out=[];
+ for(const r of a){if(!r||!Array.isArray(r.p)||!r.p.length||r.p.length>6)return null;const o={n:plSan(r.n,28)||'Ronda',p:[]};
+  for(const p of r.p){if(!p)return null;const q={c:Math.min(20,Math.max(1,Math.round(+p.c)||1))};
+   if(p.t!=null&&String(p.t).trim())q.t=plSan(p.t,28);
+   const m=Math.round(+p.max);if(p.max!=null&&m>=1&&m<=10&&m!==4)q.max=m;if(p.rv)q.rv=1;o.p.push(q)}
+  out.push(o)}return out}
+function plCleanC(a){if(!Array.isArray(a)||!a.length||a.length>14)return null;
+ const out=a.filter(x=>x&&x.k!=null).map(x=>({k:plSan(x.k,24).toUpperCase()||'RONDA',max:Math.min(10,Math.max(1,Math.round(+x.max)||10))}));return out.length?out:null}
+function plCleanCfg(c){const out={};if(!c||typeof c!=='object')return out;
+ Object.keys(c).forEach(k=>{const m=/^([a-z]{2})\|(\d{4})(\|g)?$/.exec(k);if(!m||!L.some(l=>l.i===m[1]))return;const v=c[k],o={};if(!v||typeof v!=='object')return;
+  const a=plCleanA(v.a),ct=plCleanC(v.c),c5=plCleanC(v.c5);if(a)o.a=a;if(ct)o.c=ct;if(c5)o.c5=c5;
+  if(v.d!=null&&+v.d>=0&&+v.d<=6&&(+v.d*2)%1===0)o.d=+v.d;
+  if(Object.keys(o).length)out[k]=o});return out}
+/* --- cómo está hoy cada planilla (lo calcula la propia página, sin mis cambios) --- */
+function plDefault(lg,tp,vr){const l=L.find(x=>x.i===lg);if(!l)return {a:[],c:[],d:0};
+ const sv={temp:S.temp,libre:S.libre,duelOn:S.duelOn,bt:S.bt,lg:S.lg,hf:S.hf,fmt:S.fmt};let a=[],c=[],d=0;PL.bypass=true;
+ try{S.temp=tp;S.libre=false;S.duelOn=false;S.lg=lg;S.hf=0;S.fmt='antigua';S.bt=vr==='g'?{j:'Fase de grupos'}:null;
+  a=plClone(fmtRounds('antigua',l));fmtRounds('actual',l);c=ACT.map(x=>({k:x.k,max:x.max}));d=defDif()||0}
+ catch(e){console.error(e)}
+ finally{Object.assign(S,sv);PL.bypass=false;try{window.actRestore&&window.actRestore()}catch(e){}}
+ return {a,c,d}}
+/* --- aplicar a la página --- */
+window.plAct=function(l,t){if(PL.bypass||!l||S.libre||S.duelOn)return null;const o=PL.cfg[plKeyNow(l.i,t)];if(!o)return null;const r=(S.hf&&o.c5)||o.c;return r?r.map(x=>({k:x.k,max:x.max})):null};
+{const _f=fmtRounds;fmtRounds=function(f,l){const r=_f(f,l);if(f==='actual'||PL.bypass||S.libre||S.duelOn||!l)return r;const o=PL.cfg[plKeyNow(l.i,S.temp)];return(o&&o.a)?plClone(o.a):r}}
+{const _d=defDif;defDif=function(){const r=_d();if(PL.bypass||S.libre||S.duelOn)return r;const o=PL.cfg[plKeyNow(S.lg,S.temp)];if(!o||o.d==null)return r;let d=o.d||null;if(d&&S.fmt==='actual'&&!S.hf&&d%1)d=Math.ceil(d);return d}}
+window.plApplyDoc=function(x){if(!x||!x.plTs||x.plTs===PL.ts||PL.dirty)return;try{PL.cfg=plCleanCfg(JSON.parse(x.pl||'{}'));PL.work=plClone(PL.cfg);PL.ts=x.plTs;if(S.v==='admin'&&S.admTab==='plan')R()}catch(e){}};
+/* --- edición --- */
+const plK=()=>plKey(PL.lg,PL.tp||plSeasons(PL.lg)[0][0],PL.vr);
+function plDef(){const k=plK().split('|');return plDefault(k[0],k[1],k[2]||'')}
+function plEff(fm){const w=PL.work[plK()]||{},d=plDef();return fm==='a'?(w.a||d.a):fm==='c'?(w.c||d.c):(w.c5||w.c||d.c)}
+function plList(fm){const k=plK(),w=PL.work[k]||(PL.work[k]={});if(!w[fm])w[fm]=plClone(plEff(fm));PL.dirty=true;return w[fm]}
+function plLg(id){PL.lg=id;PL.tp=plSeasons(id)[0][0];PL.vr='';R()}
+function plTp(t){PL.tp=t;PL.vr=(PL.lg==='in'&&t==='2020')?(PL.vr||'g'):'';R()}
+function plVr(v){PL.vr=v;R()}
+function plFm(f){PL.fm=f;R()}
+const plMv=(a,i,d)=>{const j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]]};
+/* antigua */
+function plRN(i,v){plList('a')[i].n=plSan(v,28)||'Ronda'}
+function plPT(i,j,v){const p=plList('a')[i].p[j],t=plSan(v,28).trim();if(t)p.t=t;else delete p.t}
+function plPC(i,j,d){const p=plList('a')[i].p[j];p.c=Math.min(20,Math.max(1,p.c+d));R()}
+function plPM(i,j,d){const p=plList('a')[i].p[j],m=Math.min(10,Math.max(1,(p.max||4)+d));if(m===4)delete p.max;else p.max=m;R()}
+function plPRv(i,j){const p=plList('a')[i].p[j];if(p.rv)delete p.rv;else p.rv=1;R()}
+function plPAdd(i){const r=plList('a')[i];if(r.p.length>=6)return;r.p.forEach((p,j)=>{if(!p.t)p.t='Parte '+(j+1)});r.p.push({t:'Parte '+(r.p.length+1),c:6});R()}
+function plPDel(i,j){const r=plList('a')[i];if(r.p.length<2)return;r.p.splice(j,1);R()}
+function plRAdd(){const a=plList('a');if(a.length>=16)return;a.push({n:'Ronda '+(a.length+1),p:[{c:6}]});R()}
+function plRDel(i){const a=plList('a');if(a.length<2||!confirm('¿Quitar la ronda «'+a[i].n+'»?'))return;a.splice(i,1);R()}
+function plRMv(i,d){plMv(plList('a'),i,d);R()}
+/* actual / actual 0,5 */
+function plAN(i,v){plList(PL.fm)[i].k=plSan(v,24).toUpperCase()||'RONDA'}
+function plAM(i,d){const x=plList(PL.fm)[i];x.max=Math.min(10,Math.max(1,x.max+d));R()}
+function plAAdd(){const a=plList(PL.fm);if(a.length>=14)return;a.push({k:'RONDA '+(a.length+1),max:10});R()}
+function plADel(i){const a=plList(PL.fm);if(a.length<2||!confirm('¿Quitar la ronda «'+a[i].k+'»?'))return;a.splice(i,1);R()}
+function plAMv(i,d){plMv(plList(PL.fm),i,d);R()}
+/* diferencia */
+function plDd(d){const w=PL.work[plK()]||(PL.work[plK()]={}),cur=w.d!=null?w.d:plDef().d;w.d=Math.min(6,Math.max(0,cur+d));PL.dirty=true;R()}
+/* restablecer */
+function plResetFm(){const w=PL.work[plK()];if(!w||!confirm('¿Volver esta planilla a como estaba originalmente?'))return;
+ if(PL.fm==='a')delete w.a;else if(PL.fm==='c'){delete w.c;delete w.c5}else delete w.c5;PL.dirty=true;R()}
+function plResetSeason(){if(!PL.work[plK()]||!confirm('¿Quitar TODAS las personalizaciones de esta temporada?'))return;delete PL.work[plK()];PL.dirty=true;R()}
+function plBuild(){const out={};Object.keys(PL.work).forEach(k=>{const p=k.split('|'),d=plDefault(p[0],p[1],p[2]||''),w=PL.work[k],o={};
+ const a=plCleanA(w.a);if(a&&!plSame(a,d.a))o.a=a;
+ const c=plCleanC(w.c);if(c&&!plSame(c,d.c))o.c=c;
+ const c5=plCleanC(w.c5);if(c5&&!plSame(c5,c||d.c))o.c5=c5;
+ if(w.d!=null&&+w.d!==d.d)o.d=+w.d;
+ if(Object.keys(o).length)out[k]=o});return out}
+async function plSave(){if(!isAdmin()||PL.busy)return;const out=plBuild(),js=JSON.stringify(out);
+ PL.busy=true;PL.msg='Guardando…';R();
+ try{const fm=FB.fm,ts=Date.now();await fm.setDoc(fm.doc(FB.db,'config','economia'),{pl:js,plTs:ts,plBy:S.me.uid},{merge:true});
+  PL.cfg=out;PL.work=plClone(out);PL.ts=ts;PL.dirty=false;PL.msg='✓ Publicado. Ya lo ven todos los usuarios (en las votaciones nuevas).'}
+ catch(e){PL.msg='No se pudo guardar ('+((e&&e.code)||'error')+'). Revisa tu conexión y que seas administrador.'}
+ PL.busy=false;R()}
+/* --- pantalla --- */
+const plSt=(m,p,v)=>`<div class="edst"><button onclick="${m}" aria-label="Menos">−</button><b>${v}</b><button onclick="${p}" aria-label="Más">+</button></div>`;
+const plBtns=(u,d,x,i,n)=>`<button class="edmv" onclick="${u}" ${i?'':'disabled'} aria-label="Subir">↑</button><button class="edmv" onclick="${d}" ${i<n-1?'':'disabled'} aria-label="Bajar">↓</button><button class="edx" onclick="${x}" ${n<2?'disabled':''} aria-label="Quitar">✕</button>`;
+function plBodyA(){const rd=plEff('a');
+ return `<div class="mu" style="margin:0 2px 10px">Planilla antigua: cada ronda se divide en partes (por ejemplo Minuto 1 y Minuto 2) y cada parte tiene sus casillas. Además, cada parte lleva siempre Téc., Flow y P.Esc.</div>`
+ +rd.map((r,i)=>`<div class="card edr"><div class="edrow"><span class="edn">${i+1}</span><input value="${esc(r.n)}" maxlength="28" placeholder="Nombre de la ronda" oninput="plRN(${i},this.value)">${plBtns(`plRMv(${i},-1)`,`plRMv(${i},1)`,`plRDel(${i})`,i,rd.length)}</div>
+${r.p.map((p,j)=>`<div class="edpt"><div class="edrow"><input value="${esc(p.t||'')}" maxlength="28" placeholder="Título de la parte (opcional)" oninput="plPT(${i},${j},this.value)"><button class="edx" onclick="plPDel(${i},${j})" ${r.p.length<2?'disabled':''} aria-label="Quitar parte">✕</button></div>
+<div class="edrow"><span class="mu">Casillas por MC</span>${plSt(`plPC(${i},${j},-1)`,`plPC(${i},${j},1)`,p.c)}</div>
+<div class="edrow"><span class="mu">Puntos máx. por casilla</span>${plSt(`plPM(${i},${j},-1)`,`plPM(${i},${j},1)`,p.max||4)}</div>
+<div class="edrow" style="margin-bottom:0"><span class="mu">Orden invertido (tipo Hard)</span><button class="edchip${p.rv?' on':''}" style="margin-left:auto" onclick="plPRv(${i},${j})">${p.rv?'Sí':'No'}</button></div></div>`).join('')}
+<button class="btn s sm" style="margin:0" onclick="plPAdd(${i})" ${r.p.length>=6?'disabled':''}>+ Añadir parte</button></div>`).join('')
+ +`<button class="btn s" onclick="plRAdd()" ${rd.length>=16?'disabled':''}>+ Añadir ronda</button>`}
+function plBodyC(){const rd=plEff(PL.fm),w=PL.work[plK()]||{},own=PL.fm==='c5'?!!w.c5:true;
+ return `<div class="mu" style="margin:0 2px 10px">${PL.fm==='c5'?'Planilla actual con medio punto. '+(w.c5?'Tiene su propia lista de rondas.':'Ahora usa las mismas rondas que la planilla actual; si cambias algo aquí, pasa a tener las suyas.'):'Planilla actual: cada fila es una ronda con una casilla por MC.'} Cambia el nombre, el puntaje máximo y cuántas rondas quieres.</div>`
+ +rd.map((x,i)=>`<div class="card edr"><div class="edrow"><span class="edn">${i+1}</span><input value="${esc(x.k)}" maxlength="24" placeholder="Nombre de la ronda" oninput="plAN(${i},this.value)">${plBtns(`plAMv(${i},-1)`,`plAMv(${i},1)`,`plADel(${i})`,i,rd.length)}</div><div class="edrow" style="margin-bottom:0"><span class="mu">Puntaje máximo de la casilla</span>${plSt(`plAM(${i},-1)`,`plAM(${i},1)`,x.max)}</div></div>`).join('')
+ +`<button class="btn s" onclick="plAAdd()" ${rd.length>=14?'disabled':''}>+ Añadir ronda</button>`}
+function planV(){if(!isAdmin())return '';
+ if(!PL.tp||!plSeasons(PL.lg).some(o=>o[0]===PL.tp))PL.tp=plSeasons(PL.lg)[0][0];
+ const l=L.find(x=>x.i===PL.lg)||L[0],ss=plSeasons(PL.lg),key=plK(),w=PL.work[key]||{},has=k=>!!PL.work[k]&&Object.keys(PL.work[k]).length>0;
+ const lgChips=`<div class="edchips">${L.map(x=>{const n=Object.keys(PL.work).filter(k=>k.startsWith(x.i+'|')&&Object.keys(PL.work[k]).length).length;return `<button class="edchip${PL.lg===x.i?' on':''}" onclick="plLg('${x.i}')"><span class="edsc sm" style="background:${x.c}"></span>${esc(x.n.replace('FMS ',''))}${n?' ●':''}</button>`}).join('')}</div>`;
+ const tpChips=`<div class="edchips">${ss.map(o=>`<button class="edchip${PL.tp===o[0]?' on':''}" onclick="plTp('${o[0]}')">${esc(o[0]==='2026'?'2026 (actual)':o[1].replace('Temporada ',''))}${(has(PL.lg+'|'+o[0])||has(PL.lg+'|'+o[0]+'|g'))?' ●':''}</button>`).join('')}</div>`;
+ const vrChips=(PL.lg==='in'&&PL.tp==='2020')?`<div class="edchips"><button class="edchip${PL.vr==='g'?' on':''}" onclick="plVr('g')">Fase de grupos${has('in|2020|g')?' ●':''}</button><button class="edchip${PL.vr===''?' on':''}" onclick="plVr('')">Resto de la temporada${has('in|2020')?' ●':''}</button></div>`:'';
+ const seg=`<div class="seg">${[['a','Antigua'],['c','Actual'],['c5','Actual 0,5']].map(([k,t])=>`<button class="${PL.fm===k?'on':''}" onclick="plFm('${k}')">${t}${w[k]?' ●':''}</button>`).join('')}</div>`;
+ const d=w.d!=null?w.d:plDef().d;
+ const difCard=`<div class="card"><div class="edrow" style="margin-bottom:4px"><b>Diferencia para que sea directa</b>${plSt('plDd(-0.5)','plDd(0.5)',d?String(d).replace('.',','):'Auto')}</div><div class="mu" style="font-size:12px">Si la diferencia entre los dos MCs es menor, va a réplica. «Auto» = la página decide sola.</div></div>`;
+ return `<div class="card" style="margin-bottom:10px"><b>📋 Planillas por liga y temporada</b><div class="mu" style="font-size:13px;margin-top:4px">1) Elige la liga · 2) la temporada · 3) la planilla. Los puntos ● marcan lo que ya personalizaste. Los cambios afectan a las votaciones nuevas; las ya guardadas no se tocan.</div></div>
+<div class="sec"><span>1 · Liga</span><span>${esc(l.n)}</span></div>${lgChips}
+<div class="sec"><span>2 · Temporada</span><span>${ss.length} disponible${ss.length>1?'s':''}</span></div>${tpChips}${vrChips}
+<div class="sec"><span>3 · Planilla</span><span>${esc(l.n.replace('FMS ',''))} ${esc(PL.tp)}${PL.vr==='g'?' · grupos':''}</span></div>${seg}
+${PL.fm==='a'?plBodyA():plBodyC()}
+<div class="row" style="gap:8px"><button class="btn s" style="flex:1" onclick="plResetFm()">Restablecer esta planilla</button><button class="btn s" style="flex:1" onclick="plResetSeason()">Restablecer temporada</button></div>
+${difCard}
+<div class="card" style="margin-top:6px"><button class="btn" onclick="plSave()" ${PL.busy?'disabled':''}>${PL.busy?'Guardando…':'Guardar y publicar para todos'}</button>${PL.msg?`<div class="mu" style="margin-top:8px">${esc(PL.msg)}</div>`:''}${PL.dirty?'<div class="mu" style="margin-top:6px;color:var(--ac)">● Cambios sin publicar: todavía no los ve nadie.</div>':''}</div>`}
+</script>
+
 </body></html>
 
 
