@@ -9633,9 +9633,90 @@ const AP_URL='https://linex-sys.github.io/Votafms-apuestas/';
  setInterval(()=>{if(!document.hidden)sync()},180000);
  const _sm=setMe;setMe=function(u,p){S.apNet=0;S.apOpen=0;last=null;const r=_sm(u,p);setTimeout(sync,1500);return r};
 }
-{const _c=comunidadV;comunidadV=function(){const h=_c.apply(this,arguments);
- return `<a class="card nxr" href="${AP_URL}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;margin-bottom:12px;background:linear-gradient(110deg,rgba(124,58,237,.35),rgba(219,39,119,.35),rgba(245,158,11,.35))"><span style="font-size:30px">🎲</span><span style="flex:1;min-width:0"><b style="display:block">Apuestas</b><span class="mu" style="font-size:13px">Únete para apostar tus monedas. Entra con tu misma cuenta de VotaFMS.</span></span><span class="nxc">›</span></a>`+h};
- try{VIEW.comunidad=comunidadV}catch(e){}}
+/* ===== PESTAÑA APUESTAS: dado propio en el menú de abajo (ya no va dentro de Comunidad) ===== */
+{
+ const css=`
+.apx{position:relative;padding-bottom:20px}
+.apx-hero{position:relative;overflow:hidden;border-radius:28px;padding:30px 18px 24px;text-align:center;color:#fff;background:radial-gradient(120% 90% at 15% 0%,#7c3aed 0%,transparent 55%),radial-gradient(100% 90% at 100% 20%,#db2777 0%,transparent 55%),radial-gradient(120% 100% at 50% 120%,#f59e0b 0%,transparent 60%),#12071f;border:2px solid rgba(255,255,255,.18);box-shadow:0 24px 60px rgba(124,58,237,.45),0 0 0 1px rgba(250,204,21,.35) inset;margin-bottom:14px}
+.apx-hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 14px,transparent 14px 30px);pointer-events:none}
+.apx-hero>*{position:relative;z-index:2}
+.apx-k{display:inline-block;font-size:11px;font-weight:900;letter-spacing:2.5px;padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(250,204,21,.6);color:#fde047;margin-bottom:12px}
+.apx-t{margin:0;font-family:var(--dsp,Anton,Impact,sans-serif);font-weight:400;font-size:clamp(46px,15vw,84px);line-height:.95;letter-spacing:3px;text-transform:uppercase;background:linear-gradient(180deg,#fff 20%,#fde047 60%,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(250,204,21,.45))}
+.apx-p{margin:10px auto 14px;max-width:340px;font-size:14px;font-weight:700;opacity:.95;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.apx-m{display:flex;justify-content:center;align-items:center;gap:10px;font-family:var(--dsp,Anton,Impact,sans-serif);font-size:22px;letter-spacing:1px}
+.apx-m span{padding:6px 14px;border-radius:12px;background:rgba(0,0,0,.5);border:2px solid #fde047;color:#fde047;transform:skewX(-8deg)}
+.apx-m i{font-style:normal;font-size:22px}
+.apx-dice{position:absolute;z-index:1;opacity:.95;filter:drop-shadow(0 12px 14px rgba(0,0,0,.5))}
+.apx-dice.d1{left:4%;top:12%;width:58px}.apx-dice.d2{right:5%;top:8%;width:46px}.apx-dice.d3{right:12%;bottom:6%;width:40px}.apx-dice.d4{left:9%;bottom:8%;width:34px}
+.apx-tick{overflow:hidden;white-space:nowrap;border-radius:14px;background:#1a1300;border:1px solid rgba(250,204,21,.4);margin-bottom:14px;padding:9px 0}
+.apx-tick div{display:inline-block;padding-left:100%;font-weight:900;font-size:13px;letter-spacing:1px;color:#fde047;text-transform:uppercase}
+.apx-st{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.apx-st div{border-radius:18px;padding:12px 6px;text-align:center;background:linear-gradient(180deg,rgba(250,204,21,.14),rgba(0,0,0,.2));border:1px solid rgba(250,204,21,.35)}
+.apx-st b{display:block;font-family:var(--dsp,Anton,Impact,sans-serif);font-weight:400;font-size:24px;letter-spacing:.5px;color:#fde047}
+.apx-st small{font-size:11px;font-weight:800;color:var(--mu);text-transform:uppercase;letter-spacing:.8px}
+.apx-warn{display:flex;gap:12px;align-items:flex-start;border-radius:20px;padding:14px;margin-bottom:14px;background:linear-gradient(135deg,rgba(14,165,233,.22),rgba(124,58,237,.22));border:1.5px solid rgba(125,211,252,.55)}
+.apx-warn .e{font-size:30px;line-height:1}
+.apx-warn b{display:block;font-size:15px;margin-bottom:3px}
+.apx-warn p{margin:0;font-size:13px;color:var(--tx);opacity:.92}
+.apx-warn em{font-style:normal;font-weight:900;color:#fde047}
+.apx-go{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;border:0;cursor:pointer;border-radius:22px;padding:18px 16px;font-family:var(--dsp,Anton,Impact,sans-serif);font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#1a1300;background:linear-gradient(90deg,#fde047,#f59e0b 50%,#fb7185);border:2px solid #000;box-shadow:5px 6px 0 #000,0 0 34px rgba(250,204,21,.55);margin-bottom:16px;position:relative;overflow:hidden}
+.apx-go:active{transform:translate(3px,3px);box-shadow:2px 3px 0 #000}
+.apx-go svg{width:30px;height:30px}
+.apx-steps{display:grid;gap:10px}
+.apx-steps div{display:flex;gap:12px;align-items:center;border-radius:18px;padding:12px 14px;background:var(--cd);border:1px solid var(--bd)}
+.apx-steps .n{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-family:var(--dsp,Anton,Impact,sans-serif);font-size:20px;color:#1a1300;background:linear-gradient(135deg,#fde047,#f59e0b)}
+.apx-steps b{display:block;font-size:14px}.apx-steps span{font-size:12.5px;color:var(--mu)}
+body.animate .apx-dice.d1{animation:apxF 4s ease-in-out infinite}
+body.animate .apx-dice.d2{animation:apxF 5s ease-in-out -1s infinite reverse}
+body.animate .apx-dice.d3{animation:apxS 7s linear infinite}
+body.animate .apx-dice.d4{animation:apxF 4.5s ease-in-out -2s infinite}
+body.animate .apx-t{animation:apxP 2.4s ease-in-out infinite}
+body.animate .apx-tick div{animation:apxT 18s linear infinite}
+body.animate .apx-go:after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:apxSh 2.6s ease-in-out infinite}
+body.animate .apx-hero{animation:apxG 6s ease-in-out infinite}
+@keyframes apxF{0%,100%{transform:translateY(0) rotate(-12deg)}50%{transform:translateY(-14px) rotate(14deg)}}
+@keyframes apxS{to{transform:rotate(360deg)}}
+@keyframes apxP{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes apxT{to{transform:translateX(-100%)}}
+@keyframes apxSh{0%{left:-80px}60%,100%{left:120%}}
+@keyframes apxG{0%,100%{box-shadow:0 24px 60px rgba(124,58,237,.45),0 0 0 1px rgba(250,204,21,.35) inset}50%{box-shadow:0 24px 70px rgba(219,39,119,.6),0 0 0 1px rgba(250,204,21,.6) inset}}
+.apx-tick div{padding-left:0}
+body.animate .apx-tick div{padding-left:100%}
+`;
+ const st=document.createElement('style');st.id='apx-css';st.textContent=css;document.head.appendChild(st);
+ const PIPS={1:[[12,12]],2:[[7,7],[17,17]],3:[[7,7],[12,12],[17,17]],4:[[7,7],[17,7],[7,17],[17,17]],5:[[7,7],[17,7],[12,12],[7,17],[17,17]],6:[[7,6.5],[17,6.5],[7,12],[17,12],[7,17.5],[17,17.5]]};
+ const DADO=(n,cls,flat)=>`<svg ${cls?`class="apx-dice ${cls}"`:''} viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="${flat?'none':'#fff'}" stroke="${flat?'currentColor':'#1a1300'}" stroke-width="${flat?2:1.6}"/>${PIPS[n].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${flat?1.7:1.9}" fill="${flat?'currentColor':'#1a1300'}"/>`).join('')}</svg>`;
+ const nf=n=>Math.floor(n||0).toLocaleString('es');
+ function apuestasV(){
+  const me=!!S.me,net=+S.apNet||0,open=+S.apOpen||0;
+  let bal='—';try{if(me)bal=nf(coinBal())}catch(e){}
+  const tk='🎲 Apuesta tus monedas · ⭐ Favorito paga poco · 🐺 Sorpresa paga mucho · 🏆 Gana quien acierta · 🪙 Mismas monedas que VotaFMS · ';
+  const warn=me
+   ?`<div class="apx-warn"><span class="e">🔐</span><div><b>Entra con tu MISMA cuenta</b><p>Para que tus monedas se sincronicen con las apuestas, inicia sesión en Apuestas con la <em>misma cuenta</em> con la que estás aquí${S.me.u?` (<em>${String(S.me.u).replace(/[&<>"']/g,'')}</em>)`:''}. Si usas otra cuenta, verás tus monedas en 0.</p></div></div>`
+   :`<div class="apx-warn"><span class="e">⚠️</span><div><b>Primero inicia sesión en VotaFMS</b><p>Necesitas una cuenta para apostar. Entra o crea tu cuenta en <em>Perfil</em> y luego vuelve aquí: tus monedas se sincronizan solo si usas la misma cuenta en las dos páginas.</p></div></div>`;
+  return `<div class="apx">
+  <div class="apx-hero">${DADO(5,'d1')}${DADO(3,'d2')}${DADO(6,'d3')}${DADO(2,'d4')}
+   <span class="apx-k">★ CASINO FREESTYLE ★</span>
+   <h1 class="apx-t">Apuestas</h1>
+   <p class="apx-p">Elige quién gana la batalla y multiplica tus monedas. ¡Cuanto menos favorito, más pagas!</p>
+   <div class="apx-m"><span>x1.49</span><i>⭐</i><span>x2.86</span></div>
+  </div>
+  <div class="apx-tick"><div>${tk}${tk}</div></div>
+  ${me?`<div class="apx-st"><div><b>🪙 ${bal}</b><small>Disponibles</small></div><div><b>${nf(open)}</b><small>En juego</small></div><div><b style="color:${net<0?'#fb7185':'#4ade80'}">${net>=0?'+':''}${nf(net)}</b><small>Neto</small></div></div>`:''}
+  ${warn}
+  ${me?`<button class="apx-go" onclick="apOpen()">${DADO(6,'',1)} Entrar a Apuestas</button>`:`<button class="apx-go" onclick="go('perfil')">${DADO(6,'',1)} Iniciar sesión</button>`}
+  <div class="apx-steps">
+   <div><span class="n">1</span><p style="margin:0"><b>Entra con tu misma cuenta</b><span>Mismo correo o Google que en VotaFMS.</span></p></div>
+   <div><span class="n">2</span><p style="margin:0"><b>Toca a quién crees que gana</b><span>Mira el multiplicador y apuesta mínimo 10 monedas.</span></p></div>
+   <div><span class="n">3</span><p style="margin:0"><b>Cobra si aciertas</b><span>Tus monedas se actualizan aquí al volver a VotaFMS.</span></p></div>
+  </div></div>`}
+ window.apOpen=function(){try{window.open(AP_URL,'_blank','noopener')}catch(e){location.href=AP_URL}};
+ VIEW.apuestas=apuestasV;
+ const _g=go;go=function(v){const r=_g.apply(this,arguments);if(v==='apuestas'){try{window.apSync&&window.apSync()}catch(e){}}return r};
+ const _n=navH;navH=function(){let h=_n();const on=S.v==='apuestas';if(on)h=h.replace(/ class="on"/g,' class=""').replace(/ aria-current="page"/g,'');
+  const b=`<button class="${on?'on':''}" onclick="go('apuestas')" aria-label="Apuestas"${on?' aria-current="page"':''}><span class="ni">${DADO(5,'',1).replace('<svg','<svg width="20" height="20"')}</span><span class="nl">Apuestas</span></button>`;
+  return h.replace(/(<button class="[^"]*" onclick="go\('album'\))/,b+'$1')};
+}
 </script>
 </body></html>
 
