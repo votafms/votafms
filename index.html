@@ -2930,7 +2930,7 @@ function shopBtn(it){const own=shopOwns(it.id),s=shopS(),bal=coinBal();
  const ok=bal>=it.p;
  return `${ok?'':`<div class="shpr"><i style="width:${Math.min(100,Math.round(bal/it.p*100))}%"></i></div>`}<button class="shbuy${ok?'':' no'}" onclick="shopOpen('${it.id}')"><i class="coin"></i>${it.p}</button>${ok?'':`<div class="shnote">Te faltan ${it.p-bal}</div>`}`}
 function shopCard(it,i){const own=shopOwns(it.id),r=shopRar(it.p0||it.p);
- return `<div class="shi${own?' own':''}${it.k==='boost'?' wide':''}" style="--i:${i}">${own?'<span class="shtag">Tuyo</span>':''}<span class="shrar r-${r[0]}">${r[1]}</span>${shopPv(it)}<div class="shbd"><b>${esc(it.n)}</b>${shopBtn(it)}</div></div>`}
+ return `<div class="shi${own?' own':''}${it.k==='boost'?' wide':''}" style="--i:${i}">${own?'<span class="shtag">Tuyo</span>':(window.POP&&POP.ids.has(it.id)?'<span class="shpop">🔥 Popular</span>':'')}<span class="shrar r-${r[0]}">${r[1]}</span>${shopPv(it)}<div class="shbd"><b>${esc(it.n)}</b>${shopBtn(it)}</div></div>`}
 function shopHowH(){const r=[['ws','World Series',ecoCoin('ws')],['in','Internacional',ecoCoin('in')],['es','España',ecoCoin('es')]],lg=i=>L.find(x=>x.i===i);
  return `<div class="shhow">${r.map(([i,n,c])=>`<div class="shr">${lg(i)?logo(lg(i),26):''}<span>${n}</span><b>+${c}</b></div>`).join('')}<div class="shr"><span class="shall">🌎</span><span>Las demás ligas</span><b>+${ecoDef()}</b></div><div class="shnote" style="grid-column:1/-1;text-align:left">Cada batalla de liga cuenta una sola vez, y hay un máximo de ${ecoRule(Date.now()).perDay} batallas con monedas al día. Para ganar monedas debes pasar al menos ${ecoGapTxt(ecoRule(Date.now()).minGap)} dentro de la votación de cada batalla (entre un voto y otro). No suman Batalla libre ni Modo editor.</div><div class=\"shnote\" style=\"grid-column:1/-1;text-align:left\"><i class=\"coin\"></i> Extra: mientras votas en una liga o en un duelo, cada ${ecoMS(FC.every)} sale una moneda voladora (${ecoFcTxt()} monedas)${FC.max>0?', hasta '+FC.max+' al día':''}. Tócala en ${FC.life} segundos.</div><div class=\"shnote\" style=\"grid-column:1/-1;text-align:left\">⚡ Con el Boost x2 (dura 1 hora), todo lo de arriba se duplica (World Series: ${ecoCoin('ws')*2}).</div></div>`}
 function tiendaV(){
@@ -2941,7 +2941,7 @@ function tiendaV(){
  <div class="shp"><div class="shbal"><i class="coin bigc"></i><div style="flex:1;min-width:0"><small>Tu saldo</small><b class="n coinv">${S.coinShow!=null?S.coinShow:bal}</b><div class="sub">${S.myVotes?`Ganadas ${coinsEarned()} · Gastadas ${sp}`:'Calculando tus monedas…'}</div>${boostOn()?`<span class="bstp">⚡ Boost x2 activo · <span id="bstt">${boostLeft()}</span></span>`:''}</div></div>
  <button class="shhw${S.shopHow?' on':''}" onclick="S.shopHow=!S.shopHow;R()"><span>💡 ¿Cómo gano monedas?</span><i>${S.shopHow?'▴':'▾'}</i></button>${S.shopHow?shopHowH():''}
  <div class="shtabs">${tabs}</div>${tab==='all'&&suitLive()?suitBanner():''}${tab==='all'&&packLimitLive()?packLimitBanner():''}${tab==='all'&&kratosLive()?kratosBanner():''}${tab==='all'&&fontLive()?fontBanner():''}${tab==='all'&&mwLive()?mwBanner():''}${tab==='all'&&luzLive()?luzBanner():''}${tab==='all'&&window.limxLive&&limxLive()?limxBanner():''}
- ${(tab==='all'?SHOP_ORD:[tab]).map(k=>{const l=SHOP.filter(x=>(x.k===k||(tab==='suit'&&k==='suit'&&(x.id==='pl_campeones'||x.id==='pl_kratos'||x.id==='pl_fontaneros'||x.id==='th_luz'||x.id==='th_mw'||x.id==='snd_trineo'||(window.LIMX&&LIMX.includes(x.id)))))&&(!x.until||x.until>Date.now()||shopOwns(x.id))&&(!x.from||x.from<=Date.now()||shopOwns(x.id))).sort((a,b)=>a.p-b.p);if(!l.length)return '';const ow=l.filter(x=>shopOwns(x.id)).length;return `<div class="shhd"><div class="shh"><b>${SHOP_NM[k]}</b><em>${k==='boost'?'Boost y escudo':ow+'/'+l.length+' tuyos'}</em></div></div><div class="shg">${l.map((it,i)=>shopCard(it,Math.min(i,8))).join('')}</div>`}).join('')}
+ ${(tab==='all'?SHOP_ORD:[tab]).map(k=>{const l=SHOP.filter(x=>(x.k===k||(tab==='suit'&&k==='suit'&&(x.id==='pl_campeones'||x.id==='pl_kratos'||x.id==='pl_fontaneros'||x.id==='th_luz'||x.id==='th_mw'||x.id==='snd_trineo'||(window.LIMX&&LIMX.includes(x.id)))))&&(!x.until||x.until>Date.now())&&(!x.from||x.from<=Date.now())).sort((a,b)=>a.p-b.p);if(!l.length)return '';const ow=l.filter(x=>shopOwns(x.id)).length;return `<div class="shhd"><div class="shh"><b>${SHOP_NM[k]}</b><em>${k==='boost'?'Boost y escudo':ow+'/'+l.length+' tuyos'}</em></div></div><div class="shg">${l.map((it,i)=>shopCard(it,Math.min(i,8))).join('')}</div>`}).join('')}
  <button class="pfap" onclick="S.stkOpen=true;S.stkTierSel=null;R()"><span><b>🔥 Atuendos de la mascota</b><em>Se desbloquean con días de racha, no con monedas</em></span><i>›</i></button></div>`}
 function shopMiniH(){if(!S.me)return '';return `<button class="shmini" onclick="go('tienda')"><i class="coin"></i><span><b class="coinv">${S.coinShow!=null?S.coinShow:coinBal()}</b> monedas</span><em>Ir a la tienda ›</em></button>`}
 function cgainH(){const g=S.coinGain||0;if(g<=0&&S.coinNote)return cnoteH();return g>0?`<div class="cgain"><i class="coin bigc" style="width:40px;height:40px"></i><div style="flex:1"><b>+${g} monedas</b><div class="mu" style="margin:0;font-size:12px">Por votar esta batalla de liga</div></div><button class="btn s sm" style="margin:0;width:auto" onclick="go('tienda')">Tienda</button></div>`:''}
@@ -6863,7 +6863,7 @@ function impRender(){const I=S.imp;let el=document.getElementById('impov');
   const gridCell=blocks.map((bk,bi)=>{const hd=`<div style="display:grid;grid-template-columns:78px repeat(${bk.lab.length},38px);gap:4px;align-items:center;min-width:max-content"><span></span>${bk.lab.map(l=>`<span class="mu" style="font-size:10px;text-align:center">${esc(l)}</span>`).join('')}</div>`;
    const row=m=>`<div style="display:grid;grid-template-columns:78px repeat(${bk.lab.length},38px);gap:4px;align-items:center;min-width:max-content;margin-top:4px"><b style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:${m?'var(--ac2)':'var(--ac)'}">${esc(m?b.b:b.a)}</b>${bk.lab.map((_,j)=>{const v=I.sc[bk.k][m][bk.off+j];return `<input inputmode="decimal" autocomplete="off" data-k="${bk.k}" data-m="${m}" data-i="${bk.off+j}" data-mx="${bk.max[j]}" value="${v==null?'':fmt(v)}" oninput="impEdit(this)" style="width:38px;height:34px;box-sizing:border-box;text-align:center;border-radius:8px;${I.doubt&&I.doubt[bk.k+'_'+m+'_'+(bk.off+j)]?'border:1.5px solid #F59E0B;background:rgba(245,158,11,.18)':'border:1px solid rgba(127,127,127,.4);background:rgba(127,127,127,.12)'};color:inherit;font:inherit;font-size:14px;padding:0">`}).join('')}</div>`;
    return `<div style="margin-top:12px"><div style="font-weight:800;font-size:13px;margin-bottom:4px">${esc(bk.title)} <span class="mu impbt" data-bk="${bi}" style="font-weight:600;font-size:12px"></span></div><div style="overflow-x:auto;padding-bottom:4px">${hd}${row(0)}${row(1)}</div></div>`}).join('');
-  const grid=impGridSel(I,blocks,b,gridCell);
+  const grid=impFmtSeg()+impGridSel(I,blocks,b,gridCell);
   const t=impTotals();
   if(I.manual){chk.length=0;chk.push(impView(I)==='ronda'&&S.fmt!=='actual'?'✍️ Modo manual: escribe el total de cada ronda (con medio punto si hace falta). Va a tu historial y estadísticas, y no da monedas (igual que una importación), así que no hay riesgo de sanción.':'✍️ Modo manual: escribe tú cada número en su casilla. Va a tu historial y estadísticas, y no da monedas (igual que una importación), así que no hay riesgo de sanción.')}
   const wrongBanner=I.wrongBattle?`<div style="background:rgba(239,68,68,.15);border:1.5px solid rgba(239,68,68,.5);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13px;line-height:1.5;color:#F87171"><b>🚫 Imagen de otra batalla</b><br>Sube la foto correcta de <b>${esc(b.a)} vs ${esc(b.b)}</b>.</div>`:'';
@@ -8198,6 +8198,14 @@ function ecoCat(k,dir){const D=S.ecoD;if(!D)return;const p=+((S.ecoCp||{})[k]);
  S.ecoCm={k,t:(dir>0?'✓ Subido ':'✓ Bajado ')+p+'% a '+n+(n===1?' precio':' precios')+'. Pulsa «Guardar precios» abajo para aplicarlo.'};R()}
 
 /* ===== Planilla rediseñada (patrón a patrón + flotante) y modo manual al importar ===== */
+/* Importar: elegir el tipo de planilla dentro de la propia importación (así cualquier temporada, también la World Series, se puede rellenar por rondas o por casillas) */
+function impFmtSeg(){const lock=hasScores(),cur=S.fmt==='actual'?(S.hf?'actual5':'actual'):'antigua';
+ const bt=(k,t)=>`<button class="${cur===k?'on':''}${lock&&cur!==k?' dis':''}" ${lock&&cur!==k?'disabled aria-disabled="true"':''} onclick="impFmt('${k}')">${t}</button>`;
+ return `<div style="margin:12px 0 0"><div style="font-weight:800;font-size:13px;margin-bottom:6px">Tipo de planilla de esta batalla</div><div class="seg s4" style="margin:0">${bt('antigua','Antigua')}${bt('actual','Actual')}${bt('actual5','Actual 0,5')}</div><div class="mu" style="font-size:12px;margin-top:6px;line-height:1.4">${cur==='antigua'?'Por rondas: escribes el total de cada ronda o casilla por casilla, con medios puntos y todos los máximos.':'5 casillas por MC: Random, Ida, Vuelta, Acapella y Deluxe.'}${lock?' Ya empezaste a puntuar esta batalla, por eso no se puede cambiar.':''}</div></div>`}
+function impFmt(f){const I=S.imp;if(!I||I.busy||!I.sc||hasScores())return;const hf=f==='actual5'?1:0,ff=hf?'actual':f;if(S.fmt===ff&&!!S.hf===!!hf)return;
+ setFmt(f);
+ if(I.manual||!I.res||!I.res.a){impFillGrid({a:[],b:[]});I.found=[0,0];I.doubt={}}else{try{impApply(I.res)}catch(e){impFillGrid({a:[],b:[]})}}
+ I.warn='';if(I.manual)I.view='ronda';impRender()}
 function impManual(){const I=S.imp;if(!I||I.busy)return;impFillGrid({a:[],b:[]});I.res={};I.found=[0,0];I.hints=[];I.doubt={};I.manual=true;I.view='ronda';I.thumb='';I.step='edit';impRender()}
 {const st=document.createElement('style');st.textContent=`
 .arow:not(.pld *){grid-template-columns:76px 1fr 1fr;gap:6px;padding:6px;margin-bottom:6px;border-radius:14px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,0))}
@@ -9397,6 +9405,28 @@ html.perf-lo body::before,html.perf-lo::before{animation:none!important;will-cha
 html.perf-lo::after{background:radial-gradient(ellipse 125% 92% at 50% 45%,transparent 56%,var(--vig) 100%)!important}
 html.perf-lo *,html.perf-lo *::before,html.perf-lo *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .cfgoff{opacity:.45;pointer-events:none}
+</style>
+<script>
+/* ===== Tienda: etiqueta «Popular» en lo más comprado =====
+   El administrador, al abrir la tienda, cuenta cuántas personas tienen cada objeto (como mucho cada 6 horas) y guarda
+   el resultado en config/tienda. Todos los demás solo leen ese resumen (1 lectura por sesión). */
+window.POP={ids:new Set(),ts:0,l:0,b:0};
+async function popLoad(){try{const fm=FB.fm,d=await fm.getDoc(fm.doc(FB.db,'config','tienda'));if(d.exists()){const x=d.data();POP.ids=new Set(Array.isArray(x.pop)?x.pop.slice(0,3):[]);POP.ts=+x.ts||0}}catch(e){}
+ POP.l=2;try{R()}catch(e){}
+ try{if(isAdmin()&&Date.now()-POP.ts>216e5)popCalc()}catch(e){}}
+async function popCalc(){if(POP.b)return;POP.b=1;
+ try{const us=await B.listUsersFull(),c={};
+  us.forEach(u=>{const o=u.shop&&Array.isArray(u.shop.own)?u.shop.own:[];new Set(o).forEach(id=>{c[id]=(c[id]||0)+1})});
+  const now=Date.now(),on=SHOP.filter(x=>x.k!=='boost'&&c[x.id]&&(!x.until||x.until>now)&&(!x.from||x.from<=now)).sort((a,b)=>c[b.id]-c[a.id]);
+  const pop=on.filter(x=>c[x.id]>=3).slice(0,3).map(x=>x.id),fm=FB.fm;
+  await fm.setDoc(fm.doc(FB.db,'config','tienda'),{pop,counts:c,ts:now,by:S.me.uid});
+  POP.ids=new Set(pop);POP.ts=now;try{R()}catch(e){}}
+ catch(e){console.error('popCalc',e);POP.ts=Date.now()-18e5*10}
+ POP.b=0}
+{const _t=tiendaV;tiendaV=function(){if(S.me&&!POP.l){POP.l=1;popLoad()}return _t.apply(this,arguments)}}
+</script>
+<style>
+.shpop{position:absolute;left:8px;top:8px;z-index:6;font-size:10px;font-weight:900;line-height:1;letter-spacing:.3px;text-transform:uppercase;padding:4px 8px;border-radius:99px;background:rgba(15,10,5,.62);color:#FDBA74;border:1px solid rgba(251,146,60,.55)}
 </style>
 </body></html>
 
