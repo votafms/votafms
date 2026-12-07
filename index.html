@@ -5577,11 +5577,11 @@ function calEditV(){const D=S.ce=S.ce||{msg:'',lg:'es',busy:false};
 const _adminV5=adminV;
 adminV=function(){const h=_adminV5();if(!isAdmin())return h;const mk='<div class="sec"><span>Directo de una jornada</span></div>';return h.includes(mk)?h.replace(mk,calEditV()+mk):h+calEditV()};
 /* Panel de administrador ordenado en pestañas (solo agrupa lo que ya existe) */
-const ADM_TABS=[['cal','📅 Calendario'],['vid','🎬 Videos'],['plan','📋 Planillas'],['coins','🎤 Monedas'],['sorteo','🎰 Sorteo'],['eco','💰 Economía'],['pase','🎄 Pase'],['lim','⏳ Tipo límite de eventos'],['col','👥 Equipo'],['msg','📢 Mensaje'],['ban','🚫 Baneos'],['com','💬 Comentarios']];
+const ADM_TABS=[['cal','📅 Calendario'],['vid','🎬 Videos'],['plan','📋 Planillas'],['coins','🎤 Monedas'],['sorteo','🎰 Sorteo'],['eco','💰 Economía'],['pase','🎄 Pase'],['lim','⏳ Tipo límite de eventos'],['col','👥 Equipo'],['mnt','🛠️ Mantenimiento'],['msg','📢 Mensaje'],['ban','🚫 Baneos'],['com','💬 Comentarios']];
 function admTab(k){S.admTab=k;R()}
 const _adminV6=adminV;
 adminV=function(){const h=_adminV6();if(!isAdmin())return h;
- const tp=document.createElement('template');tp.innerHTML=h;const kids=[...tp.content.children],head=[],g={cal:[],vid:[],col:[],com:[],coins:[],lim:[],sorteo:[],eco:[],pase:[],ban:[],msg:[],cartas:[],plan:[]};let cur=null;
+ const tp=document.createElement('template');tp.innerHTML=h;const kids=[...tp.content.children],head=[],g={cal:[],vid:[],col:[],com:[],coins:[],lim:[],sorteo:[],eco:[],pase:[],ban:[],msg:[],mnt:[],cartas:[],plan:[]};let cur=null;
  const kind=s=>/monedas/i.test(s)?'coins':/colaborador/i.test(s)?'col':/calendario/i.test(s)?'cal':/directo|videos/i.test(s)?'vid':/comentario/i.test(s)?'com':null;
  kids.forEach(k=>{if(k.classList.contains('sec')){const m=kind(k.textContent);if(m){cur=m;if(m==='cal'||m==='col'||m==='coins')return}}if(cur===null)head.push(k);else g[cur].push(k)});
  const tab=ADM_TABS.some(x=>x[0]===S.admTab)?S.admTab:'cal';
@@ -5591,6 +5591,7 @@ adminV=function(){const h=_adminV6();if(!isAdmin())return h;
  try{if(tab==='plan'&&typeof planV==='function'){const t10=document.createElement('template');t10.innerHTML=planV();g.plan=[...t10.content.children]}}catch(e){console.error(e)}
  try{if(tab==='ban'&&typeof banAdminV==='function'){const t6=document.createElement('template');t6.innerHTML=banAdminV();g.ban=[...t6.content.children]}}catch(e){}
  try{if(tab==='cartas'&&typeof cartasAdminV==='function'){const t9=document.createElement('template');t9.innerHTML=cartasAdminV();g.cartas=[...t9.content.children]}}catch(e){console.error(e)}
+ try{if(tab==='mnt'&&typeof mntAdminV==='function'){const t11=document.createElement('template');t11.innerHTML=mntAdminV();g.mnt=[...t11.content.children]}}catch(e){console.error(e)}
  try{if(tab==='msg'&&typeof msgAdminV==='function'){const t7=document.createElement('template');t7.innerHTML=msgAdminV();g.msg=[...t7.content.children]}}catch(e){}
  try{if(tab==='pase'&&typeof paseAdmV==='function'){const t5=document.createElement('template');t5.innerHTML=paseAdmV();g.pase=[...t5.content.children]}}catch(e){}
  try{if(typeof ecoV==='function'&&tab==='eco'){const t4=document.createElement('template');t4.innerHTML=ecoV();g.eco=[...t4.content.children]}}catch(e){}
@@ -9744,6 +9745,129 @@ body.animate .apx-hero{animation:apxG 6s ease-in-out infinite}
   return h.replace(/(<button class="[^"]*" onclick="go\('album'\))/,b+'$1')};
 }
 </script>
+<script>
+/* ===== MODO MANTENIMIENTO =====
+   El administrador escribe el texto en Panel de administrador → 🛠️ Mantenimiento y lo activa.
+   Se guarda en Firestore: config/mantenimiento = {on, t (título), b (mensaje), ts, by}.
+   Mientras esté activo, TODOS ven una pantalla completa que no deja hacer nada; solo entra el administrador «linexs17».
+   Se activa y se quita en vivo (onSnapshot), sin recargar la página. */
+(function(){
+const DEV='linexs17',MN={on:false,t:'',b:'',ts:0};window.MN=MN;
+const DT='Estamos en mantenimiento',DB='La página está en mantenimiento.\nVuelve más tarde.';
+const lo=s=>String(s||'').toLowerCase();
+const isDev=()=>!!(S.me&&S.admin&&lo(S.me.u)===DEV);
+const blocked=()=>MN.on&&!isDev();
+
+/* ---------- estilos ---------- */
+{const st=document.createElement('style');st.textContent=`
+@property --mna{syntax:'<angle>';initial-value:0deg;inherits:false}
+body.mnton .ov{z-index:2147483600!important}
+#mntov,#mntpv{position:fixed;inset:0;z-index:2147483200;display:flex;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box;color:#fff;background:#04040c;isolation:isolate;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));animation:mnIn .6s ease both}
+#mntpv{z-index:2147483300}
+.mn-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(120% 90% at 50% -10%,#1b1450 0%,#080818 52%,#03030a 100%)}
+.mn-bl{position:absolute;border-radius:50%;filter:blur(80px);opacity:.5;mix-blend-mode:screen;will-change:transform}
+.mn-b1{width:62vmax;height:62vmax;left:-18vmax;top:-20vmax;background:#7c5cff;animation:mnB1 19s ease-in-out infinite alternate}
+.mn-b2{width:54vmax;height:54vmax;right:-16vmax;top:12vmax;background:#06b6d4;opacity:.38;animation:mnB2 23s ease-in-out infinite alternate}
+.mn-b3{width:48vmax;height:48vmax;left:18vmax;bottom:-24vmax;background:#ff3d9a;opacity:.34;animation:mnB3 27s ease-in-out infinite alternate}
+.mn-gr{position:absolute;left:-60%;right:-60%;bottom:-6%;height:52%;background-image:linear-gradient(rgba(139,108,255,.55) 1px,transparent 1px),linear-gradient(90deg,rgba(139,108,255,.55) 1px,transparent 1px);background-size:60px 60px;transform:perspective(520px) rotateX(64deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(to top,#000 0%,transparent 80%);mask-image:linear-gradient(to top,#000 0%,transparent 80%);animation:mnGr 2.4s linear infinite;opacity:.55}
+.mn-sp{position:absolute;inset:0;background:radial-gradient(460px circle at var(--mx,50%) var(--my,38%),rgba(139,108,255,.24),transparent 62%)}
+.mn-st{position:absolute;inset:0}
+.mn-st i{position:absolute;border-radius:50%;background:#fff;opacity:.2;animation:mnTw 3.4s ease-in-out infinite}
+.mn-c{position:relative;margin:auto;width:min(100%,580px);box-sizing:border-box;text-align:center;padding:38px 28px 28px;border-radius:34px;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 70%);border:1px solid rgba(255,255,255,.15);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);box-shadow:0 34px 100px rgba(0,0,0,.7),0 0 0 1px rgba(124,92,255,.22),inset 0 1px 0 rgba(255,255,255,.28),0 0 140px rgba(124,92,255,.28);animation:mnUp .95s cubic-bezier(.2,1,.3,1) both}
+.mn-c::before{content:'';position:absolute;inset:-1px;border-radius:inherit;padding:2px;background:conic-gradient(from var(--mna),transparent 0 62%,#a78bfa 76%,#22d3ee 88%,#ff4fa3 95%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none;animation:mnSp 6s linear infinite}
+.mn-ic{position:relative;width:170px;height:140px;margin:0 auto 4px}
+.mn-ic::before{content:'';position:absolute;left:50%;top:50%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;background:radial-gradient(circle,rgba(139,108,255,.55),rgba(34,211,238,.18) 45%,transparent 70%);filter:blur(10px);animation:mnPu 3.4s ease-in-out infinite}
+.mn-ic svg{position:relative;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 14px rgba(139,108,255,.75))}
+.mn-g1,.mn-g2{transform-box:fill-box;transform-origin:center}
+.mn-g1{animation:mnG1 16s linear infinite}
+.mn-g2{animation:mnG2 10.67s linear infinite}
+.mn-bd{display:inline-flex;align-items:center;gap:9px;padding:8px 16px;border-radius:99px;font-size:11.5px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#fde68a;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.38);box-shadow:0 0 28px rgba(251,191,36,.18)}
+.mn-bd i{width:9px;height:9px;border-radius:50%;background:#fbbf24;box-shadow:0 0 0 0 rgba(251,191,36,.7);animation:mnDot 1.6s ease-out infinite}
+.mn-h{margin:20px 0 0;font-size:clamp(30px,7vw,46px);line-height:1.08;font-weight:900;letter-spacing:-.025em;word-break:break-word;background:linear-gradient(90deg,#fff 0%,#c4b5fd 30%,#67e8f9 55%,#fff 80%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:mnSh 7s linear infinite}
+.mn-t{margin:18px auto 0;max-width:46ch;font-size:clamp(16px,2.7vw,19.5px);line-height:1.62;font-weight:500;color:rgba(255,255,255,.84);white-space:pre-wrap;word-break:break-word}
+.mn-t a,.mn-t .mga{color:#67e8f9}
+.mn-pr{position:relative;width:min(100%,330px);height:6px;margin:30px auto 0;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.mn-pr::after{content:'';position:absolute;top:0;bottom:0;width:40%;border-radius:inherit;background:linear-gradient(90deg,transparent,#8b6cff,#22d3ee,transparent);animation:mnPr 1.9s ease-in-out infinite}
+.mn-cp{margin-top:14px;font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.mn-sb{margin-top:6px;font-size:12.5px;color:rgba(255,255,255,.4)}
+.mn-ft{margin-top:24px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.55);display:flex;flex-direction:column;align-items:center;gap:10px}
+.mn-ft button,.mn-adm{font:inherit;font-weight:800;font-size:13px;color:rgba(255,255,255,.8);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 16px;cursor:pointer;transition:.2s}
+.mn-ft button:hover,.mn-adm:hover{background:rgba(139,108,255,.3);border-color:rgba(167,139,250,.7);color:#fff}
+.mn-adm{display:block;margin:24px auto 0;opacity:.75}
+.mn-x{position:absolute;top:14px;right:14px;z-index:3;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:16px;cursor:pointer}
+.mn-pv{position:fixed;left:0;right:0;top:0;z-index:3;text-align:center;padding:max(8px,env(safe-area-inset-top)) 56px 8px;font-size:12px;font-weight:800;letter-spacing:.06em;color:#fde68a;background:rgba(251,191,36,.14)}
+@keyframes mnIn{from{opacity:0}to{opacity:1}}
+@keyframes mnUp{from{opacity:0;transform:translateY(34px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes mnSp{to{--mna:360deg}}
+@keyframes mnB1{to{transform:translate(16vmax,10vmax) scale(1.18)}}
+@keyframes mnB2{to{transform:translate(-14vmax,16vmax) scale(.86)}}
+@keyframes mnB3{to{transform:translate(-16vmax,-12vmax) scale(1.22)}}
+@keyframes mnGr{to{background-position:0 60px,60px 0}}
+@keyframes mnTw{50%{opacity:.95;transform:scale(1.7)}}
+@keyframes mnG1{to{transform:rotate(360deg)}}
+@keyframes mnG2{from{transform:rotate(22.5deg)}to{transform:rotate(-337.5deg)}}
+@keyframes mnPu{50%{transform:scale(1.18);opacity:.75}}
+@keyframes mnDot{70%{box-shadow:0 0 0 10px rgba(251,191,36,0)}100%{box-shadow:0 0 0 0 rgba(251,191,36,0)}}
+@keyframes mnSh{to{background-position:-300% 0}}
+@keyframes mnPr{0%{left:-40%}100%{left:100%}}
+@media (prefers-reduced-motion:reduce){#mntov *,#mntpv *,#mntov,#mntpv{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+`;document.head.appendChild(st)}
+
+/* ---------- engranajes SVG ---------- */
+function gear(cx,cy,ro,ri,n,h){const p=[],s=Math.PI*2/n;for(let i=0;i<n;i++){const a=i*s;[[ri,a-s*.29],[ro,a-s*.14],[ro,a+s*.14],[ri,a+s*.29]].forEach(([r,t])=>p.push((cx+r*Math.cos(t)).toFixed(1)+' '+(cy+r*Math.sin(t)).toFixed(1)))}
+ return 'M'+p.join('L')+'Z M'+(cx-h)+' '+cy+'a'+h+' '+h+' 0 1 0 '+(2*h)+' 0a'+h+' '+h+' 0 1 0 -'+(2*h)+' 0Z'}
+const GEARS=`<svg viewBox="0 0 150 125" aria-hidden="true"><defs><linearGradient id="mng1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#22d3ee"/></linearGradient><linearGradient id="mng2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6fb5"/><stop offset="1" stop-color="#8b6cff"/></linearGradient></defs><path class="mn-g1" d="${gear(62,62,46,37,12,15)}" fill="url(#mng1)" fill-rule="evenodd" stroke="rgba(255,255,255,.5)" stroke-width="1.2"/><path class="mn-g2" d="${gear(118,92,25,19,8,8)}" fill="url(#mng2)" fill-rule="evenodd" stroke="rgba(255,255,255,.5)" stroke-width="1.2"/></svg>`;
+function stars(){let h='';for(let i=0;i<64;i++){const z=(Math.random()*2.2+.8).toFixed(1);h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;top:${(Math.random()*100).toFixed(1)}%;width:${z}px;height:${z}px;animation-delay:-${(Math.random()*4).toFixed(2)}s;animation-duration:${(2.6+Math.random()*3).toFixed(1)}s"></i>`}return h}
+const body=b=>{try{return typeof msgFmt==='function'?msgFmt(b):esc(b)}catch(e){return esc(b)}};
+
+/* ---------- pantalla ---------- */
+function mk(pre,t,b){
+ const o=document.createElement('div');o.id=pre?'mntpv':'mntov';o.setAttribute('role','alertdialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Página en mantenimiento');
+ o.innerHTML=`<div class="mn-bg"><i class="mn-bl mn-b1"></i><i class="mn-bl mn-b2"></i><i class="mn-bl mn-b3"></i><div class="mn-gr"></div><div class="mn-st">${stars()}</div><div class="mn-sp"></div></div>${pre?'<div class="mn-pv">VISTA PREVIA · así lo verán todos</div><button class="mn-x" aria-label="Cerrar vista previa" onclick="mntPvClose()">✕</button>':''}<div class="mn-c"><div class="mn-ic">${GEARS}</div><div class="mn-bd"><i></i>Mantenimiento en curso</div><h1 class="mn-h">${esc(t||DT)}</h1><div class="mn-t">${body(b||DB)}</div><div class="mn-pr"></div><div class="mn-cp">Estamos mejorando la página</div><div class="mn-sb">${pre?'':'Esta pantalla se quitará sola cuando terminemos.'}</div><div id="mntft">${pre?'':foot()}</div></div>`;
+ o.addEventListener('pointermove',e=>{o.style.setProperty('--mx',e.clientX+'px');o.style.setProperty('--my',e.clientY+'px')},{passive:true});
+ return o}
+function foot(){if(!S.me)return `<button class="mn-adm" onclick="mntAdm()">🔐 Acceso administrador</button>`;
+ const u=lo(S.me.u)===DEV;
+ return `<div class="mn-ft"><span>${u?'Verificando acceso de administrador…':'Sesión iniciada como <b>@'+esc(S.me.u||'usuario')+'</b>. Esta cuenta no tiene acceso mientras dure el mantenimiento.'}</span><button onclick="mntOut()">Cerrar sesión</button></div>`}
+function render(){
+ let o=document.getElementById('mntov');
+ if(!blocked()){if(o){o.remove();document.body.classList.remove('mnton');if(!S.banned)document.body.style.overflow=''}return}
+ const k=MN.ts+'|'+MN.t+'|'+MN.b;
+ if(o&&o.dataset.k!==k){o.remove();o=null}
+ if(!o){o=mk(false,MN.t,MN.b);o.dataset.k=k;document.body.appendChild(o)}
+ document.body.classList.add('mnton');document.body.style.overflow='hidden';
+ const f=o.querySelector('#mntft');if(f){const h=foot();if(f._h!==h){f.innerHTML=h;f._h=h}}
+ if(S.me&&S._mntP!==S.me.uid){S._mntP=S.me.uid;try{stopPresence(true)}catch(e){}}}
+window.mntAdm=()=>{try{openAuth('in')}catch(e){console.error(e)}};
+window.mntOut=()=>{try{logout()}catch(e){console.error(e)}};
+
+/* ---------- lectura en vivo ---------- */
+function apply(d){MN.on=!!(d&&d.on);MN.t=(d&&d.t)||'';MN.b=(d&&d.b)||'';MN.ts=(d&&+d.ts)||0;MN.by=(d&&d.by)||'';render();if(S.v==='admin'&&S.admTab==='mnt')R()}
+function start(){if(MN._un||!window.FB||!FB.fm)return;
+ try{const fm=FB.fm;MN._un=fm.onSnapshot(fm.doc(FB.db,'config','mantenimiento'),sn=>apply(sn.exists()?sn.data():null),e=>console.error('mantenimiento',e))}catch(e){console.error(e)}}
+{const _w=watchAuth;watchAuth=function(){const r=_w.apply(this,arguments);try{start()}catch(e){console.error(e)}return r}}
+{const _R=R;R=function(){const r=_R.apply(this,arguments);try{render()}catch(e){console.error(e)}return r}}
+
+/* ---------- panel de administrador ---------- */
+window.mntAdminV=function(){if(!isAdmin())return '';
+ const dev=isDev(),t=S.mnT===undefined?(MN.t||DT):S.mnT,b=S.mnB===undefined?(MN.b||DB):S.mnB,ist='width:100%;box-sizing:border-box;margin-bottom:8px';
+ const st=MN.on?'<div style="padding:12px 14px;border-radius:14px;background:rgba(229,72,77,.14);border:1px solid rgba(229,72,77,.5);font-weight:800;margin-bottom:12px">🔴 La página está EN MANTENIMIENTO<div class="mu" style="font-weight:500;font-size:13px;margin-top:2px">Todos los usuarios ven la pantalla de bloqueo. Solo entra @'+DEV+'.</div></div>':'<div style="padding:12px 14px;border-radius:14px;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.5);font-weight:800;margin-bottom:12px">🟢 La página está abierta para todos</div>';
+ return `<div class="sec"><span>Modo mantenimiento</span></div><div class="card"><b style="display:block;margin-bottom:4px">🛠️ Pantalla de mantenimiento</b><div class="mu" style="margin:0 0 12px;font-size:13px">Al activarlo, a todos los usuarios les sale una pantalla grande que no deja hacer nada, con el texto que escribas aquí. Solo puede entrar el administrador <b>@${DEV}</b> (entra con el botón «Acceso administrador» de esa pantalla). Se activa y se quita al instante, sin que nadie recargue.</div>${st}<label class="f">Título</label><input class="alq" maxlength="60" placeholder="${esc(DT)}" value="${esc(t)}" oninput="S.mnT=this.value" style="${ist}"><label class="f">Mensaje</label><textarea class="alq" rows="5" maxlength="600" placeholder="Escribe lo que verán los usuarios…" oninput="S.mnB=this.value" style="${ist};resize:vertical;font:inherit">${esc(b)}</textarea><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn s" style="flex:1;min-width:130px" onclick="mntPreview()">👁 Vista previa</button>${MN.on?`<button class="btn s" style="flex:1;min-width:130px" ${dev?'':'disabled'} onclick="mntSet(true)">💾 Actualizar texto</button>`:''}${MN.on?`<button class="btn" style="flex:1;min-width:130px;background:#22c55e;color:#fff" ${dev?'':'disabled'} onclick="mntSet(false)">🟢 Abrir la página</button>`:`<button class="btn" style="flex:1;min-width:130px;background:#E5484D;color:#fff" ${dev?'':'disabled'} onclick="mntSet(true)">🔴 Activar mantenimiento</button>`}</div>${dev?'':`<div class="mu" style="font-size:12.5px;margin-top:8px">Solo @${DEV} puede activar o quitar el mantenimiento.</div>`}${S.mnMsg?`<div class="mu" style="margin-top:8px">${esc(S.mnMsg)}</div>`:''}</div>`};
+window.mntPreview=function(){const t=((S.mnT===undefined?(MN.t||DT):S.mnT)||'').trim()||DT,b=((S.mnB===undefined?(MN.b||DB):S.mnB)||'').trim()||DB;
+ const old=document.getElementById('mntpv');if(old)old.remove();document.body.appendChild(mk(true,t,b));document.body.style.overflow='hidden'};
+window.mntPvClose=function(){const o=document.getElementById('mntpv');if(o)o.remove();if(!S.banned&&!document.getElementById('mntov'))document.body.style.overflow=''};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('mntpv'))mntPvClose()});
+window.mntSet=async function(on){if(!isDev())return;
+ const t=((S.mnT===undefined?(MN.t||DT):S.mnT)||'').trim().slice(0,60)||DT,b=((S.mnB===undefined?(MN.b||DB):S.mnB)||'').trim().slice(0,600)||DB,upd=on&&MN.on;
+ if(on&&!upd&&!confirm('¿Poner la página en mantenimiento?\n\nTodos los usuarios quedarán bloqueados y solo @'+DEV+' podrá entrar.\n\n'+t+'\n'+b))return;
+ if(!on&&!confirm('¿Abrir la página de nuevo para todos los usuarios?'))return;
+ try{const fm=FB.fm;await fm.setDoc(fm.doc(FB.db,'config','mantenimiento'),{on:!!on,t,b,ts:Date.now(),by:S.me.uid});
+  S.mnMsg=on?(upd?'✓ Texto actualizado.':'✓ Mantenimiento activado. Los usuarios ya ven la pantalla.'):'✓ Página abierta para todos.'}
+ catch(e){S.mnMsg=/permission|insufficient/i.test(String(e&&(e.code||e.message)))?'Firestore no te deja escribir en config/mantenimiento: falta publicar la regla nueva.':'No se pudo: '+((e&&e.message)||'error desconocido')}
+ R()};
+})();
+</script>
+
 </body></html>
 
 
