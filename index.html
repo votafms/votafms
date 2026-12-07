@@ -2088,8 +2088,14 @@ html::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;
 @keyframes plk-moon{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
 @keyframes plk-pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}50%{box-shadow:0 0 0 3px rgba(239,68,68,.3),0 0 18px rgba(249,115,22,.5)}}
 @keyframes plk-ring{0%{box-shadow:0 0 0 0 rgba(249,115,22,.7)}100%{box-shadow:0 0 0 11px rgba(249,115,22,0)}}
-.plk-b .plc-flash{background:radial-gradient(circle at 50% 40%,rgba(239,68,68,.6),rgba(249,115,22,.25) 40%,transparent 68%)}
+.plk-b .plc-flash{background:radial-gradient(circle at 50% 50%,rgba(239,68,68,.6),rgba(249,115,22,.25) 40%,transparent 68%)}
 .plk-b .plc-crown-big{filter:drop-shadow(0 0 16px rgba(249,115,22,.95))}
+/* explosión centrada en la pantalla (antes salía muy arriba) + marco de fuego + onda de choque */
+.plk-b .plc-crown-big{top:50%;margin-top:-34px}
+.plk-b .plc-sp{top:50%;filter:drop-shadow(0 0 6px rgba(249,115,22,.9))}
+.plk-b::before{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 3px rgba(251,146,60,.95),inset 0 0 70px 20px rgba(220,38,38,.7),inset 0 0 130px 40px rgba(249,115,22,.35);animation:plc-flash 1.8s ease-out both}
+.plk-b::after{content:'';position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:4px solid #fb923c;box-shadow:0 0 22px rgba(249,115,22,.9),inset 0 0 14px rgba(239,68,68,.8);animation:plk-shock 1.1s ease-out both}
+@keyframes plk-shock{0%{transform:scale(.2);opacity:.95}100%{transform:scale(15);opacity:0}}
 .pld-kratos .pl-card,.pld-kratos .plv{position:relative;border:1.5px solid #dc2626;background:linear-gradient(160deg,#2a0709,#120305 55%,#240608);animation:plk-glow 3.2s ease-in-out infinite}
 .pld-kratos .pl-head,.pld-kratos .plvh{position:relative;overflow:hidden;min-height:96px;color:#fff;border-bottom:1px solid rgba(249,115,22,.5);
  background:radial-gradient(circle at 64% 40%,#c4161c 0 15px,rgba(196,22,28,.35) 16px 24px,transparent 25px),linear-gradient(168deg,transparent 54%,#16050a 55%) 0 100%/52% 62% no-repeat,linear-gradient(192deg,transparent 48%,#16050a 49%) 100% 100%/58% 74% no-repeat,linear-gradient(180deg,#4a0d12,#1c0508 85%);animation:plk-moon 4s ease-in-out infinite}
@@ -2894,7 +2900,7 @@ function suitBanner(){let h='';if(Date.now()>=SUIT2_START&&Date.now()<SUIT2_END)
 function plcBurst(){if(document.documentElement.classList.contains('noanim'))return;const w=document.createElement('div');w.className='plc-burst';let h='<div class="plc-flash"></div><span class="plc-crown-big">👑</span>';const em=['✨','⭐','✦','🪙','✨','💛'];for(let i=0;i<22;i++){const a=i/22*Math.PI*2+Math.random()*.3,r=90+Math.random()*130;h+=`<span class="plc-sp" style="--dx:${Math.round(Math.cos(a)*r)}px;--dy:${Math.round(Math.sin(a)*r-40)}px;--rot:${Math.round(Math.random()*360-180)}deg;animation-delay:${Math.round(Math.random()*120)}ms;font-size:${12+Math.round(Math.random()*12)}px">${em[i%em.length]}</span>`}w.innerHTML=h;document.body.appendChild(w);setTimeout(()=>w.remove(),1900)}
 function kratosBanner(){const it=SHOP.find(x=>x.id==='pl_kratos');if(!it)return '';const own=shopOwns(it.id),d=Math.max(1,Math.ceil((KRATOS_END-Date.now())/864e5));
  return `<button class="suitb" style="--f1:#DC2626;--f2:#F97316;border-color:rgba(220,38,38,.65);background:linear-gradient(135deg,rgba(220,38,38,.26),rgba(249,115,22,.10))" onclick="shopOpen('pl_kratos')"><div class="suitm plm">${plMiniH('kratos')}</div><div class="suitt"><em>🔥 Legendaria · Limitado · ${own?'Ya es tuyo':d+(d===1?' día':' días')}</em><b>Furia de Kratos</b><span>Planilla animada con Kratos y su hacha</span></div><span class="suitp">${own?'✓':'<i class="coin"></i>'+it.p}</span></button>`}
-function plkBurst(){if(document.documentElement.classList.contains('noanim'))return;const w=document.createElement('div');w.className='plc-burst plk-b';let h='<div class="plc-flash"></div><span class="plc-crown-big">🪓</span>';const em=['🔥','✦','🔥','💥','🔥','✨'];for(let i=0;i<24;i++){const a=i/24*Math.PI*2+Math.random()*.3,r=90+Math.random()*140;h+=`<span class="plc-sp" style="--dx:${Math.round(Math.cos(a)*r)}px;--dy:${Math.round(Math.sin(a)*r-40)}px;--rot:${Math.round(Math.random()*360-180)}deg;animation-delay:${Math.round(Math.random()*120)}ms;font-size:${12+Math.round(Math.random()*12)}px">${em[i%em.length]}</span>`}w.innerHTML=h;document.body.appendChild(w);setTimeout(()=>w.remove(),1900)}
+function plkBurst(){if(document.documentElement.classList.contains('noanim'))return;const w=document.createElement('div');w.className='plc-burst plk-b';let h='<div class="plc-flash"></div><span class="plc-crown-big">🪓</span>';const em=['🔥','✦','🔥','💥','🔥','✨'];for(let i=0;i<24;i++){const a=i/24*Math.PI*2+Math.random()*.3,r=90+Math.random()*140;h+=`<span class="plc-sp" style="--dx:${Math.round(Math.cos(a)*r)}px;--dy:${Math.round(Math.sin(a)*r)}px;--rot:${Math.round(Math.random()*360-180)}deg;animation-delay:${Math.round(Math.random()*120)}ms;font-size:${12+Math.round(Math.random()*12)}px">${em[i%em.length]}</span>`}w.innerHTML=h;document.body.appendChild(w);setTimeout(()=>w.remove(),1900)}
 function plvHTML(d){const k=d.id==='kratos';return `<div class="plv"><div class="plvh"><span>${esc(d.n)}</span></div><div class="plvb${k?' plk5':''}">${k?'<i>3</i><i>4</i><i class="hot">4</i><i>2</i><i>-</i>':'<i></i><i></i><i></i><i></i><i></i><i></i>'}</div><div class="plvt"><b></b><b></b></div></div>`}
 function plMiniH(id){const d=PL_D.find(x=>x.id===id);if(!d)return '🏆';return `<div class="${plCls(d)}" style="${plVars(d)}">${plvHTML(d)}</div>`}
 function luzBanner(){const it=SHOP.find(x=>x.id==='th_luz');if(!it)return '';const own=shopOwns(it.id),d=Math.max(1,Math.ceil((LUZ_END-Date.now())/864e5));
@@ -2978,7 +2984,7 @@ function isFriend(uid){const f=friendOf(uid);return !!(f&&f.status==='accepted')
 /* ===== Presencia: activo ahora / última conexión ===== */
 const PRES_EVERY=300000,PRES_TTL=660000;let PRES_T=null,PRES_R=null,PRES_UID=null;
 let _pbT=0,_pbOn=null;
-function presBeat(on){if(!S.me||!FB)return;const now=Date.now();if(on===_pbOn&&now-_pbT<120000)return;_pbT=now;_pbOn=on;B.beat(S.me.uid,on).catch(()=>{})}
+function presBeat(on){if(!S.me||!FB)return;if(window.mntBlocked&&window.mntBlocked())return;const now=Date.now();if(on===_pbOn&&now-_pbT<120000)return;_pbT=now;_pbOn=on;B.beat(S.me.uid,on).catch(()=>{})}
 function startPresence(){if(!S.me||PRES_UID===S.me.uid)return;stopPresence(true);PRES_UID=S.me.uid;
  if(document.visibilityState!=='hidden')presBeat(true);
  PRES_T=setInterval(()=>{if(document.visibilityState==='visible')presBeat(true)},PRES_EVERY);
@@ -5577,11 +5583,11 @@ function calEditV(){const D=S.ce=S.ce||{msg:'',lg:'es',busy:false};
 const _adminV5=adminV;
 adminV=function(){const h=_adminV5();if(!isAdmin())return h;const mk='<div class="sec"><span>Directo de una jornada</span></div>';return h.includes(mk)?h.replace(mk,calEditV()+mk):h+calEditV()};
 /* Panel de administrador ordenado en pestañas (solo agrupa lo que ya existe) */
-const ADM_TABS=[['cal','📅 Calendario'],['vid','🎬 Videos'],['plan','📋 Planillas'],['coins','🎤 Monedas'],['sorteo','🎰 Sorteo'],['eco','💰 Economía'],['pase','🎄 Pase'],['lim','⏳ Tipo límite de eventos'],['col','👥 Equipo'],['mnt','🛠️ Mantenimiento'],['msg','📢 Mensaje'],['ban','🚫 Baneos'],['com','💬 Comentarios']];
+const ADM_TABS=[['cal','📅 Calendario'],['vid','🎬 Videos'],['plan','📋 Planillas'],['coins','🎤 Monedas'],['sorteo','🎰 Sorteo'],['eco','💰 Economía'],['pase','🎄 Pase'],['lim','⏳ Tipo límite de eventos'],['col','👥 Equipo'],['mnt','🛠️ Mantenimiento'],['avi','📣 Aviso'],['ver','🔄 Versión'],['msg','📢 Mensaje'],['ban','🚫 Baneos'],['com','💬 Comentarios']];
 function admTab(k){S.admTab=k;R()}
 const _adminV6=adminV;
 adminV=function(){const h=_adminV6();if(!isAdmin())return h;
- const tp=document.createElement('template');tp.innerHTML=h;const kids=[...tp.content.children],head=[],g={cal:[],vid:[],col:[],com:[],coins:[],lim:[],sorteo:[],eco:[],pase:[],ban:[],msg:[],mnt:[],cartas:[],plan:[]};let cur=null;
+ const tp=document.createElement('template');tp.innerHTML=h;const kids=[...tp.content.children],head=[],g={cal:[],vid:[],col:[],com:[],coins:[],lim:[],sorteo:[],eco:[],pase:[],ban:[],msg:[],mnt:[],avi:[],ver:[],cartas:[],plan:[]};let cur=null;
  const kind=s=>/monedas/i.test(s)?'coins':/colaborador/i.test(s)?'col':/calendario/i.test(s)?'cal':/directo|videos/i.test(s)?'vid':/comentario/i.test(s)?'com':null;
  kids.forEach(k=>{if(k.classList.contains('sec')){const m=kind(k.textContent);if(m){cur=m;if(m==='cal'||m==='col'||m==='coins')return}}if(cur===null)head.push(k);else g[cur].push(k)});
  const tab=ADM_TABS.some(x=>x[0]===S.admTab)?S.admTab:'cal';
@@ -5592,6 +5598,8 @@ adminV=function(){const h=_adminV6();if(!isAdmin())return h;
  try{if(tab==='ban'&&typeof banAdminV==='function'){const t6=document.createElement('template');t6.innerHTML=banAdminV();g.ban=[...t6.content.children]}}catch(e){}
  try{if(tab==='cartas'&&typeof cartasAdminV==='function'){const t9=document.createElement('template');t9.innerHTML=cartasAdminV();g.cartas=[...t9.content.children]}}catch(e){console.error(e)}
  try{if(tab==='mnt'&&typeof mntAdminV==='function'){const t11=document.createElement('template');t11.innerHTML=mntAdminV();g.mnt=[...t11.content.children]}}catch(e){console.error(e)}
+  try{if(tab==='avi'&&typeof avisoAdminV==='function'){const t12=document.createElement('template');t12.innerHTML=avisoAdminV();g.avi=[...t12.content.children]}}catch(e){console.error(e)}
+  try{if(tab==='ver'&&typeof versionAdminV==='function'){const t13=document.createElement('template');t13.innerHTML=versionAdminV();g.ver=[...t13.content.children]}}catch(e){console.error(e)}
  try{if(tab==='msg'&&typeof msgAdminV==='function'){const t7=document.createElement('template');t7.innerHTML=msgAdminV();g.msg=[...t7.content.children]}}catch(e){}
  try{if(tab==='pase'&&typeof paseAdmV==='function'){const t5=document.createElement('template');t5.innerHTML=paseAdmV();g.pase=[...t5.content.children]}}catch(e){}
  try{if(typeof ecoV==='function'&&tab==='eco'){const t4=document.createElement('template');t4.innerHTML=ecoV();g.eco=[...t4.content.children]}}catch(e){}
@@ -9756,7 +9764,12 @@ const DEV='linexs17',MN={on:false,t:'',b:'',ts:0};window.MN=MN;
 const DT='Estamos en mantenimiento',DB='La página está en mantenimiento.\nVuelve más tarde.';
 const lo=s=>String(s||'').toLowerCase();
 const isDev=()=>!!(S.me&&S.admin&&lo(S.me.u)===DEV);
-const blocked=()=>MN.on&&!isDev();
+/* Mantenimiento programado: config/mantprog = {on, s (inicio ms), e (fin ms), t, b, ts, by}. Entra y sale solo a esa hora. */
+const MP={on:false,s:0,e:0,t:'',b:''};window.MNP=MP;
+const progOn=()=>!!(MP.on&&MP.s&&MP.e&&Date.now()>=MP.s&&Date.now()<MP.e);
+const active=()=>MN.on||progOn();
+const cur=()=>MN.on?MN:{t:MP.t,b:MP.b,ts:MP.s};
+const blocked=()=>active()&&!isDev();window.mntBlocked=blocked;
 
 /* ---------- estilos ---------- */
 {const st=document.createElement('style');st.textContent=`
@@ -9831,20 +9844,23 @@ function foot(){if(!S.me)return `<button class="mn-adm" onclick="mntAdm()">🔐 
  return `<div class="mn-ft"><span>${u?'Verificando acceso de administrador…':'Sesión iniciada como <b>@'+esc(S.me.u||'usuario')+'</b>. Esta cuenta no tiene acceso mientras dure el mantenimiento.'}</span><button onclick="mntOut()">Cerrar sesión</button></div>`}
 function render(){
  let o=document.getElementById('mntov');
- if(!blocked()){if(o){o.remove();document.body.classList.remove('mnton');if(!S.banned)document.body.style.overflow=''}return}
- const k=MN.ts+'|'+MN.t+'|'+MN.b;
+ if(!blocked()){if(o){o.remove();document.body.classList.remove('mnton');if(!S.banned)document.body.style.overflow=''}if(S.me&&S._mntP){S._mntP=null;try{startPresence()}catch(e){}}return}
+ const c=cur(),k=c.ts+'|'+c.t+'|'+c.b;
  if(o&&o.dataset.k!==k){o.remove();o=null}
- if(!o){o=mk(false,MN.t,MN.b);o.dataset.k=k;document.body.appendChild(o)}
+ if(!o){o=mk(false,c.t,c.b);o.dataset.k=k;document.body.appendChild(o)}
  document.body.classList.add('mnton');document.body.style.overflow='hidden';
  const f=o.querySelector('#mntft');if(f){const h=foot();if(f._h!==h){f.innerHTML=h;f._h=h}}
- if(S.me&&S._mntP!==S.me.uid){S._mntP=S.me.uid;try{stopPresence(true)}catch(e){}}}
+ if(S.me&&S._mntP!==S.me.uid){S._mntP=S.me.uid;try{B.beat(S.me.uid,false).catch(()=>{})}catch(e){}try{stopPresence(true)}catch(e){}}}
 window.mntAdm=()=>{try{openAuth('in')}catch(e){console.error(e)}};
 window.mntOut=()=>{try{logout()}catch(e){console.error(e)}};
 
 /* ---------- lectura en vivo ---------- */
 function apply(d){MN.on=!!(d&&d.on);MN.t=(d&&d.t)||'';MN.b=(d&&d.b)||'';MN.ts=(d&&+d.ts)||0;MN.by=(d&&d.by)||'';render();if(S.v==='admin'&&S.admTab==='mnt')R()}
 function start(){if(MN._un||typeof FB==='undefined'||!FB||!FB.fm)return;
- try{const fm=FB.fm;MN._un=fm.onSnapshot(fm.doc(FB.db,'config','mantenimiento'),sn=>apply(sn.exists()?sn.data():null),e=>console.error('mantenimiento',e))}catch(e){console.error(e)}}
+ try{const fm=FB.fm;MN._un=fm.onSnapshot(fm.doc(FB.db,'config','mantenimiento'),sn=>apply(sn.exists()?sn.data():null),e=>console.error('mantenimiento',e));
+  MN._up=fm.onSnapshot(fm.doc(FB.db,'config','mantprog'),sn=>applyP(sn.exists()?sn.data():null),e=>console.error('mantprog',e));
+  setInterval(()=>{try{render();const st=progOn();if(MP._st!==st){MP._st=st;if(S.v==='admin'&&S.admTab==='mnt')R()}}catch(e){}},10000)}catch(e){console.error(e)}}
+function applyP(d){MP.on=!!(d&&d.on);MP.s=(d&&+d.s)||0;MP.e=(d&&+d.e)||0;MP.t=(d&&d.t)||'';MP.b=(d&&d.b)||'';MP._st=progOn();render();if(S.v==='admin'&&S.admTab==='mnt')R()}
 {const _w=watchAuth;watchAuth=function(){const r=_w.apply(this,arguments);try{start()}catch(e){console.error(e)}return r}}
 {const _R=R;R=function(){const r=_R.apply(this,arguments);try{render()}catch(e){console.error(e)}return r}}
 
@@ -9864,6 +9880,142 @@ window.mntSet=async function(on){if(!isDev())return;
  try{const fm=FB.fm;await fm.setDoc(fm.doc(FB.db,'config','mantenimiento'),{on:!!on,t,b,ts:Date.now(),by:S.me.uid});
   S.mnMsg=on?(upd?'✓ Texto actualizado.':'✓ Mantenimiento activado. Los usuarios ya ven la pantalla.'):'✓ Página abierta para todos.'}
  catch(e){S.mnMsg=/permission|insufficient/i.test(String(e&&(e.code||e.message)))?'Firestore no te deja escribir en config/mantenimiento: falta publicar la regla nueva.':'No se pudo: '+((e&&e.message)||'error desconocido')}
+ R()};
+
+/* ---------- mantenimiento programado: panel de administrador ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const toInp=ms=>{if(!ms)return '';const d=new Date(ms);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+const fmtD=ms=>new Date(ms).toLocaleString('es',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const box=(c,h)=>`<div style="padding:12px 14px;border-radius:14px;background:rgba(${c},.14);border:1px solid rgba(${c},.5);font-weight:800;margin-bottom:12px">${h}</div>`;
+function progV(){const now=Date.now(),vS=S.mpS===undefined?toInp(MP.s):S.mpS,vE=S.mpE===undefined?toInp(MP.e):S.mpE,vT=S.mpT===undefined?(MP.t||''):S.mpT,vB=S.mpB===undefined?(MP.b||''):S.mpB,dev=isDev(),ist='width:100%;box-sizing:border-box;margin-bottom:8px';
+ let st=box('148,163,184','⚪ No hay ningún mantenimiento programado');
+ if(MP.on&&MP.e){if(now<MP.s)st=box('245,158,11','🗓️ Programado: empieza el '+fmtD(MP.s)+' y termina el '+fmtD(MP.e));else if(now<MP.e)st=box('229,72,77','🔴 En curso ahora · termina el '+fmtD(MP.e));else st=box('148,163,184','⚪ El último mantenimiento programado ya terminó ('+fmtD(MP.e)+')')}
+ return `<div class="sec"><span>Mantenimiento programado</span></div><div class="card"><b style="display:block;margin-bottom:4px">🗓️ Programar un mantenimiento</b><div class="mu" style="margin:0 0 12px;font-size:13px">Elige cuándo empieza y cuándo termina. La pantalla de mantenimiento aparece y se quita sola a esas horas, sin que tengas que estar. Un rato antes los usuarios ven un aviso. Se usa la hora de tu dispositivo.</div>${st}<label class="f">Empieza</label><input class="alq" type="datetime-local" value="${esc(vS)}" oninput="S.mpS=this.value" style="${ist}"><label class="f">Termina</label><input class="alq" type="datetime-local" value="${esc(vE)}" oninput="S.mpE=this.value" style="${ist}"><label class="f">Título (opcional)</label><input class="alq" maxlength="60" placeholder="${esc(DT)}" value="${esc(vT)}" oninput="S.mpT=this.value" style="${ist}"><label class="f">Mensaje (opcional)</label><textarea class="alq" rows="4" maxlength="600" placeholder="${esc(DB)}" oninput="S.mpB=this.value" style="${ist};resize:vertical;font:inherit">${esc(vB)}</textarea><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn s" style="flex:1;min-width:130px" onclick="mpPreview()">👁️ Vista previa</button>${MP.on?`<button class="btn s" style="flex:1;min-width:130px" ${dev?'':'disabled'} onclick="mpSet(false)">✖ Cancelar</button>`:''}<button class="btn" style="flex:1;min-width:130px;background:#f59e0b;color:#111" ${dev?'':'disabled'} onclick="mpSet(true)">🗓️ ${MP.on?'Actualizar':'Programar'}</button></div>${dev?'':`<div class="mu" style="font-size:12.5px;margin-top:8px">Solo @${DEV} puede programar o cancelar.</div>`}${S.mpMsg?`<div class="mu" style="margin-top:8px">${esc(S.mpMsg)}</div>`:''}</div>`}
+const _av=window.mntAdminV;window.mntAdminV=function(){const h=_av();return h?h+progV():''};
+window.mpPreview=function(){const t=((S.mpT===undefined?(MP.t||''):S.mpT)||'').trim()||DT,b=((S.mpB===undefined?(MP.b||''):S.mpB)||'').trim()||DB;
+ const old=document.getElementById('mntpv');if(old)old.remove();document.body.appendChild(mk(true,t,b));document.body.style.overflow='hidden'};
+window.mpSet=async function(on){if(!isDev())return;
+ const t=((S.mpT===undefined?(MP.t||''):S.mpT)||'').trim().slice(0,60),b=((S.mpB===undefined?(MP.b||''):S.mpB)||'').trim().slice(0,600);let s=0,e=0;
+ if(on){s=new Date(S.mpS===undefined?toInp(MP.s):S.mpS).getTime();e=new Date(S.mpE===undefined?toInp(MP.e):S.mpE).getTime();
+  if(!(s>0)||!(e>0)){S.mpMsg='Elige la fecha y hora de inicio y de fin.';return R()}
+  if(e<=s){S.mpMsg='El fin tiene que ser después del inicio.';return R()}
+  if(e<=Date.now()){S.mpMsg='El fin ya pasó. Elige una hora futura.';return R()}
+  if(!confirm('¿Programar el mantenimiento?\n\nDesde: '+fmtD(s)+'\nHasta: '+fmtD(e)+'\n\nEn ese rato todos quedarán bloqueados y solo @'+DEV+' podrá entrar.'))return}
+ else if(!confirm('¿Cancelar el mantenimiento programado?'))return;
+ try{const fm=FB.fm;await fm.setDoc(fm.doc(FB.db,'config','mantprog'),{on:!!on,s,e,t,b,ts:Date.now(),by:S.me.uid});
+  S.mpMsg=on?'✓ Mantenimiento programado.':'✓ Programación cancelada.'}
+ catch(err){S.mpMsg=/permission|insufficient/i.test(String(err&&(err.code||err.message)))?'Firestore no te deja escribir en config/mantprog: falta publicar la regla nueva.':'No se pudo: '+((err&&err.message)||'error desconocido')}
+ R()};
+})();
+
+/* ===== BANNER DE AVISO + VERSIÓN MÍNIMA =====
+   config/banner  = {on, t (texto), k (info|warn|ok|alert), d (se puede cerrar), exp (ms, 0 = sin límite), id, ts, by}
+   config/version = {min (versión mínima), t (mensaje), ts, by}
+   APP_VER es la versión de ESTE archivo: súbela cada vez que publiques cambios en GitHub.
+   Se editan en Panel de administrador → 📣 Aviso y 🔄 Versión. Cambian en vivo, sin recargar. */
+(function(){
+const APP_VER=1;window.APP_VER=APP_VER;
+const BN={on:false,t:'',k:'info',d:true,exp:0,id:'',ts:0},VR={min:0,t:'',ts:0};window.BN=BN;window.VR=VR;
+const KD={info:['ℹ️','Información','#3b82f6'],warn:['⚠️','Aviso','#f59e0b'],ok:['✅','Buena noticia','#22c55e'],alert:['🚨','Importante','#ef4444']};
+const DUR={'0':['Sin límite',0],'1h':['1 hora',36e5],'6h':['6 horas',216e5],'24h':['24 horas',864e5],'3d':['3 días',2592e5],'7d':['7 días',6048e5]};
+const ADM=()=>{try{return typeof isAdmin==='function'&&!!isAdmin()}catch(e){return false}};
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const hm=ms=>new Date(ms).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});
+const dm=ms=>new Date(ms).toLocaleString('es',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const safeId=x=>String(x||'').replace(/[^\w-]/g,'');
+const ist='width:100%;box-sizing:border-box;margin-bottom:8px';
+const box=(c,h)=>`<div style="padding:12px 14px;border-radius:14px;background:rgba(${c},.14);border:1px solid rgba(${c},.5);font-weight:800;margin-bottom:12px">${h}</div>`;
+
+{const st=document.createElement('style');st.textContent=`
+#vfbn{display:grid;gap:8px;width:min(calc(100% - 24px),680px);margin:10px auto 0;box-sizing:border-box;position:relative;z-index:5}
+#vfbn:empty{display:none}
+body.mnton #vfbn{display:none}
+.vbn{--c:#3b82f6;position:relative;overflow:hidden;display:flex;align-items:flex-start;gap:10px;padding:11px 12px 11px 16px;border-radius:16px;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 24%,transparent),color-mix(in srgb,var(--c) 7%,transparent));box-shadow:0 8px 22px -10px var(--c);animation:vbnIn .45s cubic-bezier(.2,1.2,.4,1) both}
+.vbn:before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.vbn i{font-style:normal;font-size:20px;line-height:1.25;flex:none}
+.vbn p{margin:0;flex:1;min-width:0;font-size:14px;line-height:1.45;font-weight:600;white-space:pre-wrap;word-break:break-word}
+.vbn button{flex:none;width:28px;height:28px;border-radius:50%;border:0;background:rgba(127,127,127,.22);color:inherit;font-size:13px;line-height:1;cursor:pointer}
+@keyframes vbnIn{from{opacity:0;transform:translateY(-8px) scale(.97)}}
+.noanim .vbn{animation:none}
+#verov{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));background:rgba(4,6,16,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;animation:vvIn .4s ease both}
+.vvc{width:min(100%,400px);box-sizing:border-box;text-align:center;padding:30px 24px 24px;border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.18);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 90px rgba(59,130,246,.25)}
+.vvi{font-size:54px;line-height:1;display:inline-block;animation:vvSp 2.4s ease-in-out infinite}
+.vvc h2{margin:14px 0 0;font-size:24px;font-weight:900;letter-spacing:-.01em}
+.vvc p{margin:12px 0 0;font-size:15.5px;line-height:1.55;color:rgba(255,255,255,.84);white-space:pre-wrap;word-break:break-word}
+.vvb{margin-top:22px;width:100%;padding:14px 18px;border:0;border-radius:16px;font:inherit;font-weight:900;font-size:16px;color:#fff;background:linear-gradient(135deg,#3b82f6,#8b5cf6);box-shadow:0 10px 26px -8px rgba(99,102,241,.9);cursor:pointer}
+.vvc small{display:block;margin-top:12px;font-size:12.5px;line-height:1.4;color:rgba(255,255,255,.55)}
+@keyframes vvIn{from{opacity:0}}
+@keyframes vvSp{0%,100%{transform:rotate(0)}50%{transform:rotate(180deg) scale(1.1)}}
+.noanim .vvi{animation:none}
+`;document.head.appendChild(st)}
+
+/* ---------- banner ---------- */
+const stripH=(t,k,x,id)=>{const d=KD[k]||KD.info;return `<div class="vbn" style="--c:${d[2]}"><i>${d[0]}</i><p>${esc(t)}</p>${x?`<button aria-label="Cerrar aviso" onclick="vbnX('${safeId(id)}')">✕</button>`:''}</div>`};
+function mount(){let e=document.getElementById('vfbn');if(!e){const h=document.getElementById('top');if(!h||!h.parentNode)return null;e=document.createElement('div');e.id='vfbn';h.insertAdjacentElement('afterend',e)}return e}
+let lastH=null;
+function draw(){const e=mount();if(!e)return;const now=Date.now();let h='';
+ const p=window.MNP;
+ if(p&&p.on&&p.s>now&&p.s-now<72e5)h+=stripH('🛠️ Mantenimiento programado hoy a las '+hm(p.s)+(p.e>p.s?' (hasta las '+hm(p.e)+')':'')+'. Durante ese rato no se podrá usar la página.','warn',false,'');
+ if(BN.on&&BN.t&&(!BN.exp||now<BN.exp)&&!(BN.d&&lsGet('vfms_bnx')===BN.id))h+=stripH(BN.t,BN.k,BN.d,BN.id);
+ if(h!==lastH){lastH=h;e.innerHTML=h}}
+window.vbnX=function(id){lsSet('vfms_bnx',id);draw()};
+
+/* ---------- versión mínima ---------- */
+const verNeed=()=>VR.min>APP_VER&&!ADM();
+function verDraw(){let o=document.getElementById('verov');
+ if(!verNeed()){if(o){o.remove();if(!document.getElementById('mntov')&&!S.banned)document.body.style.overflow=''}return}
+ const k=VR.ts+'|'+VR.min+'|'+VR.t;if(o&&o.dataset.k!==k){o.remove();o=null}
+ if(!o){let retry=false;try{retry=sessionStorage.getItem('vfms_vgo')==='1'}catch(e){}
+  o=document.createElement('div');o.id='verov';o.dataset.k=k;o.setAttribute('role','alertdialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Hay una versión nueva');
+  o.innerHTML=`<div class="vvc"><div class="vvi">🔄</div><h2>Hay una versión nueva</h2><p>${esc(VR.t||'Actualiza para seguir usando VotaFMS con las últimas mejoras.')}</p><button class="vvb" onclick="verGo()">Actualizar ahora</button>${retry?'<small>Si este aviso vuelve a salir, cierra la app por completo y ábrela otra vez.</small>':''}</div>`;
+  document.body.appendChild(o)}
+ document.body.style.overflow='hidden'}
+window.verGo=function(){try{sessionStorage.setItem('vfms_vgo','1')}catch(e){}
+ try{const u=new URL(location.href);u.searchParams.set('v',String(Date.now()));location.replace(u.toString())}catch(e){location.reload()}};
+
+/* ---------- lectura en vivo ---------- */
+function start(){if(window._avU||typeof FB==='undefined'||!FB||!FB.fm)return;window._avU=1;
+ try{const fm=FB.fm,db=FB.db;
+  fm.onSnapshot(fm.doc(db,'config','banner'),sn=>{const d=sn.exists()?sn.data():{};BN.on=!!d.on;BN.t=String(d.t||'');BN.k=KD[d.k]?d.k:'info';BN.d=d.d!==false;BN.exp=+d.exp||0;BN.id=safeId(d.id);BN.ts=+d.ts||0;draw();if(S.v==='admin'&&S.admTab==='avi')R()},e=>console.error('banner',e));
+  fm.onSnapshot(fm.doc(db,'config','version'),sn=>{const d=sn.exists()?sn.data():{};VR.min=+d.min||0;VR.t=String(d.t||'');VR.ts=+d.ts||0;verDraw();if(S.v==='admin'&&S.admTab==='ver')R()},e=>console.error('version',e));
+  setInterval(()=>{try{draw();verDraw()}catch(e){}},20000)}catch(e){console.error(e)}}
+{const _w=watchAuth;watchAuth=function(){const r=_w.apply(this,arguments);try{start()}catch(e){console.error(e)}return r}}
+{const _R=R;R=function(){const r=_R.apply(this,arguments);try{draw();verDraw()}catch(e){}return r}}
+
+/* ---------- panel: 📣 Aviso ---------- */
+window.bnPv=function(){const e=document.getElementById('bnpv');if(!e)return;const t=(S.bnT===undefined?BN.t:S.bnT)||'',k=S.bnK||BN.k||'info',d=S.bnD===undefined?BN.d:S.bnD;e.innerHTML=t.trim()?stripH(t.trim(),k,d,'pv'):'<div class="mu" style="font-size:13px">Escribe el texto para ver cómo queda.</div>'};
+window.avisoAdminV=function(){if(!ADM())return '';
+ const t=S.bnT===undefined?BN.t:S.bnT,k=S.bnK||BN.k||'info',d=S.bnD===undefined?BN.d:S.bnD,du=S.bnU||'0',now=Date.now(),live=BN.on&&BN.t&&(!BN.exp||now<BN.exp);
+ const st=live?box('34,197,94','📣 Hay un aviso publicado'+(BN.exp?' · se quita solo el '+dm(BN.exp):'')):box('148,163,184','⚪ Ahora no hay ningún aviso');
+ const kinds=Object.keys(KD).map(x=>`<button class="${k===x?'on':''}" onclick="S.bnK='${x}';R()" style="font-size:12px;padding:9px 6px;flex:1 1 45%">${KD[x][0]} ${KD[x][1]}</button>`).join('');
+ const durs=Object.keys(DUR).map(x=>`<option value="${x}"${du===x?' selected':''}>${DUR[x][0]}</option>`).join('');
+ return `<div class="sec"><span>Banner de aviso</span></div><div class="card"><b style="display:block;margin-bottom:4px">📣 Aviso en la parte de arriba</b><div class="mu" style="margin:0 0 12px;font-size:13px">Una franja que ven todos los usuarios debajo de la cabecera, sin bloquear nada. Sirve para avisar de eventos, novedades o problemas. Aparece y se quita al instante, sin que nadie recargue.</div>${st}<label class="f">Texto</label><textarea class="alq" rows="3" maxlength="300" placeholder="Ej: Esta noche hay evento, ¡no te lo pierdas!" oninput="S.bnT=this.value;bnPv()" style="${ist};resize:vertical;font:inherit">${esc(t||'')}</textarea><label class="f">Tipo</label><div class="seg" style="flex-wrap:wrap;gap:4px;margin-bottom:10px">${kinds}</div><label class="f">Se quita solo después de</label><select class="alq" onchange="S.bnU=this.value" style="${ist}">${durs}</select><label style="display:flex;gap:8px;align-items:center;margin:2px 0 12px;font-size:13.5px"><input type="checkbox" ${d?'checked':''} onchange="S.bnD=this.checked;bnPv()"> Los usuarios pueden cerrarlo con la ✕</label><label class="f">Así se verá</label><div id="bnpv" style="margin-bottom:12px"></div><div class="row" style="gap:8px;flex-wrap:wrap">${live?`<button class="btn s" style="flex:1;min-width:130px" onclick="bnSet(false)">✖ Quitar aviso</button>`:''}<button class="btn" style="flex:1;min-width:130px;background:#3b82f6;color:#fff" onclick="bnSet(true)">📣 ${live?'Actualizar aviso':'Publicar aviso'}</button></div>${S.bnMsg?`<div class="mu" style="margin-top:8px">${esc(S.bnMsg)}</div>`:''}</div>`};
+window.bnSet=async function(on){if(!ADM())return;
+ const t=((S.bnT===undefined?BN.t:S.bnT)||'').trim().slice(0,300),k=S.bnK||BN.k||'info',d=S.bnD===undefined?BN.d:!!S.bnD,du=S.bnU||'0';
+ if(on&&!t){S.bnMsg='Escribe el texto del aviso.';return R()}
+ if(!on&&!confirm('¿Quitar el aviso para todos?'))return;
+ const exp=on&&DUR[du]&&DUR[du][1]?Date.now()+DUR[du][1]:0;
+ try{const fm=FB.fm;await fm.setDoc(fm.doc(FB.db,'config','banner'),{on:!!on,t:on?t:(BN.t||t),k:KD[k]?k:'info',d:!!d,exp:on?exp:0,id:on?String(Date.now()):String(BN.id||''),ts:Date.now(),by:S.me.uid});
+  S.bnMsg=on?'✓ Aviso publicado. Los usuarios ya lo ven.':'✓ Aviso quitado.'}
+ catch(e){S.bnMsg=/permission|insufficient/i.test(String(e&&(e.code||e.message)))?'Firestore no te deja escribir en config/banner: falta publicar la regla nueva.':'No se pudo: '+((e&&e.message)||'error desconocido')}
+ R()};
+
+/* ---------- panel: 🔄 Versión ---------- */
+window.versionAdminV=function(){if(!ADM())return '';
+ const m=S.vrMin===undefined?(VR.min||APP_VER):S.vrMin,t=S.vrT===undefined?VR.t:S.vrT;
+ const st=VR.min>0?box('245,158,11','🔒 Versión mínima exigida: v'+VR.min+(VR.min>APP_VER?' (más alta que tu página)':'')):box('148,163,184','⚪ No se exige ninguna versión mínima');
+ return `<div class="sec"><span>Versión mínima</span></div><div class="card"><b style="display:block;margin-bottom:4px">🔄 Obligar a actualizar</b><div class="mu" style="margin:0 0 12px;font-size:13px">Cada vez que subas cambios a GitHub, sube el número de <b>APP_VER</b> en el archivo (yo lo subo cada vez que te mando uno nuevo). Luego pon aquí esa versión: quien tenga una más vieja verá una pantalla con el botón «Actualizar ahora» y no podrá seguir hasta recargar. Tú (administrador) nunca te bloqueas.</div>${st}<div class="mu" style="margin:0 0 10px;font-size:13.5px">Versión de esta página: <b>v${APP_VER}</b></div><label class="f">Exigir versión mínima</label><input class="alq" type="number" min="1" max="${APP_VER}" step="1" inputmode="numeric" value="${esc(String(m))}" oninput="S.vrMin=this.value" style="${ist}"><label class="f">Mensaje (opcional)</label><textarea class="alq" rows="3" maxlength="300" placeholder="Actualiza para seguir usando VotaFMS con las últimas mejoras." oninput="S.vrT=this.value" style="${ist};resize:vertical;font:inherit">${esc(t||'')}</textarea><div class="row" style="gap:8px;flex-wrap:wrap">${VR.min>0?`<button class="btn s" style="flex:1;min-width:130px" onclick="verSet(0)">✖ Quitar exigencia</button>`:''}<button class="btn" style="flex:1;min-width:130px;background:#8b5cf6;color:#fff" onclick="verSet(1)">🔒 Exigir esta versión</button></div>${S.vrMsg?`<div class="mu" style="margin-top:8px">${esc(S.vrMsg)}</div>`:''}</div>`};
+window.verSet=async function(on){if(!ADM())return;
+ const t=((S.vrT===undefined?VR.t:S.vrT)||'').trim().slice(0,300);let n=0;
+ if(on){n=Math.floor(+(S.vrMin===undefined?(VR.min||APP_VER):S.vrMin));
+  if(!(n>=1)){S.vrMsg='Escribe un número de versión (1 o más).';return R()}
+  if(n>APP_VER){S.vrMsg='Tu página es la v'+APP_VER+'. Sube primero el archivo nuevo (con APP_VER = '+n+') a GitHub, entra desde ahí y vuelve a intentarlo. Si no, todos quedarían bloqueados.';return R()}
+  if(!confirm('¿Exigir la versión '+n+'?\n\nQuien tenga una versión más vieja quedará bloqueado hasta que actualice.'))return}
+ else if(!confirm('¿Quitar la versión mínima?'))return;
+ try{const fm=FB.fm;await fm.setDoc(fm.doc(FB.db,'config','version'),{min:n,t,ts:Date.now(),by:S.me.uid});
+  S.vrMsg=on?'✓ Versión mínima: v'+n+'.':'✓ Ya no se exige ninguna versión.'}
+ catch(e){S.vrMsg=/permission|insufficient/i.test(String(e&&(e.code||e.message)))?'Firestore no te deja escribir en config/version: falta publicar la regla nueva.':'No se pudo: '+((e&&e.message)||'error desconocido')}
  R()};
 })();
 </script>
