@@ -9843,7 +9843,7 @@ window.mntOut=()=>{try{logout()}catch(e){console.error(e)}};
 
 /* ---------- lectura en vivo ---------- */
 function apply(d){MN.on=!!(d&&d.on);MN.t=(d&&d.t)||'';MN.b=(d&&d.b)||'';MN.ts=(d&&+d.ts)||0;MN.by=(d&&d.by)||'';render();if(S.v==='admin'&&S.admTab==='mnt')R()}
-function start(){if(MN._un||!window.FB||!FB.fm)return;
+function start(){if(MN._un||typeof FB==='undefined'||!FB||!FB.fm)return;
  try{const fm=FB.fm;MN._un=fm.onSnapshot(fm.doc(FB.db,'config','mantenimiento'),sn=>apply(sn.exists()?sn.data():null),e=>console.error('mantenimiento',e))}catch(e){console.error(e)}}
 {const _w=watchAuth;watchAuth=function(){const r=_w.apply(this,arguments);try{start()}catch(e){console.error(e)}return r}}
 {const _R=R;R=function(){const r=_R.apply(this,arguments);try{render()}catch(e){console.error(e)}return r}}
