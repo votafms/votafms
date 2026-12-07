@@ -8898,7 +8898,7 @@ const A10=(...n)=>n.map(k=>({k,max:10}));
 const ACTW=[A10('MINUTO IDA','MINUTO VUELTA','LIBRE 4X4'),A10('REMATADOR','LIBRE 4X4'),[...A10('IDA','VUELTA'),{k:'ACAPELLA',max:4},{k:'DELUXE 4X4',max:10}]];
 const wcFo=b=>{if(!b)return'1';if(b.wcf)return String(b.wcf);const m=String(b.j||'').match(/Jornada\s*(\d+)/i),n=m?+m[1]:1;const e=CAL.find(x=>x.i==='wc'&&(String(jLabel(x)).match(/Jornada\s*(\d+)/i)||[])[1]===String(n));return e&&e.wcf?String(e.wcf):(n>=2?'2':'1')};window.wcFo=wcFo;
 const W2=()=>!!(S.bt&&wcFo(S.bt)==='2');
-const actRows=k=>W2()&&(k===0||k===3)?[{k:'LIBRE 4X4',max:10}]:ACTW[k===3?2:k];
+const actRows=k=>{const f=S.wcf;if(f&&f.al&&f.alk===k)return f.al.map(x=>({k:x,max:/^ACAPELLA/i.test(x)?4:10}));return W2()&&(k===0||k===3)?[{k:'LIBRE 4X4',max:10}]:ACTW[k===3?2:k]};
 function wcActApply(k){window.__actOvr=actRows(k).map(x=>x.k);try{fmtRounds('actual',curL())}finally{window.__actOvr=null}}
 window.wcFmt=x=>{const f=S.wcf;if(!f||f.res.some(Boolean))return;f.fmt=x==='antigua'?'antigua':'actual';f.hf=x==='actual5'?1:0;R()};
 const K2=[{...K[0],f:'Ronda única · Libre 4x4 (120 s en total)'},{...K[1],f:'Rematador: 3 frases + remate (60 s) · Libre 4x4 (120 s)'},{...K[2],f:'Minuto de ida (60 s por selección) · Minuto de vuelta (60 s por selección) · Deluxe: a capela 2 entradas + 4x4 con beat (120 s en total)'}],RPL2={...RPL,f:'Ronda única · Libre 4x4 (120 s en total) · solo decide si el enfrentamiento acaba 3-3'};
@@ -9000,7 +9000,8 @@ window.wcSave=async()=>{const f=S.wcf,b=S.bt;if(!f||f.ph!=='fin')return;const {P
 /* --- cambiar de planilla ya dentro de la votación --- */
 window.wcFmt2=x=>{const f=S.wcf;if(!f||f.ph!=='vote'||f.res.some(Boolean)||hasScores())return;const nf=x==='antigua'?'antigua':'actual',nh=x==='actual5'?1:0;if(f.fmt===nf&&(f.hf?1:0)===nh)return;f.fmt=nf;f.hf=nh;wcGoVote()};
 /* --- editar un voto ya guardado: abre la planilla con tus puntajes --- */
-{const _wp=window.wcPick;window.wcPick=i=>{const f=S.wcf,e=f&&f.res[i];if(!e||!e.lu||e.lu.a.length!==kd(i).k||e.lu.b.length!==kd(i).k)return _wp(i);
+{const _wp=window.wcPick;window.wcPick=i=>{const f=S.wcf,e=f&&f.res[i];if(f)f.al=null;if(!e||!e.lu||e.lu.a.length!==kd(i).k||e.lu.b.length!==kd(i).k)return _wp(i);
+ if(f.fmt==='actual'){const lb=(e.rows||[]).map(x=>x.r);if(lb.length&&lb.join('|')!==actRows(i).map(x=>x.k).join('|')){f.al=lb;f.alk=i}}
  f.k=i;f.lu={a:e.lu.a.slice(),b:e.lu.b.slice()};f.tie[i]=e.w;window.wcGoVote();
  try{if(f.fmt==='actual'){const r=e.rows||[];if(r.length===S.sc[0][0].length)r.forEach((x,j)=>{S.sc[0][0][j]=x.ta;S.sc[0][1][j]=x.tb})}
   else if(e.sc){const sc=JSON.parse(e.sc);if(sc.length===S.sc.length&&sc.every((rd,j)=>rd[0].length===S.sc[j][0].length)){S.sc=sc;S.ri=S.rounds.length}}}catch(_){}
