@@ -17,9 +17,9 @@ async function cdSaleBuy(id){const c=saleList().find(x=>x.id===id);if(!c||!S.me|
  ['👤 Paso 2 · Perfil de un amigo','Entra al perfil de cualquier amigo (desde Perfil o Buscar). Ahí aparece el botón para enviarle la invitación. No es obligatorio enviarla ahora.','']];
  function show(){if(!box){box=document.createElement('div');box.id='tutbox';document.body.appendChild(box)}const t=T[st];box.innerHTML=`<b>${t[0]}</b><p>${t[1]}</p>${t[2]?`<button data-n="1">${t[2]}</button>`:''}${st===4?'<button class="tsk" data-s="1">No tengo amigos todavía</button>':''}`;document.querySelectorAll('.tutp').forEach(x=>x.classList.remove('tutp'));if(st===1){const b=[...document.querySelectorAll('[onclick]')].find(x=>/go\('tienda'\)/.test(x.getAttribute('onclick')));if(b)b.classList.add('tutp')}}
  function end(){st=-1;if(box)box.remove();box=null;document.querySelectorAll('.tutp').forEach(x=>x.classList.remove('tutp'));try{localStorage.setItem(K(),1)}catch(e){}}
- document.addEventListener('click',e=>{if(st<0||!box)return;const n=e.target.closest('[data-n]'),s=e.target.closest('[data-s]');if(s){end();return}if(n){e.stopPropagation();st++;if(st>4)return end();show();return}
+ document.addEventListener('click',e=>{if(st<0||!box||document.getElementById('msgov'))return;const n=e.target.closest('[data-n]'),s=e.target.closest('[data-s]');if(s){end();return}if(n){e.stopPropagation();st++;if(st>4)return end();show();return}
   if(e.target.closest('#tutbox'))return;if(st===1&&e.target.closest('.tutp'))return;if(st===4)return;e.stopPropagation();e.preventDefault()},true);
  {const _g=go;go=function(v){_g.apply(this,arguments);if(st===1&&v==='tienda'){st=2;setTimeout(show,300)}else if(st===4&&v==='user'){setTimeout(()=>{if(box){box.innerHTML='<b>🤝 Aquí se invita</b><p>En el perfil de tu amigo verás el botón para invitarlo a ser Dúo. Cuando acepte, entran a la Sala de Dúo desde el apartado Dúos. ¡Listo!</p><button data-s="1">Entendido</button>'}},500)}}}
- setInterval(()=>{if(st===0&&S.me&&!done()&&S.v!=='vote'&&!box){st=0;show()}},1500);
+ setInterval(()=>{if(box)box.style.display=document.getElementById('msgov')?'none':'';if(st===0&&S.me&&!done()&&S.v!=='vote'&&!box&&!document.getElementById('msgov')){st=0;show()}},1500);
  const _show=show;st=0;
 })();

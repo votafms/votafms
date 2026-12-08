@@ -2155,8 +2155,8 @@ async function legBuyN(n){if(!S.me||S.albBusy)return;const P=window.LEGP||[];if(
 function legFixBtn(id,n){const el=document.getElementById(id),b=el&&el.querySelector('.alact .btn.s');if(!b)return;b.disabled=coinBal()<LEG_P*n;b.setAttribute('onclick',"document.getElementById('"+id+"').remove();legBuyN("+n+")");b.innerHTML=(n===1?'Abrir otro':'Abrir 10 más')+' · <i class="coin"></i>'+(LEG_P*n)}
 {const _ar=albReveal;albReveal=function(c,n){_ar(c,n);if(c&&c.lg==='lgd')legFixBtn('alov',1)};const _a10=albReveal10;albReveal10=function(g,al){_a10(g,al);if(g&&g[0]&&g[0].c.lg==='lgd')legFixBtn('al10',10)}}
 </script>
-<script src="mejoras.js?v=1"></script>
-<script src="clanes.js?v=4"></script>
+<script src="mejoras.js?v=2"></script>
+<script src="clanes.js?v=5"></script>
 </body></html>
 
 
