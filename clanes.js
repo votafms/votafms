@@ -4,12 +4,12 @@ const F=()=>FB.fm,DB=()=>FB.db,me=()=>S.me&&S.me.uid,nm=()=>(S.me&&S.me.u)||'Usu
 const CL=window.CL={my:undefined,list:null,war:null,tab:'info',ft:'exp',f:{n:'',d:'',t:'',lg:0,c:0,pub:1},msg:'',busy:0,wl:null,q:'',lim:30};
 let TH=[0,300,1000,2500,5000,9000,15000],MAXM=20,CAP=30,BONUS=300,PTS=5;
 /* --- ajustes editables desde Admin > Clan (se guardan en config/clanes) --- */
-const CCD={on:1,pts:5,cap:30,need:360,maxm:20,bonus:300,th:[0,300,1000,2500,5000,9000,15000]};
-CL.cfg={...CCD};
+const CCD={on:1,pts:5,cap:30,need:360,maxm:20,bonus:300,chat:1,chatLen:200,th:[0,300,1000,2500,5000,9000,15000]};
+CL.cfg={...CCD};CL.chat={id:'',msgs:[],txt:'',ok:0,err:0,busy:0,last:0,un:null};
 function cfgApply(c){c={...CCD,...(c||{})};const n=(v,d,lo,hi)=>{v=Math.floor(+v);return isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
  const th=Array.isArray(c.th)&&c.th.length===7&&+c.th[0]===0&&c.th.every((x,i)=>Number.isFinite(+x)&&(!i||+x>+c.th[i-1]))?c.th.map(Number):CCD.th.slice();
- CL.cfg={on:(c.on===0||c.on==='0')?0:1,pts:n(c.pts,5,0,1000),cap:n(c.cap,30,1,1000),need:n(c.need,360,0,3600),maxm:n(c.maxm,20,2,100),bonus:n(c.bonus,300,0,100000),th};
- PTS=CL.cfg.pts;CAP=CL.cfg.cap;NEED=CL.cfg.need;MAXM=CL.cfg.maxm;BONUS=CL.cfg.bonus;TH=CL.cfg.th}
+ CL.cfg={on:(c.on===0||c.on==='0')?0:1,pts:n(c.pts,5,0,1000),cap:n(c.cap,30,1,1000),need:n(c.need,360,0,3600),maxm:n(c.maxm,20,2,100),bonus:n(c.bonus,300,0,100000),chat:(c.chat===0||c.chat==='0')?0:1,chatLen:n(c.chatLen,200,20,1000),th};
+ PTS=CL.cfg.pts;CAP=CL.cfg.cap;NEED=CL.cfg.need;MAXM=CL.cfg.maxm;BONUS=CL.cfg.bonus;TH=CL.cfg.th;try{chatSync()}catch(x){}}
 async function cfgSync(){try{const d=await FB.fm.getDoc(FB.fm.doc(FB.db,'config','clanes'));let c=null;try{c=d.exists()?JSON.parse(d.data().cfg||'{}'):null}catch(x){}cfgApply(c);if(S.v==='clanes'||(S.v==='admin'&&S.admTab==='clan'&&!CL.admDirty))R2()}catch(x){}}
 const nmn=()=>Math.round(NEED/6)/10,nmt=()=>{const m=nmn();return m+(m===1?' minuto':' minutos')};
 const RK={l:'Líder',c:'Colíder',v:'Veterano',m:'Miembro'},RO={l:0,c:1,v:2,m:3},PM={acc:'lcv',kick:'lc',pro:'lc',desc:'lc',edit:'l',war:'lc',del:'l'};
@@ -26,7 +26,7 @@ async function load(){const m=me();if(!m||typeof FB==='undefined'||!FB||!FB.db)r
  const q=await f.getDocs(f.query(c,f.where('ids','array-contains',m)));CL.my=q.empty?null:{id:q.docs[0].id,...q.docs[0].data()};
  const l=await f.getDocs(f.query(c,f.orderBy('pts','desc'),f.limit(CL.lim)));CL.list=l.docs.map(d=>({id:d.id,...d.data()}));CL.war=null;
  if(CL.my){const w=await f.getDocs(f.query(f.collection(DB(),'guerras'),f.where('cl','array-contains',CL.my.id)));const a=w.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.st!=='x').sort((a,b)=>b.ts-a.ts);CL.war=a[0]||null;if(CL.war&&CL.war.st==='p'&&Date.now()>=CL.war.fs){await f.deleteDoc(f.doc(DB(),'guerras',CL.war.id));CL.war=null}}
- }catch(x){CL.my=CL.my||null;CL.err=1;console.error('clanes',x)}if(S.v==='clanes')R2()}
+ }catch(x){CL.my=CL.my||null;CL.err=1;console.error('clanes',x)}try{chatSync()}catch(x){}if(S.v==='clanes')R2()}
 const ref=id=>F().doc(DB(),'clanes',id),wref=id=>F().doc(DB(),'guerras',id);
 async function run(fn,ok){if(CL.busy)return;CL.busy=1;CL.msg='Guardando…';R2();try{await fn();CL.msg=ok||'Listo.'}catch(x){CL.msg=/permission/i.test(x.code||x.message)?'Falta publicar las reglas de Firebase para clanes.':(x.message||'No se pudo.')}CL.busy=0;await load()}
 window.clTab=t=>{CL.tab=t;CL.msg='';R2()};window.clFt=t=>{CL.ft=t;CL.msg='';R2()};
@@ -44,7 +44,7 @@ window.clLeave=()=>{const c=CL.my;if(!c||!confirm('¿Salir del clan?'))return;co
 window.clDel=()=>{if(role()!=='l'||!confirm('¿Borrar el clan para siempre?'))return;run(()=>F().deleteDoc(ref(CL.my.id)),'Clan borrado.')};
 window.clSave=()=>{const c=CL.my,f=CL.f;if(!c||!can('desc'))return;const up={d:f.d.trim().slice(0,200)};if(can('edit')){const n=f.n.trim().slice(0,20),t=f.t.trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);if(n.length<3||t.length<2){say('Nombre o sigla muy cortos.');return}Object.assign(up,{n,t,lg:f.lg,c:f.c,pub:f.pub?1:0})}run(()=>F().updateDoc(ref(c.id),up),'Ajustes guardados.')};
 const loadForm=()=>{const c=CL.my;if(c)CL.f={n:c.n,d:c.d||'',t:c.t,lg:c.lg,c:c.c,pub:c.pub}};
-window.clTabSet=t=>{CL.tab=t;CL.msg='';if(t==='set')loadForm();R2()};
+window.clTabSet=t=>{CL.tab=t;CL.msg='';if(t==='set')loadForm();if(t==='chat')try{chatSeen()}catch(x){}R2()};
 /* --- guerra --- */
 window.clChallenge=id=>{const c=CL.my,o=(CL.list||[]).find(x=>x.id===id);if(!c||!o||!can('war')||CL.war)return;const fs=nextWar(),fe=fs+4*864e5-1;run(async()=>{const r=F().doc(F().collection(DB(),'guerras'));await F().setDoc(r,{cl:[c.id,o.id],a:c.id,b:o.id,an:c.n,bn:o.n,at:c.t,bt:o.t,st:'p',fs,fe,ra:[],rb:[],sa:0,sb:0,w:{},ts:Date.now()})},'Reto enviado. El otro clan debe aceptar antes del viernes.')};
 window.clWarAns=ok=>{const w=CL.war;if(!w||!can('war'))return;run(()=>ok?F().updateDoc(wref(w.id),{st:'a'}):F().deleteDoc(wref(w.id)),ok?'¡Guerra aceptada! Elijan 7 participantes.':'Reto rechazado.')};
@@ -148,20 +148,20 @@ const warV=c=>{const w=CL.war,n=Date.now(),info='<div class="mu" style="font-siz
  warEnd();const win=w.sa>w.sb?w.an:w.sb>w.sa?w.bn:'';
  return hd+`<div style="text-align:center;font-weight:800">${win?'🏆 Ganó '+e(win)+(((w.sa>w.sb?w.a:w.b)===c.id)?' · +'+BONUS+' pts para tu clan':''):'🤝 Empate'}</div>${can('war')?`<button class="btn s" style="margin:0" onclick="clDone()">Cerrar guerra</button>`:''}</div>${tp?`<div class="cn-card"><h3>Aportes de tu clan</h3>${tp}</div>`:''}`};
 window.clDone=()=>{const w=CL.war;if(!w||!can('war'))return;run(()=>F().deleteDoc(wref(w.id)),'Guerra cerrada.')};
-const NT=[['info','🏠','Resumen'],['mem','👥','Miembros'],['war','⚔️','Guerra'],['rk','🏆','Clanes']];
-const tabs=(T,cur,fn,mark)=>`<div class="cn-tabs">${T.map(t=>`<button class="${cur===t[0]?'on':''}" onclick="${fn}('${t[0]}')"><i>${t[1]}</i>${t[2]}${mark&&mark===t[0]?'<em></em>':''}</button>`).join('')}</div>`;
+const NT=[['info','🏠','Resumen'],['mem','👥','Miembros'],['chat','💬','Chat'],['war','⚔️','Guerra'],['rk','🏆','Clanes']];
+const tabs=(T,cur,fn,mark)=>`<div class="cn-tabs">${T.map(t=>`<button class="${cur===t[0]?'on':''}" onclick="${fn}('${t[0]}')"><i>${t[1]}</i>${t[2]}${t[0]==='chat'?bdH():''}${mark&&mark===t[0]?'<em></em>':''}</button>`).join('')}</div>`;
 function clanesV(){if(!S.me)return '<div class="card">Entra para usar Clanes.</div>';const bk=`<button class="back" onclick="go('home')">${ico('back',18)} Ligas</button>`;
  if(CL.my===undefined)return bk+'<div class="card mu">Cargando clanes…</div>';const ms=CL.msg?`<div class="cn-card mu">${e(CL.msg)}</div>`:'',c=CL.my;
  if(!c){const intro=`<div class="cn-hero" style="--cc:#F97316"><h2 class="cn-nm">⚔️ Clanes</h2><div class="cn-sub">Únete a un equipo, sube de nivel votando y compite en guerras de viernes a lunes.</div><div class="cn-st"><div><b>${MAXM}</b><span>Máx. miembros</span></div><div><b>7</b><span>Niveles</span></div><div><b>7v7</b><span>Guerras</span></div></div></div><div class="cn-tip"><i>⏱️</i><div>Para que tu voto sume al clan debes pasar al menos <b>${nmt()}</b> en la votación de esa batalla.</div></div>`;
   return bk+`<div class="cn cn-wrap"><div class="cn-side">${intro}${tabs([['exp','🔎','Explorar'],['new','🛡️','Crear clan']],CL.ft,'clFt')}</div><div class="cn-main">${ms}${CL.ft==='new'?form(0):listCard()}</div></div>`}
- const T=NT.slice();if(can('desc'))T.push(['set','⚙️','Ajustes']);let b='';
+ const T=NT.filter(x=>x[0]!=='chat'||CL.cfg.chat);if(can('desc'))T.push(['set','⚙️','Ajustes']);let b='';
  if(CL.tab==='info'){const top=c.ids.slice().sort((a,b)=>(c.m[b].p||0)-(c.m[a].p||0)).slice(0,5),mx=Math.max(1,...top.map(u=>c.m[u].p||0)),mm=c.m[me()]||{},hoy=mm.dy===Math.floor(Date.now()/864e5)?(mm.dn||0):0;
   b=`<div class="cn-card"><h3>📈 Tu aporte de hoy</h3><div class="cn-bar" style="background:color-mix(in srgb,var(--tx) 12%,transparent)"><i style="width:${Math.min(100,hoy/CAP*100)}%"></i></div><div class="mu" style="font-size:12.5px">${hoy} de ${CAP} votos que suman hoy · total aportado: ${mm.p||0} pts</div></div><div class="cn-tip"><i>⏱️</i><div>Cada voto suma ${PTS} puntos al clan <b>solo si pasaste ${nmt()}</b> en la votación de esa batalla. Si votas más rápido, el voto se guarda pero no cuenta para el clan.</div></div><div class="cn-card"><h3>🏅 Los que más aportan</h3>${top.map((u,i)=>`<div class="cn-mr" style="--rc:${cc(c.c)}"><div class="cn-av" style="background:${cc(c.c)}">${i+1}</div><div><b>${e(c.m[u].u)}</b><div class="cn-mb"><i style="width:${Math.round((c.m[u].p||0)/mx*100)}%"></i></div><div class="mu" style="font-size:12px;margin-top:4px">${c.m[u].p||0} pts</div></div></div>`).join('')}</div><button class="btn s" style="margin:0" onclick="clLeave()">Salir del clan</button>`}
  else if(CL.tab==='mem')b=reqs(c)+`<div class="cn-card"><h3>👥 Miembros ${c.ids.length}/${MAXM}</h3><div class="cn-list">${members(c)}</div></div>`;
- else if(CL.tab==='war')b=warV(c);else if(CL.tab==='rk')b=listCard();else b=form(1);
+ else if(CL.tab==='chat'&&CL.cfg.chat)b=chatV(c);else if(CL.tab==='war')b=warV(c);else if(CL.tab==='rk')b=listCard();else b=form(1);
  return bk+`<div class="cn cn-wrap" style="--cc:${cc(c.c)}"><div class="cn-side">${hero(c)}${tabs(T,CL.tab,'clTabSet',can('acc')&&Object.keys(c.req||{}).length?'mem':'')}</div><div class="cn-main">${ms}${b}</div></div>`}
 VIEW.clanes=clanesV;
-const clCard=()=>{if(!S.me)return '';const c=CL.my;return `<button class="clcard" ${c?`style="--cc:${cc(c.c)}"`:''} onclick="go('clanes')">${c?emb(c,30,1):'<span style="font-size:40px">⚔️</span>'}<span style="flex:1;min-width:0"><b>${c?e(c.n):'Clanes'}</b><small>${c?'Nivel '+lvl(c.pts||0)+' · '+c.ids.length+'/'+MAXM+' miembros · '+(c.pts||0)+' pts':'Crea tu clan o únete a uno · guerras y niveles'}</small></span><span style="font-size:22px">›</span></button>`};
+const clCard=()=>{if(!S.me)return '';const c=CL.my;return `<button class="clcard" ${c?`style="--cc:${cc(c.c)}"`:''} onclick="go('clanes')">${c?emb(c,30,1):'<span style="font-size:40px">⚔️</span>'}<span style="flex:1;min-width:0"><b>${c?e(c.n):'Clanes'}</b><small>${c?'Nivel '+lvl(c.pts||0)+' · '+c.ids.length+'/'+MAXM+' miembros · '+(c.pts||0)+' pts':'Crea tu clan o únete a uno · guerras y niveles'}</small></span>${c?bdH():''}<span style="font-size:22px">›</span></button>`};
 {const _h=VIEW.home;VIEW.home=function(){const h=_h.apply(this,arguments);try{const mk='<div class="sec"><span>Ligas</span>';if(!h.includes(mk))return h;return h.replace(mk,'<div class="sec"><span>⚔️ Clanes</span></div>'+clCard()+mk)}catch(x){return h}}}
 /* --- tarjeta en Ligas (por DOM, funciona aunque la portada cambie) --- */
 function inject(){try{if(!S.me||S.v!=='home'||CL.my===undefined||document.querySelector('.clcard'))return;const hs=[...document.querySelectorAll('.sec')].filter(x=>/^\s*ligas\b/i.test(x.textContent||''));const h=hs[0];if(!h)return;h.insertAdjacentHTML('beforebegin','<div class="sec"><span>⚔️ Clanes</span></div>'+clCard())}catch(x){}}
@@ -173,7 +173,50 @@ function show(){if(!box){box=document.createElement('div');box.id='clbox';box.st
 function end(){st=-1;if(box)box.remove();box=null;document.querySelectorAll('.tutp').forEach(x=>x.classList.remove('tutp'));try{localStorage.setItem(K(),1)}catch(x){}}
 document.addEventListener('click',ev=>{if(st<0||!box)return;if(ev.target.closest('#clbox [data-cs]')){ev.stopPropagation();end();return}const n=ev.target.closest('#clbox [data-cn]');if(n){ev.stopPropagation();st++;if(st>=T.length)return end();show()}},true);
 {const _g=go;go=function(v){_g.apply(this,arguments);if(v==='clanes')load();if(st===1&&v==='clanes'){st=2;setTimeout(show,350)}}}
-let seenAt=0;setInterval(()=>{const m=me(),busy=document.getElementById('msgov')||document.getElementById('lgov')||document.getElementById('alov');if(box)box.style.display=busy?'none':'';if(m&&S._lgSeen&&!seenAt)seenAt=Date.now();if(m&&CL.uid!==m&&typeof FB!=='undefined'&&FB&&FB.db){CL.my=undefined;load()}if(m&&st===-2&&!dn()&&dd()&&S.v==='home'&&!document.getElementById('tutbox')&&!busy&&seenAt&&Date.now()-seenAt>1500&&CL.my!==undefined){st=0;show()}},1500);
+let seenAt=0;setInterval(()=>{try{chatSync();chatTick()}catch(x){}const m=me(),busy=document.getElementById('msgov')||document.getElementById('lgov')||document.getElementById('alov');if(box)box.style.display=busy?'none':'';if(m&&S._lgSeen&&!seenAt)seenAt=Date.now();if(m&&CL.uid!==m&&typeof FB!=='undefined'&&FB&&FB.db){CL.my=undefined;load()}if(m&&st===-2&&!dn()&&dd()&&S.v==='home'&&!document.getElementById('tutbox')&&!busy&&seenAt&&Date.now()-seenAt>1500&&CL.my!==undefined){st=0;show()}},1500);
+
+/* ===== Chat del clan: todos los miembros escriben; contador de mensajes nuevos junto a «Chat» ===== */
+const seenK=()=>'clchat_'+(me()||'x')+'_'+(CL.chat.id||'');
+const getSeen=()=>{try{const v=localStorage.getItem(seenK());return v===null?null:+v}catch(x){return 0}};
+const setSeen=v=>{try{localStorage.setItem(seenK(),String(v))}catch(x){}};
+const chatOpen=()=>S.v==='clanes'&&CL.tab==='chat'&&!document.hidden;
+function unread(){const ch=CL.chat,s=getSeen();if(s===null||!ch.id)return 0;return ch.msgs.filter(m=>m.u!==me()&&(+m.ts||0)>s).length}
+function bdH(){const n=unread();return `<b class="cn-bd" data-clbd style="${n?'':'display:none'}">${n>99?'99+':n}</b>`}
+function badge(){const n=unread();document.querySelectorAll('[data-clbd]').forEach(b=>{b.textContent=n>99?'99+':n;b.style.display=n?'':'none'})}
+function chatSeen(){const ch=CL.chat;if(!ch.id)return;const l=ch.msgs.length?Math.max(...ch.msgs.map(m=>+m.ts||0)):0;setSeen(Math.max(l,getSeen()||0));badge()}
+function chatTick(){const el=document.getElementById('clmsgs');if(el&&!el.dataset.s&&CL.chat.ok){el.scrollTop=el.scrollHeight;el.dataset.s='1'}if(chatOpen()&&CL.chat.ok)chatSeen()}
+const fmtT=ts=>{const d=new Date(+ts||0),z=n=>String(n).padStart(2,'0'),h=z(d.getHours())+':'+z(d.getMinutes());return new Date().toDateString()===d.toDateString()?h:z(d.getDate())+'/'+z(d.getMonth()+1)+' '+h};
+function msgsH(){const ch=CL.chat,c=CL.my;if(!c)return '';if(!ch.ok)return '<div class="mu" style="text-align:center;padding:30px 0">Cargando chat…</div>';
+ if(!ch.msgs.length)return '<div class="mu" style="text-align:center;padding:30px 0">Aún no hay mensajes. ¡Escribe el primero! 👋</div>';
+ const mod=role()==='l'||role()==='c';
+ return ch.msgs.map(m=>{const mine=m.u===me(),r=(c.m&&c.m[m.u]&&c.m[m.u].r)||m.r,del=mine||mod;
+  return `<div class="cn-m${mine?' me':''}" style="--rc:${RCOL[r]||'#94A3B8'}">${mine?'':`<b>${e(m.n||'?')}<span class="cn-rl">${RK[r]||''}</span></b>`}${e(m.t)}<small>${fmtT(m.ts)}${del?` · <a onclick="clChatDel('${m.id}')">borrar</a>`:''}</small></div>`}).join('')}
+function chatV(c){const ch=CL.chat;
+ if(ch.err)return '<div class="cn-card"><h3>💬 Chat del clan</h3><div class="mu">No se pudo abrir el chat. Falta publicar las reglas de Firebase para el chat de clanes.</div></div>';
+ return `<div class="cn-card cn-chat"><h3>💬 Chat del clan <span class="mu" style="font-size:12px;font-weight:600">· ${c.ids.length} miembros pueden escribir</span></h3><div class="cn-msgs" id="clmsgs">${msgsH()}</div><div class="cn-cin"><input id="clin" class="alq" maxlength="${CL.cfg.chatLen}" placeholder="Escribe al clan…" autocomplete="off" value="${e(ch.txt)}" oninput="CL.chat.txt=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();clChatSend()}"><button class="btn" onclick="clChatSend()" aria-label="Enviar">➤</button></div></div>`}
+window.clChatSend=async()=>{const ch=CL.chat,c=CL.my,m=me();if(!c||!m||ch.busy||!CL.cfg.chat)return;const x=String(ch.txt||'').trim().slice(0,CL.cfg.chatLen);if(!x)return;
+ if(Date.now()-ch.last<1500){toast('Espera un momento antes de enviar otro mensaje.');return}
+ ch.busy=1;ch.last=Date.now();const keep=ch.txt;
+ try{await F().setDoc(F().doc(F().collection(DB(),'clanes',c.id,'chat')),{u:m,n:nm(),t:x,r:role(),ts:Date.now()});ch.txt='';const i=document.getElementById('clin');if(i){i.value='';i.focus()}}
+ catch(er){toast(/permission/i.test(er.code||er.message)?'Falta publicar las reglas de Firebase para el chat del clan.':'No se pudo enviar el mensaje.');ch.txt=keep}
+ ch.busy=0};
+window.clChatDel=async id=>{const c=CL.my;if(!c||!confirm('¿Borrar este mensaje?'))return;try{await F().deleteDoc(F().doc(DB(),'clanes',c.id,'chat',id))}catch(er){toast('No se pudo borrar el mensaje.')}};
+function chatStop(){const ch=CL.chat;if(ch.un){try{ch.un()}catch(x){}}ch.un=null;ch.id='';ch.msgs=[];ch.ok=0;ch.err=0;badge()}
+function chatSync(){const ch=CL.chat,id=CL.my&&CL.my.id;
+ if(!id||!me()||!CL.cfg.chat||typeof FB==='undefined'||!FB||!FB.db){if(ch.id||ch.un)chatStop();return}
+ if(ch.id===id&&ch.un)return;if(ch.un||ch.id)chatStop();
+ ch.id=id;if(getSeen()===null)setSeen(Date.now());
+ try{ch.un=F().onSnapshot(F().query(F().collection(DB(),'clanes',id,'chat'),F().orderBy('ts','desc'),F().limit(50)),sn=>{const first=!ch.ok;ch.msgs=sn.docs.map(d=>({id:d.id,...d.data()})).reverse();ch.ok=1;ch.err=0;
+   if(chatOpen()){chatSeen();const el=document.getElementById('clmsgs');if(el){const nb=el.scrollHeight-el.scrollTop-el.clientHeight<90;el.innerHTML=msgsH();if(nb||first)el.scrollTop=el.scrollHeight}else if(S.v==='clanes')R2()}else badge()},
+  er=>{ch.err=1;ch.ok=0;if(S.v==='clanes'&&CL.tab==='chat')R2()})}catch(x){ch.err=1}}
+{const st=document.createElement('style');st.textContent=`.cn-bd{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#EF4444;color:#fff;font:900 11px/20px inherit;font-family:inherit;text-align:center;box-shadow:0 0 0 2px var(--cd),0 0 12px #EF4444aa;animation:cnbd 1.6s ease-in-out infinite}.clcard .cn-bd{margin-left:auto}
+@keyframes cnbd{50%{transform:scale(1.18)}}
+.cn-chat h3{margin:0 0 10px}.cn-msgs{display:flex;flex-direction:column;gap:8px;height:min(56vh,480px);overflow-y:auto;padding:4px 2px;scrollbar-width:thin}
+.cn-m{max-width:82%;align-self:flex-start;padding:8px 12px;border-radius:16px 16px 16px 4px;background:color-mix(in srgb,var(--tx) 9%,var(--cd));font-size:14px;line-height:1.35;word-break:break-word}
+.cn-m.me{align-self:flex-end;border-radius:16px 16px 4px 16px;background:color-mix(in srgb,var(--cc) 40%,var(--cd))}
+.cn-m b{display:block;font-size:12px;margin-bottom:2px;color:var(--rc)}.cn-rl{font-weight:600;opacity:.7;margin-left:6px;font-size:10.5px}
+.cn-m small{display:block;font-size:10.5px;opacity:.6;margin-top:3px;text-align:right}.cn-m small a{text-decoration:underline;cursor:pointer}
+.cn-cin{display:flex;gap:8px;margin-top:10px;align-items:center}.cn-cin input{flex:1;min-width:0;margin:0}.cn-cin .btn{margin:0;width:auto;padding:12px 18px}`;document.head.appendChild(st)}
 
 /* ===== Admin > Clan: ajustes del sistema + lista de clanes ===== */
 const isAd=()=>{try{return !!isAdmin()}catch(x){return false}};
@@ -182,7 +225,7 @@ window.clAdmDirty=()=>{CL.admDirty=1};
 window.clCfgSave=async(reset)=>{if(!isAd())return;const g=i=>{const x=document.getElementById(i);return x?x.value:''};
  let c;if(reset){c={...CCD,th:CCD.th.slice()}}else{const th=[0].concat(g('cla_th').split(',').map(z=>Math.floor(+z.trim()||0)));
   if(th.length!==7||th.some((z,i)=>i&&z<=th[i-1])){CL.admMsg='Pon 6 números crecientes separados por coma (niveles 2 al 7).';R2();return}
-  c={on:+g('cla_on')?1:0,pts:Math.max(0,Math.floor(+g('cla_pts')||0)),cap:Math.max(1,Math.floor(+g('cla_cap')||1)),need:Math.max(0,Math.round((parseFloat(g('cla_need'))||0)*60)),maxm:Math.max(2,Math.floor(+g('cla_max')||2)),bonus:Math.max(0,Math.floor(+g('cla_bon')||0)),th}}
+  c={on:+g('cla_on')?1:0,pts:Math.max(0,Math.floor(+g('cla_pts')||0)),cap:Math.max(1,Math.floor(+g('cla_cap')||1)),need:Math.max(0,Math.round((parseFloat(g('cla_need'))||0)*60)),maxm:Math.max(2,Math.floor(+g('cla_max')||2)),bonus:Math.max(0,Math.floor(+g('cla_bon')||0)),chat:+g('cla_chat')?1:0,chatLen:Math.max(20,Math.floor(+g('cla_clen')||200)),th}}
  CL.admMsg='Guardando…';R2();
  try{await F().setDoc(F().doc(DB(),'config','clanes'),{cfg:JSON.stringify(c),ts:Date.now(),by:me()},{merge:true});cfgApply(c);CL.admDirty=0;CL.admMsg=reset?'✓ Valores originales restaurados.':'✓ Guardado. Ya lo ven todos los usuarios.'}
  catch(x){CL.admMsg='Error: '+(/permission/i.test(x.code||x.message)?'sin permiso. Publica las reglas de Firestore para config/clanes.':(x.message||'no se pudo guardar'))}
@@ -204,6 +247,8 @@ function clAdmV(){const c=CL.cfg,sl=CL.admList;
  ${lbl('Minutos en la votación para que cuente','0 = cuenta enseguida. Se aceptan decimales (ej. 1.5).')}<input id="cla_need" class="alq" type="number" min="0" step="0.5" value="${MINS()}" oninput="clAdmDirty()">
  ${lbl('Máximo de miembros por clan','')}<input id="cla_max" class="alq" type="number" min="2" value="${c.maxm}" oninput="clAdmDirty()">
  ${lbl('Puntos de bono por ganar una guerra','')}<input id="cla_bon" class="alq" type="number" min="0" value="${c.bonus}" oninput="clAdmDirty()">
+${lbl('Chat del clan activado','Si lo pausas, la pestaña Chat desaparece para todos.')}<select id="cla_chat" class="alq" oninput="clAdmDirty()"><option value="1" ${c.chat?'selected':''}>Sí</option><option value="0" ${c.chat?'':'selected'}>No (pausar)</option></select>
+ ${lbl('Máximo de letras por mensaje del chat','')}<input id="cla_clen" class="alq" type="number" min="20" value="${c.chatLen}" oninput="clAdmDirty()">
  ${lbl('Puntos necesarios para los niveles 2 al 7','6 números crecientes separados por coma.')}<input id="cla_th" class="alq" value="${c.th.slice(1).join(',')}" oninput="clAdmDirty()">
  <button class="btn" onclick="clCfgSave()">Guardar clanes</button><button class="btn s" onclick="if(confirm('¿Volver a los valores originales?'))clCfgSave(1)">Restaurar valores originales</button><div class="mu">${e(CL.admMsg||'')}</div>
  <div class="mu" style="font-size:11.5px;margin-top:6px">Nota: las reglas de Firestore también limitan cuántos puntos puede sumar un voto. Si subes mucho los puntos y falla, hay que ampliar ese límite en las reglas.</div></div>

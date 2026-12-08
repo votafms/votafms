@@ -2144,7 +2144,7 @@ const LGA=()=>L.concat([LEGS]);
 const cdYears=lg=>lg==='lgd'?['2023']:Object.keys(CD_T).sort();
 {const _lf=L.find;L.find=function(f){return _lf.call(this,f)||(f(LEGS)?LEGS:undefined)}}
 window.LEGP=[];
-{const _ca=cartasApply;cartasApply=function(){_ca();for(let i=ALBP.length-1;i>=0;i--)if(ALBP[i].lg==='lgd')ALBP.splice(i,1);window.LEGP=ALB.filter(c=>c.lg==='lgd'&&!c.x);if(S.v==='tienda')try{R()}catch(e){}}}
+{const _ca=cartasApply;cartasApply=function(){_ca();/* las cartas con precio de tienda (ej. Jaze a 3000) solo se consiguen comprándolas: nunca salen en sobres */for(let i=ALBP.length-1;i>=0;i--)if(ALBP[i].lg==='lgd'||ALBP[i].sp>0)ALBP.splice(i,1);window.LEGP=ALB.filter(c=>c.lg==='lgd'&&!c.x&&!(c.sp>0));if(S.v==='tienda')try{R()}catch(e){}}}
 function legTile(){const P=window.LEGP||[];if(!P.length||!S.me)return '';const bal=coinBal(),ok=bal>=LEG_P,ok10=bal>=LEG_P*10;
  return `<div class="alt"><div class="alth"><div class="altp" style="background:linear-gradient(145deg,${LEGS.c},${LEGS.c2});display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="${LOGO.lgd}" alt="FMS Legends" style="width:46px;height:auto;background:#fff;border-radius:6px;padding:3px"></div><div class="alti"><b>Sobre FMS Legends</b><div class="mu">1 carta al azar de FMS Legends 2023.</div></div></div><div class="albb"><button class="shbuy alby${ok?'':' no'}" ${ok?'onclick="legBuyN(1)"':'disabled'}>${ok?`Abrir 1 · <i class="coin"></i>${LEG_P}`:`Te faltan ${LEG_P-bal}`}</button><button class="shbuy alby${ok10?'':' no'}" ${ok10?'onclick="legBuyN(10)"':'disabled'}>${ok10?`Abrir 10 · <i class="coin"></i>${LEG_P*10}`:`10 sobres · ${LEG_P*10}`}</button></div></div>`}
 {const _at=albTile;albTile=function(){return _at()+legTile()}}
@@ -2155,8 +2155,8 @@ async function legBuyN(n){if(!S.me||S.albBusy)return;const P=window.LEGP||[];if(
 function legFixBtn(id,n){const el=document.getElementById(id),b=el&&el.querySelector('.alact .btn.s');if(!b)return;b.disabled=coinBal()<LEG_P*n;b.setAttribute('onclick',"document.getElementById('"+id+"').remove();legBuyN("+n+")");b.innerHTML=(n===1?'Abrir otro':'Abrir 10 más')+' · <i class="coin"></i>'+(LEG_P*n)}
 {const _ar=albReveal;albReveal=function(c,n){_ar(c,n);if(c&&c.lg==='lgd')legFixBtn('alov',1)};const _a10=albReveal10;albReveal10=function(g,al){_a10(g,al);if(g&&g[0]&&g[0].c.lg==='lgd')legFixBtn('al10',10)}}
 </script>
-<script src="mejoras.js?v=3"></script>
-<script src="clanes.js?v=6"></script>
+<script src="mejoras.js?v=4"></script>
+<script src="clanes.js?v=7"></script>
 </body></html>
 
 
