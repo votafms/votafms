@@ -10058,7 +10058,7 @@ try{SFX.coin()}catch(x){}setTimeout(()=>{if(h.firstChild&&h.firstChild.className
 async function sync(){try{const d=await F().getDoc(F().doc(DB(),'config','duos'));if(d.exists())D.cfg={...DEF,...JSON.parse(d.data().cfg||'{}')}}catch(x){}}
 async function load(){if(!me()||typeof FB==='undefined'||!FB||!FB.fm)return;try{const q=await F().getDocs(F().query(F().collection(DB(),'duos'),F().where('m','array-contains',me())));
 D.list=q.docs.map(d=>({id:d.id,...d.data()}));const inc=D.list.filter(x=>x.st==='p'&&x.to===me()).length;
-if(inc>D.inc.length&&!D.quiet)toast('💌 Tienes una invitación de Dúo');D.inc=D.list.filter(x=>x.st==='p'&&x.to===me());if(S.v==='duos'||(S.friendsOpen&&S.frTab==='inv'))R()}catch(x){}}
+if(inc>D.inc.length&&!D.quiet)toast('💌 Tienes una invitación de Dúo');D.inc=D.list.filter(x=>x.st==='p'&&x.to===me());try{streakHeal()}catch(z){}if(S.v==='duos'||(S.friendsOpen&&S.frTab==='inv'))R()}catch(x){}}
 async function rank(){try{const f=D.rkT==='wk'?'wk':'xp',q=await F().getDocs(F().query(F().collection(DB(),'duos'),F().orderBy(f,'desc'),F().limit(30)));
 D.rk=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.st==='a'&&(f==='xp'||x.wkId===wkId())).slice(0,10);R()}catch(x){D.rk=[];R()}}
 const mine=u=>D.list.find(x=>x.m.includes(u)&&me()&&x.m.includes(me())&&x.m.length===2);
@@ -10092,12 +10092,50 @@ window.duoEnd=async id=>{const x=D.list.find(z=>z.id===id);if(!x||D.busy)return;
 if(!confirm('¿Cancelar tu Dúo con @'+o.n+'?\n\nSe pierden el nivel y el XP de este Dúo, para los dos. Las monedas que ya reclamaste no se tocan. Para formar otro tendrás que usar una invitación nueva.'))return;
 D.busy=1;try{await F().deleteDoc(F().doc(DB(),'duos',id));try{await B.addNotif({to:o.u,from:me(),fromName:S.me.u||'',text:'💔 @'+(S.me.u||'')+' canceló el Dúo contigo.',ts:Date.now(),read:false,type:'duo'})}catch(z){}D.open=null;D.pv=null;await load();toast('Dúo cancelado')}catch(z){toast('No se pudo cancelar el Dúo')}D.busy=0;R()};
 /* --- progreso: cada ronda de duelo que los dos votan suma XP de dúo --- */
-const _av=B.addVote;B.addVote=async function(){const r=await _av.apply(this,arguments);try{vote()}catch(x){}return r};
+const _av=B.addVote;B.addVote=async function(){const r=await _av.apply(this,arguments);try{vote()}catch(x){}try{streakVote()}catch(x){}return r};
+const _uv=B.updateVote;if(_uv)B.updateVote=async function(){const r=await _uv.apply(this,arguments);try{streakVote()}catch(x){}return r};
 async function vote(){const U=S.dul;if(!U||!U.live||!U.d||!S.me||C().on===0)return;const d=U.d,m=me(),key=(U.code||'')+'|'+(d.rd||1);
 for(const p of duPlayers(d)){const u=p.uid;if(u===m)continue;const x=D.list.find(z=>z.st==='a'&&z.m.includes(u));if(!x)continue;
 const ref=F().doc(DB(),'duos',x.id),s=await F().getDoc(ref);if(!s.exists())continue;const z=s.data();if((z.k||{})[m]===key)continue;
 const pt={k:{[m]:key}};if((z.k||{})[u]===key){const w=wkId(),X=+C().xpDuel||25;pt.xp=(+z.xp||0)+X;pt.wk=(z.wkId===w?(+z.wk||0):0)+X;pt.wkId=w;pt.n=(+z.n||0)+1}
 await F().setDoc(ref,pt,{merge:true});if(pt.xp)toast('🤝 +'+(+C().xpDuel||25)+' XP de Dúo con @'+(p.n||''))}load()}
+
+/* ===== RACHA DE AMISTAD: los dos deben votar (cualquier batalla) cada día o se pierde ===== */
+const DAY_OFF_H=5; /* el día cambia a las 05:00 UTC (medianoche Colombia/Perú, 2 a. m. Argentina/Chile). Cambia este número si quieres otra hora */
+const dayN=()=>Math.floor((Date.now()-DAY_OFF_H*36e5)/864e5);
+function skInfo(x){const d=dayN(),m=me(),o=oth(x).u,ld=x.ld||{},a=ld[m]===d,b=ld[o]===d,sd=+x.sd||0,sk=+x.sk||0;
+let n=0,done=false,alive=false;
+if(a&&b){done=true;alive=true;n=sd===d?sk:(sd===d-1?sk+1:1)}
+else if(sd===d&&sk>0){done=true;alive=true;n=sk}
+else if(sd===d-1&&sk>0){alive=true;n=sk}
+return {d,a,b,done,alive,n,was:sk,best:Math.max(+x.bs||0,sk,n)}}
+function leftTxt(){const ms=Math.max(0,(dayN()+1)*864e5+DAY_OFF_H*36e5-Date.now()),h=Math.floor(ms/36e5),mi=Math.floor(ms%36e5/6e4);return h+' h '+mi+' min'}
+async function streakSync(id){const ref=F().doc(DB(),'duos',id),sn=await F().getDoc(ref);if(!sn.exists())return;const z=sn.data(),d=dayN(),ld=z.ld||{};
+if(z.st!=='a'||!(z.m||[]).every(u=>ld[u]===d)||(+z.sd||0)===d)return;
+const sk=((+z.sd||0)===d-1)?(+z.sk||0)+1:1;await F().setDoc(ref,{sk,sd:d,bs:Math.max(+z.bs||0,sk)},{merge:true})}
+async function streakVote(){const m=me(),d=dayN();if(!m||C().on===0||typeof FB==='undefined'||!FB||!FB.fm)return;let ch=0;
+for(const x of D.list.filter(z=>z.st==='a')){if((x.ld||{})[m]===d)continue;
+try{await F().setDoc(F().doc(DB(),'duos',x.id),{ld:{[m]:d}},{merge:true});x.ld={...(x.ld||{}),[m]:d};ch=1;await streakSync(x.id)}catch(z){}}
+if(ch)load()}
+const healT=new Set();
+function streakHeal(){const d=dayN();D.list.forEach(z=>{if(z.st!=='a')return;const ld=z.ld||{};if(!(z.m||[]).every(u=>ld[u]===d)||(+z.sd||0)===d)return;const k=z.id+'|'+d;if(healT.has(k))return;healT.add(k);streakSync(z.id).then(()=>load()).catch(()=>{})})}
+let _hk=0;
+function heartSvg(stt,n,f,sc){const k='h'+(++_hk),ok=stt==='ok',rk=stt==='risk',ls=!ok&&!rk,
+h1=ls?'#A3AFC2':rk?'#FB7185':'#FF6B97',h2=ls?'#475569':rk?'#BE123C':'#E11D48',fs=n>=100?27:n>=10?37:46,tc=ls?'#64748B':rk?'#BE123C':'#E11D48',s=Math.min(sc||1,1.08)*1.1;
+const gr=`<defs><linearGradient id="g${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${h1}"/><stop offset="1" stop-color="${h2}"/></linearGradient><linearGradient id="f${k}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${f[0]}"/><stop offset="1" stop-color="${f[1]}"/></linearGradient></defs>`;
+const flame=ls?`<path class="dsk-sm" d="M100 38q-16-14 0-28q16-14 0-30" fill="none" stroke="#94A3B8" stroke-width="7" stroke-linecap="round" opacity=".55"/>`:`<g transform="translate(0 -8) translate(100 52) scale(${s}) translate(-100 -52)"><g class="dsk-fl"><path d="M100 -40C121 -14 135 2 135 24C135 44 120 57 100 57C80 57 65 44 65 24C65 2 79 -14 100 -40Z" fill="url(#f${k})"/><path d="M100 2C110 14 117 22 117 33C117 43 110 50 100 50C90 50 83 43 83 33C83 22 90 14 100 2Z" fill="#fff" opacity=".6"/></g></g>`;
+const face=ok?`<ellipse cx="73" cy="76" rx="12" ry="14" fill="#fff"/><ellipse cx="127" cy="76" rx="12" ry="14" fill="#fff"/><circle cx="75" cy="79" r="7" fill="#3B0A1D"/><circle cx="125" cy="79" r="7" fill="#3B0A1D"/><circle cx="78" cy="75" r="2.6" fill="#fff"/><circle cx="128" cy="75" r="2.6" fill="#fff"/><path d="M84 101Q100 120 116 101Q100 106 84 101Z" fill="#7F1D3B" stroke="#7F1D3B" stroke-width="4" stroke-linejoin="round"/><ellipse cx="54" cy="98" rx="10" ry="6" fill="#FFB3C7" opacity=".85"/><ellipse cx="146" cy="98" rx="10" ry="6" fill="#FFB3C7" opacity=".85"/>`
+:rk?`<ellipse cx="73" cy="78" rx="12" ry="14" fill="#fff"/><ellipse cx="127" cy="78" rx="12" ry="14" fill="#fff"/><circle cx="73" cy="82" r="6.5" fill="#3B0A1D"/><circle cx="127" cy="82" r="6.5" fill="#3B0A1D"/><path d="M58 67L86 58M142 67L114 58" stroke="#7F1D3B" stroke-width="4.5" stroke-linecap="round"/><path d="M88 108Q94 101 100 108Q106 115 112 108" fill="none" stroke="#7F1D3B" stroke-width="5" stroke-linecap="round"/><path d="M160 60q8 12 0 18q-8-6 0-18z" fill="#7DD3FC"/><ellipse cx="54" cy="100" rx="9" ry="5.5" fill="#FFB3C7" opacity=".6"/><ellipse cx="146" cy="100" rx="9" ry="5.5" fill="#FFB3C7" opacity=".6"/>`
+:`<path d="M60 80Q73 92 86 80M114 80Q127 92 140 80" fill="none" stroke="#1F2937" stroke-width="5" stroke-linecap="round"/><path d="M73 90q-5 12 0 17q5-5 0-17zM127 90q-5 12 0 17q5-5 0-17z" fill="#7DD3FC"/><path d="M88 110Q100 98 112 110" fill="none" stroke="#1F2937" stroke-width="5" stroke-linecap="round"/>`;
+const spark=ok?`<path class="dsk-tw" d="M26 6l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="${f[1]}"/><path class="dsk-tw" style="animation-delay:.6s" d="M178 30l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" fill="#fff"/><path class="dsk-tw" style="animation-delay:1.1s" d="M190 118l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z" fill="${f[1]}"/>`:'';
+return `<svg class="dsk-svg" viewBox="0 -68 200 268" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${gr}${flame}<g class="dsk-bt"><path d="M100 180C42 136 10 98 10 64C10 36 33 15 60 15C78 15 92 25 100 41C108 25 122 15 140 15C167 15 190 36 190 64C190 98 158 136 100 180Z" fill="url(#g${k})" stroke="#fff" stroke-opacity=".4" stroke-width="3.5"/><ellipse cx="55" cy="46" rx="21" ry="11" transform="rotate(-34 55 46)" fill="#fff" opacity=".35"/>${face}<circle cx="100" cy="153" r="31" fill="#fff" stroke="url(#f${k})" stroke-width="6"/><text x="100" y="${153+fs*.36}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${tc}" font-family="Impact,Arial Black,sans-serif">${n}</text></g>${spark}</svg>`}
+function skH(x,o){const k=skInfo(x),stt=k.done?'ok':k.alive?'risk':'lost',t=stkTier(k.n),f=k.alive?t.f:['#94A3B8','#CBD5E1'];
+let msg;
+if(k.done)msg='¡Hoy los dos votaron! Vuelvan mañana para mantener la racha.';
+else if(k.alive)msg=k.a?'Ya votaste hoy. Falta @'+e(o.n)+' para salvar la racha.':(k.b?'@'+e(o.n)+' ya votó. ¡Te toca votar a ti!':'Hoy no ha votado ninguno. ¡Voten antes de que se acabe el día!');
+else msg=k.was?'💔 Perdieron su racha de '+k.was+(k.was===1?' día':' días')+'. Voten hoy los dos para empezar otra.':'Voten hoy los dos cualquier batalla para encender su racha.';
+const meta=k.alive&&!k.done?'⏳ Se reinicia en '+leftTxt():(k.best?'🏅 Mejor racha: '+k.best+(k.best===1?' día':' días'):'Solo cuenta votar batallas');
+return `<div class="dsk ${stt}" style="--f1:${f[0]};--f2:${f[1]}"><div class="dsk-glow"></div><div class="dsk-stage">${heartSvg(stt,k.n,f,t.s)}<i class="dsk-p p1">💗</i><i class="dsk-p p2">✨</i><i class="dsk-p p3">💖</i></div><div class="dsk-tt">${k.alive?'Racha de amistad':'Racha apagada'}</div><div class="dsk-sub">${msg}</div><div class="dsk-pills"><span class="${k.a?'ok':'no'}">Tú ${k.a?'✓ votaste':'· falta'}</span><span class="${k.b?'ok':'no'}">@${e(o.n)} ${k.b?'✓ votó':'· falta'}</span></div><div class="dsk-meta">${meta}</div></div>`}
 /* --- vistas --- */
 function suit(c){return `<svg viewBox="0 0 64 64" width="70" height="70"><ellipse cx="32" cy="38" rx="18" ry="17" fill="${c}"/><circle cx="32" cy="22" r="13" fill="${c}"/><path d="M19 14l-2-9 9 5zM45 14l2-9-9 5z" fill="${c}"/><circle cx="27" cy="21" r="3" fill="#fff"/><circle cx="37" cy="21" r="3" fill="#fff"/><circle cx="27" cy="22" r="1.3"/><circle cx="37" cy="22" r="1.3"/><path d="M28 28q4 3 8 0" stroke="#0008" stroke-width="2" fill="none"/><path d="M16 33q16 12 32 0v6q-16 12-32 0z" fill="#fff6"/><path d="M26 47l6 6 6-6" stroke="#FBBF24" stroke-width="3" fill="none"/></svg>`}
 function av(uid,n,x,lv){const c=lv>=9?`style="--a:${col(x,uid)}"`:'';return `<span class="duoav${lv>=9?' fr':''}" ${c}>${avX(uid,n)}</span>`}
@@ -10105,7 +10143,7 @@ function oth(x){const m=me(),u=x.m.find(z=>z!==m);return{u,n:u===x.a?x.an:x.bn}}
 function card(x){const o=oth(x),l=lvOf(x),th=C().th,lo=l?th[l-1]:0,hi=th[l]||th[th.length-1],pc=l>=10?100:Math.round(100*((+x.xp||0)-lo)/Math.max(1,hi-lo));
 if(x.st==='p')return x.to===me()?`<div class="card duoc inv"><b>💌 @${e(x.an)} te invitó a ser Dúo</b><div class="mu">Voten juntos en Duelos para desbloquear 10 recompensas.</div><div class="row" style="gap:8px;margin-top:10px"><button class="btn" style="margin:0" onclick="duoAns('${x.id}',1)">Aceptar</button><button class="btn s" style="margin:0" onclick="duoAns('${x.id}',0)">Rechazar</button></div></div>`
 :`<div class="card duoc"><b>Invitación enviada a @${e(o.n)}</b><div class="mu">Esperando que acepte…</div><button class="btn s" style="margin:10px 0 0" onclick="duoAns('${x.id}',0)">Cancelar invitación</button></div>`;
-return `<button class="card duoc" onclick="duoOpen('${x.id}')"><div class="row">${av(me(),S.me.u,x,l)}<span class="duobolt">${l>=3?'⚡':'+'}</span>${av(o.u,o.n,x,l)}<div style="flex:1;min-width:0;text-align:left"><b>@${e(o.n)}</b><div class="mu" style="margin:0">Nivel ${l}/10 · ${TIER[l]}</div></div></div><div class="duobar"><i style="width:${pc}%"></i></div><div class="mu" style="font-size:12px;margin:4px 0 0">${x.xp||0} XP · ${x.n||0} rondas juntos</div></button>`}
+return `<button class="card duoc" onclick="duoOpen('${x.id}')"><div class="row">${av(me(),S.me.u,x,l)}<span class="duobolt">${l>=3?'⚡':'+'}</span>${av(o.u,o.n,x,l)}<div style="flex:1;min-width:0;text-align:left"><b>@${e(o.n)}</b><div class="mu" style="margin:0">Nivel ${l}/10 · ${TIER[l]}</div></div></div><div class="duobar"><i style="width:${pc}%"></i></div><div class="mu" style="font-size:12px;margin:4px 0 0">${x.xp||0} XP · ${x.n||0} rondas juntos${(()=>{const k=skInfo(x);return k.alive&&k.n?' · 🔥 '+k.n+(k.done?'':' ⚠️'):''})()}</div></button>`}
 
 /* ===== vista previa ilustrada de las recompensas ===== */
 let _pu=0;
@@ -10138,7 +10176,7 @@ return `<div class="duomod" onclick="DUO.pv=null;R()"><div class="duomc" style="
 function room(x){const o=oth(x),l=lvOf(x),m=me(),cl=(x.cl&&x.cl[m])||[],th=C().th,mc=col(x,m),oc=col(x,o.u);
 const rw=RW.map((r,i)=>{const got=cl.includes(i+1),rd=l>=i+1&&!got,t=r.c?'+'+amt(r,i)+' monedas':r.n;
 return `<div class="duorw ${got?'got':rd?'rdy':'lock'}" style="--c:${RC[r.r][1]}"><div class="duopv" onclick="duoPv(${i})">${pv(i,mc,oc)}</div><div style="flex:1;min-width:0"><b>${i+1}. ${e(t)}</b><span class="duor">${RC[r.r][0]}</span><div class="mu" style="margin:0;font-size:12px">${e(r.d||'Monedas para ti, directo a tu saldo.')}</div><div class="mu" style="margin:0;font-size:11px">${th[i]} XP</div></div>${rd?`<button class="btn sm" style="margin:0" onclick="duoClaim('${x.id}',${i})">Reclamar</button>`:got?'<em>Reclamada</em>':'🔒'}</div>`}).join('');
-return `<button class="back" onclick="DUO.open=null;DUO.pv=null;R()">${ico('back',18)} Mis Dúos</button><div class="duohero${l>=7?' vip':''}"><div class="row" style="justify-content:center;gap:0">${av(m,S.me.u,x,l)}<span class="duobolt big">${l>=3?'⚡':'🤝'}</span>${av(o.u,o.n,x,l)}</div><h2>Sala de Dúo${l>=8?' 👑':''}</h2><div class="mu">Tú y @${e(o.n)} · Nivel ${l}/10 · ${TIER[l]}</div><div class="stats" style="margin-top:10px"><div class="stat"><big>${x.xp||0}</big><span>XP total</span></div><div class="stat"><big>${x.n||0}</big><span>Rondas juntos</span></div><div class="stat"><big>${x.wkId===wkId()?x.wk||0:0}</big><span>XP semanal</span></div></div>${l>=10?`<div class="row" style="justify-content:center;gap:14px;margin-top:10px"><div style="text-align:center">${suit(mc)}<div class="mu" style="margin:0">Tu traje</div></div><div style="text-align:center">${suit(oc)}<div class="mu" style="margin:0">Traje de @${e(o.n)}</div></div></div>`:''}</div>${featH(x,l,cl,th,mc,oc)}<div class="sec"><span>Recompensas</span><span>${cl.length}/10</span></div>${rw}<div class="mu" style="margin-top:10px;font-size:12px">Cada ronda de Duelo que los dos votan suma ${+C().xpDuel||25} XP. Las monedas van a tu saldo; las demás recompensas se ven en su Sala de Dúo.</div><button class="duoend" onclick="duoEnd('${x.id}')">💔 Cancelar Dúo con @${e(o.n)}</button>${D.pv!=null?modalH(x,l,cl,th,mc,oc):''}`}
+return `<button class="back" onclick="DUO.open=null;DUO.pv=null;R()">${ico('back',18)} Mis Dúos</button><div class="duohero${l>=7?' vip':''}"><div class="row" style="justify-content:center;gap:0">${av(m,S.me.u,x,l)}<span class="duobolt big">${l>=3?'⚡':'🤝'}</span>${av(o.u,o.n,x,l)}</div><h2>Sala de Dúo${l>=8?' 👑':''}</h2><div class="mu">Tú y @${e(o.n)} · Nivel ${l}/10 · ${TIER[l]}</div><div class="stats" style="margin-top:10px"><div class="stat"><big>${x.xp||0}</big><span>XP total</span></div><div class="stat"><big>${x.n||0}</big><span>Rondas juntos</span></div><div class="stat"><big>${x.wkId===wkId()?x.wk||0:0}</big><span>XP semanal</span></div></div>${l>=10?`<div class="row" style="justify-content:center;gap:14px;margin-top:10px"><div style="text-align:center">${suit(mc)}<div class="mu" style="margin:0">Tu traje</div></div><div style="text-align:center">${suit(oc)}<div class="mu" style="margin:0">Traje de @${e(o.n)}</div></div></div>`:''}</div>${skH(x,o)}${featH(x,l,cl,th,mc,oc)}<div class="sec"><span>Recompensas</span><span>${cl.length}/10</span></div>${rw}<div class="mu" style="margin-top:10px;font-size:12px">Cada ronda de Duelo que los dos votan suma ${+C().xpDuel||25} XP. Las monedas van a tu saldo; las demás recompensas se ven en su Sala de Dúo.</div><button class="duoend" onclick="duoEnd('${x.id}')">💔 Cancelar Dúo con @${e(o.n)}</button>${D.pv!=null?modalH(x,l,cl,th,mc,oc):''}`}
 function rankH(){const rows=D.rk;return `<div class="seg" style="margin:0 0 10px"><button class="${D.rkT==='wk'?'on':''}" onclick="duoRk('wk')">Semanal</button><button class="${D.rkT==='xp'?'on':''}" onclick="duoRk('xp')">Histórico</button></div>`+(rows===null?'<div class="card mu">Cargando…</div>':rows.length?rows.map((x,i)=>`<div class="card duoc"><div class="row"><b style="width:28px;font-size:18px">${['🥇','🥈','🥉'][i]||i+1}</b><div style="flex:1;min-width:0;text-align:left"><b>@${e(x.an)} + @${e(x.bn)}</b><div class="mu" style="margin:0">Nivel ${lvOf(x)} · ${TIER[lvOf(x)]}</div></div><b>${D.rkT==='wk'?x.wk||0:x.xp||0} XP</b></div></div>`).join(''):'<div class="card mu">Aún no hay dúos en este ranking.</div>')}
 function duosV(){if(!S.me)return `<div class="card">Entra para usar Dúos.</div>`;
 const x=D.open&&D.list.find(z=>z.id===D.open&&z.st==='a');if(x)return room(x);
@@ -10204,7 +10242,35 @@ const st3=document.createElement('style');st3.textContent=`.duorw.lock{opacity:1
 .duomc .big{width:190px;height:190px;margin:8px auto 6px;animation:duoFloat 3s ease-in-out infinite}.duomc .big svg{width:100%;height:100%;filter:drop-shadow(0 12px 18px color-mix(in srgb,var(--c) 55%,transparent))}
 .duomc h3{margin:6px 0 4px;font-size:21px}.duok{font-size:11px;font-weight:900;letter-spacing:.1em;color:var(--c)}
 .duox{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:0;background:#ffffff1c;color:#fff;font-size:15px}
-.duonav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:14px}.duonav button{width:44px;height:44px;border-radius:50%;border:0;background:#ffffff1c;color:#fff;font-size:22px;font-weight:900}.duonav span{font-weight:800;opacity:.8}.duoend{width:100%;margin-top:16px;padding:13px;border-radius:14px;border:1.5px solid #EF4444aa;background:transparent;color:#FCA5A5;font-weight:800;font-size:14px}`;document.head.appendChild(st3);
+.duonav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:14px}.duonav button{width:44px;height:44px;border-radius:50%;border:0;background:#ffffff1c;color:#fff;font-size:22px;font-weight:900}.duonav span{font-weight:800;opacity:.8}.duoend{width:100%;margin-top:16px;padding:13px;border-radius:14px;border:1.5px solid #EF4444aa;background:transparent;color:#FCA5A5;font-weight:800;font-size:14px}.dsk{position:relative;margin:14px 0 6px;padding:18px 14px 16px;border-radius:26px;text-align:center;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--f1) 30%,#10204a),#0a1126 72%);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--f1) 60%,transparent),0 10px 30px color-mix(in srgb,var(--f1) 22%,transparent)}
+.dsk-glow{position:absolute;left:50%;top:22px;width:250px;height:250px;margin-left:-125px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--f1) 55%,transparent),transparent 68%);animation:dskGlow 2.4s ease-in-out infinite;opacity:.55}
+.dsk.lost .dsk-glow{animation:none;opacity:.12}
+.dsk-stage{position:relative;width:226px;height:250px;margin:0 auto}
+.dsk-svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 12px 18px #0009)}
+.dsk-bt{transform-box:fill-box;transform-origin:50% 90%;animation:dskBeat 1.3s ease-in-out infinite}
+.dsk.risk .dsk-bt{animation:dskWorry 1.1s ease-in-out infinite}
+.dsk.lost .dsk-bt{animation:dskSad 3.2s ease-in-out infinite}
+.dsk-fl{transform-box:fill-box;transform-origin:50% 100%;animation:dskFlame .9s ease-in-out infinite}
+.dsk.risk .dsk-fl{animation-duration:.55s;opacity:.9}
+.dsk-sm{animation:dskSmoke 2.4s ease-in-out infinite}
+.dsk-tw{transform-box:fill-box;transform-origin:center;animation:dskTw 1.8s ease-in-out infinite}
+.dsk-p{position:absolute;bottom:70px;font-style:normal;font-size:20px;opacity:0;animation:dskFloat 3.6s ease-in infinite}
+.dsk-p.p1{left:14%}.dsk-p.p2{left:74%;animation-delay:1.2s}.dsk-p.p3{left:44%;animation-delay:2.2s}
+.dsk.risk .dsk-p,.dsk.lost .dsk-p{display:none}
+.dsk-tt{position:relative;font-size:20px;font-weight:900;margin-top:2px}
+.dsk-sub{position:relative;margin:4px auto 0;max-width:290px;font-size:13.5px;opacity:.88}
+.dsk-pills{position:relative;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.dsk-pills span{padding:6px 12px;border-radius:99px;font-size:12.5px;font-weight:800;background:#ffffff14}
+.dsk-pills span.ok{background:#22C55E33;color:#86EFAC}.dsk-pills span.no{background:#F59E0B2b;color:#FCD34D}
+.dsk-meta{position:relative;margin-top:10px;font-size:12px;opacity:.78}
+@keyframes dskBeat{0%,100%{transform:scale(1)}14%{transform:scale(1.07)}28%{transform:scale(1)}42%{transform:scale(1.05)}70%{transform:scale(1)}}
+@keyframes dskWorry{0%,100%{transform:translateX(0) scale(1)}25%{transform:translateX(-2px) scale(.99)}75%{transform:translateX(2px) scale(1.01)}}
+@keyframes dskSad{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(4px) rotate(1deg)}}
+@keyframes dskFlame{0%,100%{transform:scale(1,1) rotate(-1.5deg)}25%{transform:scale(1.06,1.13) rotate(2deg)}50%{transform:scale(.96,1.04) rotate(-2deg)}75%{transform:scale(1.04,1.1) rotate(1.5deg)}}
+@keyframes dskGlow{50%{opacity:.9;transform:scale(1.08)}}
+@keyframes dskTw{50%{opacity:.15;transform:scale(.5)}}
+@keyframes dskSmoke{50%{transform:translateY(-6px);opacity:.25}}
+@keyframes dskFloat{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-130px) scale(1.15);opacity:0}}`;document.head.appendChild(st3);
 
 sync();setInterval(sync,300000);load();{let _t=0;const _i=setInterval(()=>{if(typeof FB!=='undefined'&&FB&&FB.fm&&me()){load();sync();clearInterval(_i)}else if(++_t>40)clearInterval(_i)},1500)}setInterval(()=>{if(!document.hidden)load()},60000);
 })();
