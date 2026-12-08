@@ -10070,7 +10070,7 @@ if(mine(uid)){toast('Ya tienen un vínculo de Dúo');return}D.busy=1;
 try{const ok=await shopSave({...s,duoInv:(+s.duoInv||0)-1},'No se pudo usar la invitación.');if(!ok){D.busy=0;return}
 await F().setDoc(F().doc(DB(),'duos',dId(me(),uid)),{m:[me(),uid],a:me(),to:uid,an:S.me.u||'',bn:name||'',st:'p',xp:0,wk:0,wkId:wkId(),n:0,ts:Date.now(),cl:{}});
 try{await B.addNotif({to:uid,from:me(),fromName:S.me.u||'',text:'🤝 @'+(S.me.u||'')+' te invitó a ser Dúo. Acepta en Perfil → Mis Dúos',ts:Date.now(),read:false,type:'duo'})}catch(x){}
-fx('💌','Invitación enviada','Cuando @'+(name||'tu amigo')+' acepte, se abre su Sala de Dúo.','#3B82F6');await load()}catch(x){toast('Error al enviar')}D.busy=0;R()};
+fx('💌','Invitación enviada','Cuando @'+(name||'tu amigo')+' acepte, se abre su Sala de Dúo.','#3B82F6');await load()}catch(x){console.error('duoSend',x);let rf='';try{const s2=shopS();await shopSave({...s2,duoInv:(+s2.duoInv||0)+1},'No se pudo devolver la invitación.');rf=' · te devolví la invitación'}catch(z){}toast('Error al enviar ('+((x&&(x.code||x.message))||'desconocido')+')'+rf)}D.busy=0;R()};
 window.duoAns=async(id,ok)=>{try{if(ok){await F().updateDoc(F().doc(DB(),'duos',id),{st:'a',since:Date.now()});await load();const x=D.list.find(z=>z.id===id);D.open=id;fx('🤝','¡DÚO FORMADO!','Empiecen a votar juntos en Duelos para subir de nivel.','#22C55E')}
 else{await F().deleteDoc(F().doc(DB(),'duos',id));await load()}}catch(x){toast('No se pudo responder')}R()};
 window.duoClaim=async(id,i)=>{const x=D.list.find(z=>z.id===id);if(!x||D.busy)return;const m=me(),r=RW[i],cl=(x.cl&&x.cl[m])||[];if(cl.includes(i+1)||lvOf(x)<i+1)return;D.busy=1;
