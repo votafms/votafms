@@ -322,9 +322,10 @@ function shopScene(){const ac='var(--ac,#22c55e)',stripes=Array.from({length:8},
 @keyframes alkglow{50%{box-shadow:0 8px 30px 3px var(--rc),0 0 0 1px rgba(255,255,255,.45) inset}}
 .alk-in{position:relative;height:100%;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(170deg,var(--c1),#0b0b12 55%,var(--c2));padding:5px;gap:4px}
 .alk-in:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px);pointer-events:none}
-.alk-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:20px}
-.alk-lgi{height:20px;width:auto;max-width:34px;object-fit:contain;background:#fff;border-radius:6px;padding:2px 3px}
-.alk-rr{font:900 7px/1 inherit;letter-spacing:.07em;text-transform:uppercase;color:#0b0b12;background:linear-gradient(90deg,var(--f1),var(--rc));padding:3px 6px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.alk-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:20px;min-width:0}
+.alk-lgi{flex:0 0 auto;height:20px;width:auto;max-width:34px;object-fit:contain;background:#fff;border-radius:6px;padding:2px 3px}
+.alk-rr{font:900 7px/1 inherit;letter-spacing:.07em;text-transform:uppercase;color:#0b0b12;background:linear-gradient(90deg,var(--f1),var(--rc));padding:3px 6px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.4);flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
+.alk:not(.big) .alk-lgi{height:18px;max-width:28px}.alk:not(.big) .alk-rr{letter-spacing:.03em;padding:3px 5px}.alk.k-leg:not(.big) .alk-rr{font-size:6px;letter-spacing:.015em;padding:3px 4px}
 .alk-ph{position:relative;flex:1;min-height:0;border-radius:9px;background-size:cover;background-position:center 22%;box-shadow:0 0 0 2px rgba(255,255,255,.55),0 0 0 3px rgba(0,0,0,.5),inset 0 -26px 24px -10px rgba(0,0,0,.55);overflow:hidden}
 .alk-foil{position:absolute;inset:0;mix-blend-mode:screen;opacity:0;pointer-events:none}
 .alk.k-rar .alk-foil{opacity:.35;background:linear-gradient(115deg,transparent 35%,rgba(147,197,253,.7) 50%,transparent 65%);background-size:260% 100%;animation:alkfoil 4.5s linear infinite}
