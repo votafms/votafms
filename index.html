@@ -3267,7 +3267,7 @@ function outcomeText(v,o){const nv=voteNorm(v),d=Math.abs(nv.ta-nv.tb),nm=x=>x==
  if(o.w==null)return 'Empate';
  if(d>0)return o.k==='d'?`Ganador directo: ${nm(o.w)} por ${fmt(d)} punto${d===1?'':'s'}`:`Ganador en réplica: ${nm(o.w)} (diferencia de ${fmt(d)})`;
  return `Empate de puntos · gana la réplica: ${nm(o.w)}`}
-function commCount(vs){const seen=new Set(),us=new Set();(vs||[]).forEach(v=>{const u=v.uid||v.u||'';us.add(u);seen.add(u+'#'+[nrm(v.a),nrm(v.b)].sort().join('|'))});return seen.size+(seen.size===1?' voto':' votos')+' · '+us.size+(us.size===1?' usuario':' usuarios')}
+function commCount(vs){const seen=new Set(),us=new Set();(vs||[]).forEach(v=>{const u=v.uid||v.u||'';us.add(u);seen.add(u+'#'+[nrm(v.a),nrm(v.b)].sort().join('|')+(g20r(v)?'|R':''))});return seen.size+(seen.size===1?' voto':' votos')+' · '+us.size+(us.size===1?' usuario':' usuarios')}
 const COMUN=['es','ar','mx','cl','co','rl','wc'];
 const NAME_ALIAS={'toylokazo(jaze)':'jaze'};const al=x=>NAME_ALIAS[x]||x;
 /* Sustituciones: [suplente, titular, rivales de las batallas en las que sustituyó] */
@@ -3343,8 +3343,8 @@ function comunidadV(){
   return `<div class="clg" style="--lc:${a1}"><div class="clh"><b>${esc(l.n)}</b><span>${commCount(votes)}</span></div>${id==='wc'?wcComH(votes,l):votes.length?tablaHTML(standings(id,votes),l):'<div class="card mu">Todavía no hay votaciones en esta liga.</div>'}</div>`}).join('');
 }
 /* ===== Tablas por jornada, tabla general y MVP de cada jornada (todas las temporadas) ===== */
-function lgJors(lg,season){if(season==='2026')return CAL.filter(e=>e.i===lg).map(e=>({lab:jLabel(e),b:(e.b||[]).map(x=>{const o=batOf(e,x);return [o.a,o.b]})}));return (SEASON_JOR[lg+'|'+season]||[]).map(j=>({lab:j.lab||('Jornada '+j.n),b:(j.b||[]).map(b=>[b[0],b[1]])}))}
-function jorMap(lg,season){const m={};lgJors(lg,season).forEach((j,i)=>j.b.forEach(b=>{const k=bkey({l:lg,temp:season,a:b[0],b:b[1]});if(!(k in m))m[k]=i}));return m}
+function lgJors(lg,season){if(season==='2026')return CAL.filter(e=>e.i===lg).map(e=>({lab:jLabel(e),b:(e.b||[]).map(x=>{const o=batOf(e,x);return [o.a,o.b]})}));return (SEASON_JOR[lg+'|'+season]||[]).map(j=>({lab:j.lab||('Jornada '+j.n),b:(j.b||[]).map(b=>[b[0],b[1],null,b[3]])}))}
+function jorMap(lg,season){const m={};lgJors(lg,season).forEach((j,i)=>j.b.forEach(b=>{const k=bkey({l:lg,temp:season,a:b[0],b:b[1],lx:b[3]});if(!(k in m))m[k]=i}));return m}
 function jorUniq(votes){const seen=new Set(),out=[];(votes||[]).filter(v=>v&&!v.free).sort((x,y)=>(x.ts||0)-(y.ts||0)).forEach(v=>{const k=bkey(v);if(seen.has(k))return;seen.add(k);out.push(v)});return out}
 function jorMvp(lg,season){const votes=S.lgVotes;if(!votes)return null;const M=S._mvpC;if(M&&M.v===votes&&M.k===lg+'|'+season)return M.r;
  const map=jorMap(lg,season),J=lgJors(lg,season),per=J.map(()=>({})),has=J.map(()=>0);
@@ -3397,7 +3397,7 @@ function standingsCard(l){
  if(extra)return head+sel+extra;
  const o=ji==='all'?{}:{noTags:true,title:ttl};
  if(GRP23[l.i]&&tv==='2023')return head+sel+mv+['A','B'].map(g=>tablaHTML(standings(l.i,votes,tv,GRP23[l.i][g]),l,{title:(ttl?ttl+' · ':'')+'Grupo '+g,noTags:true})).join('');
- if(l.i==='in'&&tv==='2020'){const gk=Object.keys(GRP20),gi=Math.min(S.g20||0,gk.length-1),g=gk[gi],ks=new Set(grp20b(GRP20[g]).map(b=>bkey({l:'in',temp:'2020',a:b[0],b:b[1]})));
+ if(l.i==='in'&&tv==='2020'){const gk=Object.keys(GRP20),gi=Math.min(S.g20||0,gk.length-1),g=gk[gi],ks=new Set(grp20b(GRP20[g]).map(b=>bkey({l:'in',temp:'2020',a:b[0],b:b[1],lx:g==='R'?'res':''})));
   return head+sel+mv+`<div class="wcsel"><button onclick="g20Go(-1)" aria-label="Grupo anterior">‹</button><div class="wcg"><b>${GRP20N[g]}</b><small>${GRP20[g].join(' · ')}</small></div><button onclick="g20Go(1)" aria-label="Grupo siguiente">›</button></div><div class="wcd">${gk.map((x,i)=>`<button class="${i===gi?'on':''}" onclick="g20Set(${i})">${x}</button>`).join('')}</div>`+tablaHTML(standings('in',votes.filter(v=>ks.has(bkey(v))),tv,GRP20[g]),l,{title:(ttl?ttl+' · ':'')+GRP20N[g],noTags:true})}
  return head+sel+mv+tablaHTML(standings(l.i,votes,tv),l,o);
 }
@@ -3518,9 +3518,9 @@ function seasonLineup(lg,temp){if(temp==='2025')return LINEUP25[lg]||[];if(temp=
 function curSeason(lg){const x=S.season;const opts=SEASON_OPTS[lg]||[];return opts.some(o=>o[0]===x)?x:(opts.length?opts[0][0]:'2026')}
 function linkKey(lg,temp,a,b,x){return ((lg==='es'&&temp==='2017')?'2017|'+a+'|'+b:temp+'|'+lg+'|'+a+'|'+b)+(x?'|'+x:'')}
 function jorV(lg,season){const J=SEASON_JOR[lg+'|'+season]||[];
- const bh=(ji,bi,b)=>`<button class="bat" onclick="startSeasonBat('${lg}','${season}',${ji},${bi})"><span class="side">${esc(b[0])}</span><span class="vs">${b[2]==='apl'?'APL':b[2]===true?'EXH':'VS'}</span><span class="side r">${esc(b[1])}</span></button>${(S.myVotes||[]).some(v=>!v.free&&bkey(v)===bkey({l:lg,temp:season,a:b[0],b:b[1]}))?'<div class="sc2" style="color:var(--ac);font-weight:800">✓ Votada · toca para editar</div>':'<div style="height:8px"></div>'}`;
+ const bh=(ji,bi,b)=>`<button class="bat" onclick="startSeasonBat('${lg}','${season}',${ji},${bi})"><span class="side">${esc(b[0])}</span><span class="vs">${b[2]==='apl'?'APL':b[2]===true?'EXH':'VS'}</span><span class="side r">${esc(b[1])}</span></button>${(S.myVotes||[]).some(v=>!v.free&&bkey(v)===bkey({l:lg,temp:season,a:b[0],b:b[1],lx:b[3]}))?'<div class="sc2" style="color:var(--ac);font-weight:800">✓ Votada · toca para editar</div>':'<div style="height:8px"></div>'}`;
  return J.map((j,ji)=>{
-  const imp=j.b.length?impBtn({k:'j',lg:L.find(x=>x.i===lg)||curL(),title:j.lab||('Jornada '+j.n),sub:[seasonLabel(season,lg),j.fecha,j.ciudad].filter(Boolean).join(' · '),items:j.b.map(b=>{const mv=(S.myVotes||[]).find(v=>!v.free&&bkey(v)===bkey({l:lg,temp:season,a:b[0],b:b[1]})),r=impRes(mv,b[0]);return {a:b[0],b:b[1],tag:b[2]==='apl'?'APL':b[2]===true?'EXH':'',sa:r?r[0]:null,sb:r?r[1]:null}})},'Importar jornada'):'';
+  const imp=j.b.length?impBtn({k:'j',lg:L.find(x=>x.i===lg)||curL(),title:j.lab||('Jornada '+j.n),sub:[seasonLabel(season,lg),j.fecha,j.ciudad].filter(Boolean).join(' · '),items:j.b.map(b=>{const mv=(S.myVotes||[]).find(v=>!v.free&&bkey(v)===bkey({l:lg,temp:season,a:b[0],b:b[1],lx:b[3]})),r=impRes(mv,b[0]);return {a:b[0],b:b[1],tag:b[2]==='apl'?'APL':b[2]===true?'EXH':'',sa:r?r[0]:null,sb:r?r[1]:null}})},'Importar jornada'):'';
   const head=`<div class="sec"><span>${esc(j.lab||('Jornada '+j.n))}</span><span>${esc(j.fecha||'')}</span></div>${j.ciudad?`<div class="mu" style="margin:-4px 2px 8px">${esc(j.ciudad)}</div>`:''}${mvpLine(lg,season,ji)}`;
   if(j.g&&GRP23[lg]&&season==='2023'){
    const part=(t,f)=>{const h=j.b.map((b,bi)=>f(b)?bh(ji,bi,b):'').join('');return h?`<div class="mu" style="margin:4px 2px 8px;font-weight:800">${t}</div>${h}`:''};
@@ -3542,7 +3542,7 @@ function startScreenV(b,l){const f=S.first||0;const [a1,a2]=accentOf(l);
 function confirmFirst(){S.firstSet=true;R();window.scrollTo(0,0)}
 function startBat(ci,bi){const e=CAL[ci];const b=batOf(e,e.b[bi]);start({a:b.a,b:b.b,j:b.j,y:b.y||null})}
 function ytGo(){const m=(S.yt||'').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);if(!m){S.err='Ese link no parece de YouTube. Prueba con otro.';return R()}S.err='';start({a:S.na.trim()||'MC 1',b:S.nb.trim()||'MC 2',j:'Batalla por link',y:m[1]})}
-function start(b){const l=curL();S.bt=b;S.libre=!!b.libre;S.hf=(S.duelOn&&S.dul&&S.dul.d&&S.dul.d.hf)?1:0;S.temp=b.temp||'2026';S.first=b.first||0;S.firstSet=false;S.editId=null;S.selB=null;const exV=S.libre?null:(S.myVotes||[]).find(x=>!x.free&&bkey(x)===bkey({l:S.lg,temp:S.temp,a:b.a,b:b.b}));if(exV&&!S.duelOn)return startEdit(exV);if((S.temp==='2024'||S.temp==='2025')&&!S.libre&&S.lg!=='in'&&!S.duelOn){S.fmt24=1;S.fmt='actual'}else if(S.fmt24){S.fmt24=0;S.fmt='antigua'}S.dif=initDif();S.ri=0;S.pi=0;S.rep=null;S.rounds=fmtRounds(S.fmt||'antigua',l);S.sc=S.rounds.map(rd=>[Array(szOf(rd)).fill(null),Array(szOf(rd)).fill(null)]);S.v='vote';R();window.scrollTo(0,0)}
+function start(b){const l=curL();S.bt=b;S.libre=!!b.libre;S.hf=(S.duelOn&&S.dul&&S.dul.d&&S.dul.d.hf)?1:0;S.temp=b.temp||'2026';S.first=b.first||0;S.firstSet=false;S.editId=null;S.selB=null;const exV=S.libre?null:(S.myVotes||[]).find(x=>!x.free&&bkey(x)===bkey({l:S.lg,temp:S.temp,a:b.a,b:b.b,lx:b.lx}));if(exV&&!S.duelOn)return startEdit(exV);if((S.temp==='2024'||S.temp==='2025')&&!S.libre&&S.lg!=='in'&&!S.duelOn){S.fmt24=1;S.fmt='actual'}else if(S.fmt24){S.fmt24=0;S.fmt='antigua'}S.dif=initDif();S.ri=0;S.pi=0;S.rep=null;S.rounds=fmtRounds(S.fmt||'antigua',l);S.sc=S.rounds.map(rd=>[Array(szOf(rd)).fill(null),Array(szOf(rd)).fill(null)]);S.v='vote';R();window.scrollTo(0,0)}
 function sumR(k,m){return sum(S.sc[k][m])}
 function tot(m){return S.rounds.reduce((a,_,k)=>a+sumR(k,m),0)}
 function mainTot(m){return S.rounds.reduce((a,rd,k)=>a+(rd.rep?0:sumR(k,m)),0)}
@@ -4302,7 +4302,7 @@ function rankFromTotal(total){
    Empieza a contar desde RANK_CAP.from, así los votos anteriores conservan todos sus puntos. Editar un voto no gasta un cupo nuevo (se usa su fecha original, ts0). */
 const RANK_CAP={from:Date.parse('2026-11-17T00:00:00-04:00'),n:13};
 const rkT=v=>+(v&&(v.ts0||v.ts))||0;
-function rankUniq(votes){const seen=new Set(),out=[];(votes||[]).forEach(v=>{if(v.free)return;const k=(v.temp||'2026')+'|'+v.l+'|'+[nrm(v.a),nrm(v.b)].sort().join('|');if(seen.has(k))return;seen.add(k);out.push(v)});return out}
+function rankUniq(votes){const seen=new Set(),out=[];(votes||[]).forEach(v=>{if(v.free)return;const k=(v.temp||'2026')+'|'+v.l+'|'+[nrm(v.a),nrm(v.b)].sort().join('|')+(g20r(v)?'|R':'');if(seen.has(k))return;seen.add(k);out.push(v)});return out}
 function rankCapped(uniq){const cp=new Set();let day='',cnt=0;
  uniq.filter(v=>rkT(v)>=RANK_CAP.from).sort((a,b)=>rkT(a)-rkT(b)).forEach(v=>{const d=new Date(rkT(v)).toDateString();if(d!==day){day=d;cnt=0}if(cnt>=RANK_CAP.n)cp.add(v);else cnt++});return cp}
 function rankInfo(votes){const u=rankUniq(votes),cp=rankCapped(u);let total=0;u.forEach(v=>{if(!cp.has(v))total+=leaguePts(v.l,v.ts)});
@@ -4353,7 +4353,8 @@ function ranksSheet(){const r=rankInfo(S.myVotes||[]);
  ${tiers}
  <button class="btn s" style="margin:14px 0 0" onclick="S.ranksOpen=false;R()">Cerrar</button>
  </div></div>`}
-const bkey=v=>(v.free?'libre':v.l)+'|'+(v.temp||'2026')+'|'+[nrm(v.a),nrm(v.b)].sort().join('|');
+const g20r=v=>!!(v&&v.l==='in'&&(v.temp||'')==='2020'&&!v.free&&(v.lx==='res'||/Reservas/.test(v.j||'')));
+const bkey=v=>(v.free?'libre':v.l)+'|'+(v.temp||'2026')+'|'+[nrm(v.a),nrm(v.b)].sort().join('|')+(g20r(v)?'|R':'');
 function splitDups(list){const seen=new Set(),keep=[],dups=[];[...(list||[])].sort((a,b)=>(a.ts||0)-(b.ts||0)).forEach(v=>{if(v.free){keep.push(v);return}const k=bkey(v);if(seen.has(k)){dups.push(v)}else{seen.add(k);keep.push(v)}});keep.sort((a,b)=>(b.ts||0)-(a.ts||0));return {keep,dups}}
 async function cleanMine(){const all=await B.votesOfUser(S.me.uid);try{await duFixOld(all)}catch(e){}const r=splitDups(all);for(const d of r.dups){try{if(d.id)await B.deleteVote(d.id)}catch(e){}}syncMyRank(r.keep);return r.keep}
 /* Guarda mis puntos de rango en mi perfil (campo rp) para que el top se calcule con 1 sola consulta */
@@ -5709,7 +5710,7 @@ function duBarH(){const D=S.dul;if(!D||!D.live||!D.d||!S.me)return '';const d=D.
  const sharers=others.filter(p=>d.sh&&d.sh[p.uid]);let cur=sharers.find(p=>p.uid===D.viewUid)||sharers[0]||null;if(cur)D.viewUid=cur.uid;
  const idx=cur?sharers.indexOf(cur):-1,pv=(cur&&d.pv&&d.pv[cur.uid])||null,multi=sharers.length>1;
  const tbl=pv?`<div class="dur dh"><span></span><b>${esc(d.a)}</b><b>${esc(d.b)}</b></div>`+(pv.rows||[]).map(r=>`<div class="dur"><span>${esc(r.n)}</span><b>${r.ok===false?'–':num(r.ta)}</b><b>${r.ok===false?'–':num(r.tb)}</b></div>`).join('')+`<div class="dur dt"><span>Total</span><b>${num(pv.ta)}</b><b>${num(pv.tb)}</b></div>`:'';
- const who=d.st==='done'&&!host?'El anfitrión salió del duelo':(others.length?'con '+others.map(p=>'@'+esc(p.n)).join(', '):'Estás solo en la sala');const liga=d.mode==='liga',dup=liga&&!D.saved&&S.bt&&(S.myVotes||[]).some(x=>!x.free&&bkey(x)===bkey({l:S.lg,temp:S.temp,a:S.bt.a,b:S.bt.b})),note=dup?'<div class="mu" style="font-size:12px;margin:8px 0 0">Ya votaste esta batalla de liga: al guardar se actualizará tu voto.</div>':'';
+ const who=d.st==='done'&&!host?'El anfitrión salió del duelo':(others.length?'con '+others.map(p=>'@'+esc(p.n)).join(', '):'Estás solo en la sala');const liga=d.mode==='liga',dup=liga&&!D.saved&&S.bt&&(S.myVotes||[]).some(x=>!x.free&&bkey(x)===bkey({l:S.lg,temp:S.temp,a:S.bt.a,b:S.bt.b,lx:S.bt.lx})),note=dup?'<div class="mu" style="font-size:12px;margin:8px 0 0">Ya votaste esta batalla de liga: al guardar se actualizará tu voto.</div>':'';
  const nav=cur?`<div class="duvh"><button class="duvn" onclick="duView(-1)" ${multi?'':'disabled'} aria-label="Votación anterior">‹</button><div class="duvt"><b>Votación de @${esc(cur.n)}</b><small>${idx+1} de ${sharers.length}${multi?' · cambia con las flechas':''}</small></div><button class="duvn" onclick="duView(1)" ${multi?'':'disabled'} aria-label="Votación siguiente">›</button></div>${multi?`<div class="duvd">${sharers.map((x,k)=>`<i class="${k===idx?'on':''}"></i>`).join('')}</div>`:''}`:'';
  return `<div class="dub"><div class="row" style="justify-content:space-between;gap:8px;align-items:center"><div style="min-width:0"><b>⚔️ Duelo · ${esc(D.code)}</b></div><button class="btn s sm" style="width:auto;margin:0" onclick="duLeave()">Salir</button></div><div class="du-bt">${esc(d.a)}<em>VS</em>${esc(d.b)}</div><div class="du-meta"><span class="pill">Batalla ${d.rd||1}</span><span class="pill ${liga?'next':''}">${liga?'Liga':'Libre'}</span><span class="pill">👥 ${pls.length}/${DU_MAX}</span>${host?'<span class="pill next">Anfitrión</span>':''}<span class="du-st wt">${who}</span>${duVoiceChip()}</div><div style="display:flex;gap:8px;margin-top:10px"><button class="dut" style="margin:0;width:auto;flex:1" onclick="duChatToggle()">💬 Chat${duUnread()?' · '+duUnread()+' nuevo'+(duUnread()>1?'s':''):''}</button><button class="dut" style="margin:0;width:auto;flex:1" onclick="duRoom()">🏠 Sala</button></div>${note}${others.length&&!(d.st==='done'&&!host)?`<label class="dusw"><input type="checkbox" ${on?'checked':''} onchange="duShare(this.checked)"> Permitir que ${others.length>1?'los demás vean':'@'+esc(others[0].n)+' vea'} mi votación</label>`:''}${sharers.length?`<button class="dut" onclick="S.dul.open=${op?'false':'true'};duRender()">${op?'Ocultar':'Ver'} ${multi?'votaciones de los demás':'votación de @'+esc(cur.n)}</button>${op?nav+(pv?`<div class="duf">${tbl}</div>`:'<div class="mu" style="font-size:12px;margin:6px 0 0">Aún no puntúa…</div>'):''}`:''}</div>`}
 function duRender(){const el=document.getElementById('dubar');if(el)el.innerHTML=duBarH()}
@@ -7189,7 +7190,7 @@ D.addEventListener('pointerup',function(e){var d=dn;dn=null;if(!d)return;
 function duC(u){let h=0;for(const c of String(u))h=(h*31+c.charCodeAt(0))>>>0;return 'hsl('+(h%360)+',80%,62%)'}
 const _vytH0=vytH;vytH=function(){let h=_vytH0.apply(this,arguments);try{if(duOn()){h+='<div class="mu" style="font-size:12px;margin:-4px 0 10px">🎬 El video va sincronizado: si alguien pausa, reanuda o adelanta, le pasa a todos.</div>'}}catch(e){}return h};
 const drId=k=>String(k).replace(/[^a-z0-9|]/gi,'_').slice(0,120);
-const drKeyNow=()=>bkey({free:!!S.libre,l:S.lg,temp:S.temp,a:S.bt.a,b:S.bt.b});
+const drKeyNow=()=>bkey({free:!!S.libre,l:S.lg,temp:S.temp,a:S.bt.a,b:S.bt.b,lx:S.bt.lx});
 function drToast(t){try{const el=document.createElement('div');el.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99999;background:var(--cd);color:var(--tx);border:1px solid var(--ac);border-radius:14px;padding:10px 16px;font:700 13px/1.3 inherit;box-shadow:var(--sh);max-width:86vw;text-align:center';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),3800)}catch(e){}}
 const DR_TTL=36e5;
 function drPurge(){const D=S.dr;if(!D)return false;let ch=false;Object.keys(D.m).forEach(k=>{const d=D.m[k];if(!d||!(Date.now()-(d.ts||0)<=DR_TTL)){delete D.m[k];ch=true}});if(ch)drStore();return ch}
