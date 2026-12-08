@@ -4196,7 +4196,7 @@ function watchInbox(){
  const fm=FB.fm;_inboxUid=S.me.uid;S._nuPrev=null;
  try{_inboxUnsub=fm.onSnapshot(fm.query(fm.collection(FB.db,'notifs'),fm.where('to','==',S.me.uid),fm.limit(100)),snap=>{
   if(!S.me)return;
-  try{snap.docChanges().forEach(ch=>{if(ch.type!=='added')return;const x={id:ch.doc.id,...ch.doc.data()};if(x.type==='duelinv')diIncoming(x)})}catch(e){}
+  try{snap.docChanges().forEach(ch=>{if(ch.type!=='added')return;const x={id:ch.doc.id,...ch.doc.data()};if(x.type==='duelinv')diIncoming(x);else if(x.type==='duo'&&window.duoIncoming)window.duoIncoming(x)})}catch(e){}
   const n=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.type!=='duelinv').sort((a,b)=>(b.ts||0)-(a.ts||0));
   const a=avisosVisibles();S.inbox={notifs:n,avisos:a};const vis=S.me.avisosVistos||0;
   {const _nu=n.filter(x=>!x.read).length;if(S._nuPrev!=null&&_nu>S._nuPrev){try{SFX.notif()}catch(e){}}S._nuPrev=_nu}
@@ -4226,7 +4226,7 @@ async function delNotifFromInbox(id){try{await B.delNotif(id);S.msgP='Notificaci
 async function clearAllInbox(){if(!confirm('¿Eliminar todos los mensajes de la bandeja? Esta acción no se puede deshacer.'))return;try{const n=S.inbox.notifs||[];for(const x of n){await B.delNotif(x.id)}S.msgP='Bandeja vaciada';await loadInbox();R()}catch(e){S.msgP='No se pudo vaciar la bandeja.';R()}}
 function inboxSheet(){const n=S.inbox.notifs||[];
  const nw=S.inbNew||new Set();
- const items=n.filter(x=>x.from!=='system').map(x=>({ts:x.ts||0,t:x.type==='rankup'?'Rango':'Voto',txt:x.text||'',id:x.id,nw:nw.has(x.id)})).sort((p,q)=>q.ts-p.ts);
+ const items=n.filter(x=>x.from!=='system').map(x=>({ts:x.ts||0,t:x.type==='rankup'?'Rango':x.type==='duo'?'Dúo':'Voto',txt:x.text||'',id:x.id,nw:nw.has(x.id)})).sort((p,q)=>q.ts-p.ts);
  const empty='Todavía no hay actividad de tus amigos. Cuando un amigo vote una batalla, aparecerá aquí.';
  return `<div class="ov" onclick="closeInbox()"><div class="sh" onclick="event.stopPropagation()"><b style="font-size:19px">Actividad de tus amigos</b>${items.length?`<div style="margin:12px 0 10px"><button class="btn s" style="width:100%;margin:0 0 10px" onclick="event.stopPropagation();clearAllInbox()">Borrar toda la bandeja</button>${items.map(it=>`<div class="frow" style="align-items:flex-start"><div style="flex:1;min-width:0"><span class="pill">${it.t}</span>${it.nw?'<span class="pill" style="margin-left:6px">Nuevo</span>':''}<div style="margin-top:6px;font-size:14px">${esc(it.txt)}</div><div class="mu" style="font-size:11px;margin-top:2px">${it.ts?new Date(it.ts).toLocaleString('es'):''}</div></div><button class="fbtn sent" onclick="event.stopPropagation();delNotifFromInbox('${esc(it.id)}')">Borrar</button></div>`).join('')}</div>`:`<div class="mu" style="margin:12px 0 4px">${empty}</div>`}</div></div>`}
 /* ===== Ajustes (tuerca): sin animaciones/brillos, FPS y accesibilidad ===== */
@@ -10054,7 +10054,7 @@ try{SFX.coin()}catch(x){}setTimeout(()=>{if(h.firstChild&&h.firstChild.className
 async function sync(){try{const d=await F().getDoc(F().doc(DB(),'config','duos'));if(d.exists())D.cfg={...DEF,...JSON.parse(d.data().cfg||'{}')}}catch(x){}}
 async function load(){if(!me()||!window.FB)return;try{const q=await F().getDocs(F().query(F().collection(DB(),'duos'),F().where('m','array-contains',me())));
 D.list=q.docs.map(d=>({id:d.id,...d.data()}));const inc=D.list.filter(x=>x.st==='p'&&x.to===me()).length;
-if(inc>D.inc.length)toast('💌 Tienes una invitación de Dúo');D.inc=D.list.filter(x=>x.st==='p'&&x.to===me());if(S.v==='duos')R()}catch(x){}}
+if(inc>D.inc.length&&!D.quiet)toast('💌 Tienes una invitación de Dúo');D.inc=D.list.filter(x=>x.st==='p'&&x.to===me());if(S.v==='duos')R()}catch(x){}}
 async function rank(){try{const f=D.rkT==='wk'?'wk':'xp',q=await F().getDocs(F().query(F().collection(DB(),'duos'),F().orderBy(f,'desc'),F().limit(30)));
 D.rk=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.st==='a'&&(f==='xp'||x.wkId===wkId())).slice(0,10);R()}catch(x){D.rk=[];R()}}
 const mine=u=>D.list.find(x=>x.m.includes(u)&&me()&&x.m.includes(me())&&x.m.length===2);
@@ -10069,7 +10069,7 @@ window.duoSend=async(uid,name)=>{if(!S.me||D.busy||C().on===0)return;const s=sho
 if(mine(uid)){toast('Ya tienen un vínculo de Dúo');return}D.busy=1;
 try{const ok=await shopSave({...s,duoInv:(+s.duoInv||0)-1},'No se pudo usar la invitación.');if(!ok){D.busy=0;return}
 await F().setDoc(F().doc(DB(),'duos',dId(me(),uid)),{m:[me(),uid],a:me(),to:uid,an:S.me.u||'',bn:name||'',st:'p',xp:0,wk:0,wkId:wkId(),n:0,ts:Date.now(),cl:{}});
-try{await B.addNotif({to:uid,type:'duo',t:'Dúo',txt:'@'+(S.me.u||'')+' te invitó a ser Dúo 🤝',ts:Date.now(),read:false,from:me()})}catch(x){}
+try{await B.addNotif({to:uid,from:me(),fromName:S.me.u||'',text:'🤝 @'+(S.me.u||'')+' te invitó a ser Dúo. Acepta en Perfil → Mis Dúos',ts:Date.now(),read:false,type:'duo'})}catch(x){}
 fx('💌','Invitación enviada','Cuando @'+(name||'tu amigo')+' acepte, se abre su Sala de Dúo.','#3B82F6');await load()}catch(x){toast('Error al enviar')}D.busy=0;R()};
 window.duoAns=async(id,ok)=>{try{if(ok){await F().updateDoc(F().doc(DB(),'duos',id),{st:'a',since:Date.now()});await load();const x=D.list.find(z=>z.id===id);D.open=id;fx('🤝','¡DÚO FORMADO!','Empiecen a votar juntos en Duelos para subir de nivel.','#22C55E')}
 else{await F().deleteDoc(F().doc(DB(),'duos',id));await load()}}catch(x){toast('No se pudo responder')}R()};
@@ -10114,6 +10114,23 @@ const m=document.getElementById('duo_m');if(th.length!==10||th.some((z,i)=>i&&z<
 const cfg={on:+g('duo_on'),price:Math.max(0,+g('duo_p')||0),xpDuel:Math.max(1,+g('duo_x')||25),th,c4:Math.max(0,+g('duo_c4')||0),c6:Math.max(0,+g('duo_c6')||0)};
 try{await F().setDoc(F().doc(DB(),'config','duos'),{cfg:JSON.stringify(cfg),ts:Date.now(),by:me()},{merge:true});D.cfg={...DEF,...cfg};m.textContent='✓ Guardado. Ya lo ven todos.'}catch(x){m.textContent='Error: '+(x&&x.message||'sin permiso. Revisa las reglas de Firestore.')}};
 VIEW.duos=duosV;
+
+/* --- aviso arriba al recibir una invitación de Dúo --- */
+const seenB=new Set();
+function bHide(){const w=document.getElementById('duw');if(w)w.classList.remove('on');clearTimeout(D.bt)}
+window.duoBannerOk=async id=>{bHide();await window.duoAns(id,1);try{go('duos')}catch(z){}};
+window.duoBannerGo=()=>{bHide();window.duoGo()};
+window.duoBannerNo=()=>bHide();
+window.duoIncoming=async x=>{try{
+if(!x||!me()||seenB.has(x.id))return;seenB.add(x.id);
+D.quiet=1;await load();D.quiet=0;
+const inv=D.list.find(z=>z.st==='p'&&z.to===me()&&z.a===x.from);if(!inv)return;
+let w=document.getElementById('duw');if(!w){w=document.createElement('div');w.id='duw';document.body.appendChild(w)}
+try{SFX.notif()}catch(z){}
+w.innerHTML=`<div class="dib"><div class="dibr"><span class="dit">🤝</span><div class="dim" onclick="duoBannerGo()" style="cursor:pointer"><b>@${e(inv.an||x.fromName||'Un amigo')}</b> te invitó a ser Dúo</div><button class="dia ok" onclick="duoBannerOk('${inv.id}')" aria-label="Aceptar">✓</button><button class="dia no" onclick="duoBannerNo()" aria-label="Después">✕</button></div><div class="mu" style="font-size:12px;margin-top:6px">✕ la deja pendiente en Perfil → Mis Dúos</div><i class="dip" style="animation-duration:15000ms"></i></div>`;
+requestAnimationFrame(()=>requestAnimationFrame(()=>w.classList.add('on')));
+clearTimeout(D.bt);D.bt=setTimeout(bHide,15000)}catch(z){D.quiet=0}};
+const st2=document.createElement('style');st2.textContent='#duw{position:fixed;left:0;right:0;top:calc(8px + env(safe-area-inset-top,0px));z-index:91;display:flex;justify-content:center;pointer-events:none;transform:translateY(-150%);opacity:0;transition:transform .35s cubic-bezier(.2,.9,.3,1.1),opacity .25s}#duw.on{transform:none;opacity:1}';document.head.appendChild(st2);
 const wrap=(k,f)=>{const o=VIEW[k];VIEW[k]=function(){return f(o.apply(this,arguments))}};
 wrap('user',h=>{const mk='<div class="sec"><span>Historial de batallas</span>',b=userBtn(S.uid,(S.uProf&&S.uProf.u)||'');return h.includes(mk)?h.replace(mk,b+mk):h+b});
 wrap('tienda',h=>shopCard()+h);
