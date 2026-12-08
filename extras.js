@@ -262,7 +262,7 @@ async function albSellAll(){if(!S.me||S.albBusy)return;const {k,pr}=albReps();if
  if(ok){try{coinCount(bal,coinBal())}catch(e){}try{SFX.coin()}catch(e){}}}
 function albSellBar(){const {k,pr}=albReps();return k?`<button class="alsell" style="width:100%;margin:0 0 10px;padding:13px;font-size:14px" onclick="albSellAll()">Vender todas las repetidas (${k}) · <i class="coin"></i>${pr}</button>`:''}
 async function albBuy(){if(!S.me||S.albBusy)return;const bal=coinBal();if(bal<ALB_P){try{achFail('Te faltan '+(ALB_P-bal)+' monedas.')}catch(e){}return}
- const c=albPick(),s=shopS(),al={...albOwn()},had=al[c.id]||0;al[c.id]=had+1;S.albBusy=true;
+ const s=shopS(),al={...albOwn()},c=albPick(al),had=al[c.id]||0;al[c.id]=had+1;S.albBusy=true;
  const ok=await shopSave({...s,alb:al,spent:(s.spent||0)+ALB_P},'No se pudo abrir el sobre.');S.albBusy=false;if(ok){coinCount(bal,coinBal());albReveal(c,had+1)}}
 function albReveal(c,n){const rich=!(window.VCFG&&window.VCFG.noAnim),old=document.getElementById('alov');if(old)old.remove();const el=document.createElement('div');el.id='alov';el.className='alov '+(rich?'rich':'simple')+' t-'+c.r;
  const k=c.r==='leg'?30:c.r==='epi'?22:14,bal=coinBal();
@@ -271,7 +271,7 @@ function albReveal(c,n){const rich=!(window.VCFG&&window.VCFG.noAnim),old=docume
 function albTile(){const bal=coinBal(),ok=bal>=ALB_P,ok10=bal>=ALB_P*10;return `<div class="alt"><div class="alth"><div class="altp"><i></i><i></i><span>?</span></div><div class="alti"><b>Sobre de freestylers</b><div class="mu">1 carta al azar.</div></div></div><div class="albb"><button class="shbuy alby${ok?'':' no'}" ${ok?'onclick="albBuy()"':'disabled'}>${ok?`Abrir 1 · <i class="coin"></i>${ALB_P}`:`Te faltan ${ALB_P-bal}`}</button><button class="shbuy alby${ok10?'':' no'}" ${ok10?'onclick="albBuyN(10)"':'disabled'}>${ok10?`Abrir 10 · <i class="coin"></i>${ALB_P*10}`:`10 sobres · ${ALB_P*10}`}</button></div></div>`}
 async function albBuyN(n){if(!S.me||S.albBusy)return;const cost=ALB_P*n,bal=coinBal();if(bal<cost){try{achFail('Te faltan '+(cost-bal)+' monedas.')}catch(e){}return}
  const s=shopS(),al={...albOwn()},got=[];
- for(let k=0;k<n;k++){const c=albPick(),had=al[c.id]||0;al[c.id]=had+1;got.push({c,nw:had===0})}
+ for(let k=0;k<n;k++){const c=albPick(al),had=al[c.id]||0;al[c.id]=had+1;got.push({c,nw:had===0})}
  S.albBusy=true;const ok=await shopSave({...s,alb:al,spent:(s.spent||0)+cost},'No se pudo abrir los sobres.');S.albBusy=false;
  if(ok){try{coinCount(bal,coinBal())}catch(e){}albReveal10(got,al)}}
 function albReveal10(got,al){const old=document.getElementById('alov');if(old)old.remove();const o10=document.getElementById('al10');if(o10)o10.remove();
@@ -774,7 +774,20 @@ const tkSvg=(w=26)=>`<svg viewBox="0 0 40 26" width="${w}" height="${Math.round(
 function lkDraw(own,pity){const pool=LK.filter(x=>!own.has(x.id));if(!pool.length)return null;let p=pool;
  if(pity>=LK_PITY-1){const hi=pool.filter(x=>x.r==='epi'||x.r==='leg');if(hi.length)p=hi;else{const rr=pool.filter(x=>x.r==='rar');if(rr.length)p=rr}}
  let k=Math.random()*p.reduce((a,x)=>a+LK_W[x.r],0);for(const x of p){if((k-=LK_W[x.r])<0)return x}return p[p.length-1]}
-function albPick(){const on=S.me&&S.me.lk&&+S.me.lk.lg>Date.now();if(!on)return ALBP[Math.floor(Math.random()*ALBP.length)];const w=ALBP.map(c=>c.r==='leg'?4:1);let k=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<ALBP.length;i++){if((k-=w[i])<0)return ALBP[i]}return ALBP[0]}
+/* ===== Probabilidades de cartas (panel admin > Cartas): rareza y repetidas. Se guarda en config/economia (campos pk y pkTs), sin reglas nuevas de Firestore ===== */
+const PK={ts:0,c:null};
+function pkClean(c){if(!c||typeof c!=='object')return null;const r={};let s=0;for(const k of ['com','rar','epi','leg']){const v=+(c.r&&c.r[k]);if(!(v>=0&&v<=100))return null;r[k]=v;s+=v}if(!(s>0))return null;const p=c.p==null||c.p===''?null:+c.p;if(p!=null&&!(p>=0&&p<=100))return null;return {r,p}}
+function pkSync(d){if(!d||d.pkTs===undefined||d.pkTs===PK.ts)return;let c=null;try{c=pkClean(JSON.parse(d.pk||'null'))}catch(e){}PK.ts=d.pkTs;PK.c=c;if(S.v==='admin')try{R()}catch(e){}}
+/* Primero se elige la rareza (según los % del admin) y dentro de esa rareza se decide si sale repetida o nueva (según el % de repetidas). Si no hay nuevas (o no tienes ninguna de esa rareza) sale de lo que haya. */
+function pkPick(pool,own,lucky){const C=PK.c;if(!C||!pool||!pool.length)return null;own=own||{};
+ const by={com:[],rar:[],epi:[],leg:[]};pool.forEach(c=>{if(by[c.r])by[c.r].push(c)});
+ const all=Object.keys(by).filter(k=>by[k].length),ks=all.filter(k=>C.r[k]>0),ks2=ks.length?ks:all;
+ const w=ks2.map(k=>(ks.length?C.r[k]:1)*(lucky&&k==='leg'?4:1));
+ let t=Math.random()*w.reduce((a,b)=>a+b,0),k=ks2[ks2.length-1];for(let i=0;i<ks2.length;i++){if((t-=w[i])<0){k=ks2[i];break}}
+ const L=by[k],have=L.filter(c=>(own[c.id]||0)>0),neu=L.filter(c=>!((own[c.id]||0)>0));let src=L;
+ if(C.p!=null){if(have.length&&neu.length)src=Math.random()*100<C.p?have:neu;else src=have.length?have:neu}
+ return src[Math.floor(Math.random()*src.length)]}
+function albPick(own){const on=S.me&&S.me.lk&&+S.me.lk.lg>Date.now();const q=pkPick(ALBP,own||albOwn(),on);if(q)return q;if(!on)return ALBP[Math.floor(Math.random()*ALBP.length)];const w=ALBP.map(c=>c.r==='leg'?4:1);let k=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<ALBP.length;i++){if((k-=w[i])<0)return ALBP[i]}return ALBP[0]}
 window.lkTog=()=>{if(S.lkBusy)return;S.lkPrem=!S.lkPrem;R()};
 window.lkClose=()=>{const o=document.getElementById('lkov');if(o)o.remove();S.lkBusy=false;R()};
 function lkParts(el,n){const f=['⭐','🎤','🪙','✨','🎶'];for(let i=0;i<n;i++){const s=document.createElement('span');s.className='lkfl';s.textContent=f[i%f.length];s.style.cssText=`left:${Math.random()*94}%;animation-duration:${2.4+Math.random()*2.4}s;animation-delay:${Math.random()*1.4}s`;el.appendChild(s)}}

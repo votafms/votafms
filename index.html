@@ -252,6 +252,34 @@ function albAllV(){if(!isAdmin())return '';const rows=S.aaRows,show=S.aaShow||50
  return `<div class="card"><b style="display:block;margin-bottom:4px">👥 Todos los usuarios y sus cartas</b><div class="mu" style="margin:0 0 10px;font-size:13px">Pulsa «Ver todos» para ver a todos los usuarios con cuántas cartas tienen (y cuántas repetidas). Salen 50 y puedes pulsar «Ver 50 más».</div><div class="row" style="gap:8px"><button class="btn s" style="flex:1" onclick="albAllLoad(false)">👥 Ver todos</button>${rows?`<button class="btn s" style="flex:1" onclick="albAllLoad(true)">🔄 Actualizar</button>`:''}</div>${S.aaMsg?`<div class="mu" style="font-size:13px;margin-top:8px">${esc(S.aaMsg)}</div>`:''}${sum}${list}${more}</div>`}
 const _cartasAdminV_prev=cartasAdminV;
 cartasAdminV=function(){return albAllV()+_cartasAdminV_prev()};
+/* ===== Cartas: probabilidad de rarezas y de repetidas en los sobres (panel de administrador) ===== */
+const PK_K=['com','rar','epi','leg'];
+function pkDraft(){if(S.pk)return S.pk;const c=PK.c;let r;if(c)r={...c.r};else{const n={com:0,rar:0,epi:0,leg:0},t=ALBP.length||1;ALBP.forEach(x=>{if(n[x.r]!=null)n[x.r]++});r={};PK_K.forEach(k=>{r[k]=Math.round(n[k]/t*1000)/10})}return S.pk={r,p:c&&c.p!=null?c.p:50,msg:'',busy:false}}
+function pkSum(){const D=pkDraft();return PK_K.reduce((a,k)=>a+(+D.r[k]||0),0)}
+function pkSumShow(){const e=document.getElementById('pksum');if(e){const s=Math.round(pkSum()*10)/10;e.textContent='Total '+s+'%'+(Math.abs(s-100)>.05?' · se ajusta a 100%':'')}}
+function pkSet(k,v){pkDraft().r[k]=v;pkSumShow()}
+function pkSetP(v){pkDraft().p=v}
+async function pkSave(){if(!isAdmin()||pkDraft().busy)return;const D=pkDraft(),r={};
+ for(const k of PK_K){const v=+D.r[k];if(D.r[k]===''||!(v>=0&&v<=100)){D.msg='Cada rareza debe estar entre 0 y 100.';return R()}r[k]=Math.round(v*10)/10}
+ if(!PK_K.some(k=>r[k]>0)){D.msg='Pon al menos una rareza con más de 0.';return R()}
+ const p=+D.p;if(D.p===''||!(p>=0&&p<=100)){D.msg='Las repetidas deben estar entre 0 y 100.';return R()}
+ const cfg={r,p:Math.round(p*10)/10};D.busy=true;D.msg='Guardando…';R();
+ try{const fm=FB.fm,ts=Date.now();await fm.setDoc(fm.doc(FB.db,'config','economia'),{pk:JSON.stringify(cfg),pkTs:ts,pkBy:S.me.uid},{merge:true});PK.ts=ts;PK.c=pkClean(cfg);D.msg='✓ Guardado. Ya vale para todos los sobres (los usuarios lo reciben al abrir la app o cada 10 min).'}
+ catch(e){D.msg='No se pudo guardar ('+((e&&e.code)||'error')+').'}
+ D.busy=false;R()}
+async function pkOrig(){if(!isAdmin()||pkDraft().busy||!confirm('¿Volver a las probabilidades originales? Cada carta tendrá la misma probabilidad, como antes.'))return;const D=pkDraft();D.busy=true;D.msg='Guardando…';R();
+ try{const fm=FB.fm,ts=Date.now();await fm.setDoc(fm.doc(FB.db,'config','economia'),{pk:'',pkTs:ts,pkBy:S.me.uid},{merge:true});PK.ts=ts;PK.c=null;S.pk=null;pkDraft().msg='✓ Probabilidades originales restablecidas.'}
+ catch(e){D.msg='No se pudo guardar ('+((e&&e.code)||'error')+').'}
+ D.busy=false;R()}
+function pkAdmV(){const D=pkDraft(),cnt={com:0,rar:0,epi:0,leg:0};ALBP.forEach(x=>{if(cnt[x.r]!=null)cnt[x.r]++});
+ const s=Math.round(pkSum()*10)/10,row=k=>`<div class="row" style="gap:8px;align-items:center;margin-top:8px"><span style="flex:1"><b style="color:${ALB_RAR[k][1]}">${ALB_RAR[k][0]}</b> <span class="mu" style="font-size:11.5px">(${cnt[k]} cartas)</span></span><input class="alq" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="${esc(String(D.r[k]))}" style="width:84px" oninput="pkSet('${k}',this.value)"><span class="mu">%</span></div>`;
+ return `<div class="card"><b>🎲 Probabilidad de los sobres</b><div class="mu" style="margin:4px 0 6px;font-size:13px">Vale para el sobre de freestylers y el de FMS Legends. Las cartas exclusivas (pase o tienda) nunca salen en sobres.</div>
+ <div class="mu" style="font-weight:700;margin-top:6px">Rareza de la carta que sale</div>${PK_K.map(row).join('')}<div class="mu" id="pksum" style="margin-top:8px;font-size:12.5px">Total ${s}%${Math.abs(s-100)>.05?' · se ajusta a 100%':''}</div>
+ <div class="mu" style="font-weight:700;margin-top:12px">Probabilidad de que salga repetida</div>
+ <div class="row" style="gap:8px;align-items:center;margin-top:8px"><span class="mu" style="flex:1;font-size:13px">Sale una carta que ya tienes</span><input class="alq" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="${esc(String(D.p))}" style="width:84px" oninput="pkSetP(this.value)"><span class="mu">%</span></div>
+ <div class="mu" style="margin-top:8px;font-size:12px;line-height:1.5">Primero se elige la rareza y, dentro de ella, si sale repetida o nueva. Si ya tienes todas las de esa rareza, sale repetida sí o sí; si no tienes ninguna, sale nueva. Con «Suerte legendaria» activa, los legendarios pesan x4.</div>
+ <button class="btn" style="margin-top:10px" ${D.busy?'disabled':''} onclick="pkSave()">Guardar probabilidades</button><button class="btn s" style="margin-top:6px" ${D.busy?'disabled':''} onclick="pkOrig()">Volver a las originales</button>${D.msg?`<div class="mu" style="margin-top:8px">${esc(D.msg)}</div>`:''}</div>`}
+{const _pk=cartasAdminV;cartasAdminV=function(){return pkAdmV()+_pk()}}
 </script>
 <script>
 /* ===== Objetos nuevos: burbujas, reacciones, controles, tablas, vitrinas, limitados de Navidad y contraste del tema blanco ===== */
@@ -1417,6 +1445,7 @@ window.plAct=function(l,t){if(PL.bypass||!l||S.libre||S.duelOn)return null;const
 {const _f=fmtRounds;fmtRounds=function(f,l){const r=_f(f,l);if(f==='actual'||PL.bypass||S.libre||S.duelOn||!l)return r;const o=PL.cfg[plKeyNow(l.i,S.temp)];return(o&&o.a)?plClone(o.a):r}}
 {const _d=defDif;defDif=function(){const r=_d();if(PL.bypass||S.libre||S.duelOn)return r;const o=PL.cfg[plKeyNow(S.lg,S.temp)];if(!o||o.d==null)return r;let d=o.d||null;if(d&&S.fmt==='actual'&&!S.hf&&d%1)d=Math.ceil(d);return d}}
 window.plApplyDoc=function(x){if(!x||!x.plTs||x.plTs===PL.ts||PL.dirty)return;try{PL.cfg=plCleanCfg(JSON.parse(x.pl||'{}'));PL.work=plClone(PL.cfg);PL.ts=x.plTs;if(S.v==='admin'&&S.admTab==='plan')R()}catch(e){}};
+{const _pa=window.plApplyDoc;window.plApplyDoc=function(x){try{pkSync(x)}catch(e){}return _pa(x)}}
 /* --- edición --- */
 const plK=()=>plKey(PL.lg,PL.tp||plSeasons(PL.lg)[0][0],PL.vr);
 function plDef(){const k=plK().split('|');return plDefault(k[0],k[1],k[2]||'')}
@@ -2149,7 +2178,7 @@ function legTile(){const P=window.LEGP||[];if(!P.length||!S.me)return '';const b
  return `<div class="alt"><div class="alth"><div class="altp" style="background:linear-gradient(145deg,${LEGS.c},${LEGS.c2});display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="${LOGO.lgd}" alt="FMS Legends" style="width:46px;height:auto;background:#fff;border-radius:6px;padding:3px"></div><div class="alti"><b>Sobre FMS Legends</b><div class="mu">1 carta al azar de FMS Legends 2023.</div></div></div><div class="albb"><button class="shbuy alby${ok?'':' no'}" ${ok?'onclick="legBuyN(1)"':'disabled'}>${ok?`Abrir 1 · <i class="coin"></i>${LEG_P}`:`Te faltan ${LEG_P-bal}`}</button><button class="shbuy alby${ok10?'':' no'}" ${ok10?'onclick="legBuyN(10)"':'disabled'}>${ok10?`Abrir 10 · <i class="coin"></i>${LEG_P*10}`:`10 sobres · ${LEG_P*10}`}</button></div></div>`}
 {const _at=albTile;albTile=function(){return _at()+legTile()}}
 async function legBuyN(n){if(!S.me||S.albBusy)return;const P=window.LEGP||[];if(!P.length)return;const cost=LEG_P*n,bal=coinBal();if(bal<cost){try{achFail('Te faltan '+(cost-bal)+' monedas.')}catch(e){}return}
- const s=shopS(),al={...albOwn()},got=[];for(let k=0;k<n;k++){const c=P[Math.floor(Math.random()*P.length)],had=al[c.id]||0;al[c.id]=had+1;got.push({c,nw:had===0})}
+ const s=shopS(),al={...albOwn()},got=[];for(let k=0;k<n;k++){const c=pkPick(P,al,false)||P[Math.floor(Math.random()*P.length)],had=al[c.id]||0;al[c.id]=had+1;got.push({c,nw:had===0})}
  S.albBusy=true;const ok=await shopSave({...s,alb:al,spent:(s.spent||0)+cost},'No se pudo abrir el sobre.');S.albBusy=false;
  if(ok){try{coinCount(bal,coinBal())}catch(e){}if(n===1)albReveal(got[0].c,al[got[0].c.id]);else albReveal10(got,al)}}
 function legFixBtn(id,n){const el=document.getElementById(id),b=el&&el.querySelector('.alact .btn.s');if(!b)return;b.disabled=coinBal()<LEG_P*n;b.setAttribute('onclick',"document.getElementById('"+id+"').remove();legBuyN("+n+")");b.innerHTML=(n===1?'Abrir otro':'Abrir 10 más')+' · <i class="coin"></i>'+(LEG_P*n)}
