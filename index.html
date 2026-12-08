@@ -10020,6 +10020,110 @@ window.verSet=async function(on){if(!ADM())return;
 })();
 </script>
 
+<script>
+/* ===== DÚOS: amigos que suben de nivel juntos (invitación de tienda, 10 recompensas, ranking, panel admin) ===== */
+(function(){
+const F=()=>FB.fm,DB=()=>FB.db,e=s=>esc(String(s==null?'':s));
+const DEF={on:1,price:600,xpDuel:25,th:[100,250,450,700,1000,1400,1900,2500,3200,4000],c4:3000,c6:5000};
+const RC={com:['Común','#94A3B8'],rar:['Rara','#3B82F6'],epi:['Épica','#A855F7'],leg:['Legendaria','#F59E0B']};
+const RW=[
+{n:'Insignia «Dúo»',ic:'🏅',r:'com',d:'Insignia compartida junto al nombre de tu amigo.'},
+{n:'Burbujas de dúo',ic:'💬',r:'com',d:'Burbujas de chat con un color que solo comparten ustedes.'},
+{n:'Efecto de rayo',ic:'⚡',r:'rar',d:'Un rayo une sus avatares cuando votan a la vez.'},
+{n:'Monedas',ic:'🪙',r:'rar',d:'',c:'c4'},
+{n:'Carta partida',ic:'🃏',r:'rar',d:'Cada uno tiene una mitad; la carta completa se forma al juntarse.'},
+{n:'Monedas',ic:'💰',r:'epi',d:'',c:'c6'},
+{n:'Sala de dúo VIP',ic:'🏛️',r:'epi',d:'Fondo animado y vitrina compartida en su Sala de Dúo.'},
+{n:'Corona doble',ic:'👑',r:'leg',d:'Dos coronas brillantes y puesto en el ranking semanal de dúos.'},
+{n:'Marco de dúo',ic:'🖼️',r:'leg',d:'Marco mitad azul, mitad verde que se completa cuando están juntos.'},
+{n:'Traje de dúo',ic:'🐾',r:'leg',d:'Atuendo de mascota de amigos: uno azul y uno verde (cada amigo recibe un color distinto).'}];
+const TIER=['Bronce','Bronce','Plata','Plata','Oro','Oro','Platino','Platino','Diamante','Diamante','Leyenda'];
+const D=window.DUO={cfg:{...DEF},list:[],inc:[],open:null,tab:'mine',rk:null,rkT:'wk',msg:'',busy:0};
+const wkId=()=>Math.floor((Date.now()+345600000)/604800000);
+const dId=(a,b)=>[a,b].sort().join('_');
+const C=()=>D.cfg;
+const lvOf=x=>{let n=0;C().th.forEach(t=>{if((+x.xp||0)>=t)n++});return n};
+const me=()=>S.me&&S.me.uid;
+const col=(x,u)=>[...x.m].sort()[0]===u?'#3B82F6':'#22C55E';
+const amt=(r,i)=>r.c?+C()[r.c]||0:0;
+function toast(t){const h=document.createElement('div');h.className='duot';h.textContent=t;document.body.appendChild(h);setTimeout(()=>h.remove(),3200)}
+function fx(ic,t,s,c){let h=document.getElementById('duoov');if(!h){h=document.createElement('div');h.id='duoov';document.body.appendChild(h)}
+let p='';for(let i=0;i<28;i++)p+=`<i style="left:${Math.random()*100}%;animation-delay:${Math.random()*.9}s;background:${['#3B82F6','#22C55E','#F59E0B','#EC4899','#fff'][i%5]}"></i>`;
+h.innerHTML=`<div class="duofx" onclick="this.parentNode.innerHTML=''"><div class="duoray" style="--c:${c||'#F59E0B'}"></div>${p}<div class="duoic">${ic}</div><b>${e(t)}</b><span>${e(s)}</span><em>Toca para continuar</em></div>`;
+try{SFX.coin()}catch(x){}setTimeout(()=>{if(h.firstChild&&h.firstChild.className==='duofx')h.innerHTML=''},6000)}
+async function sync(){try{const d=await F().getDoc(F().doc(DB(),'config','duos'));if(d.exists())D.cfg={...DEF,...JSON.parse(d.data().cfg||'{}')}}catch(x){}}
+async function load(){if(!me()||!window.FB)return;try{const q=await F().getDocs(F().query(F().collection(DB(),'duos'),F().where('m','array-contains',me())));
+D.list=q.docs.map(d=>({id:d.id,...d.data()}));const inc=D.list.filter(x=>x.st==='p'&&x.to===me()).length;
+if(inc>D.inc.length)toast('💌 Tienes una invitación de Dúo');D.inc=D.list.filter(x=>x.st==='p'&&x.to===me());if(S.v==='duos')R()}catch(x){}}
+async function rank(){try{const f=D.rkT==='wk'?'wk':'xp',q=await F().getDocs(F().query(F().collection(DB(),'duos'),F().orderBy(f,'desc'),F().limit(30)));
+D.rk=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.st==='a'&&(f==='xp'||x.wkId===wkId())).slice(0,10);R()}catch(x){D.rk=[];R()}}
+const mine=u=>D.list.find(x=>x.m.includes(u)&&me()&&x.m.includes(me())&&x.m.length===2);
+window.duoGo=()=>{D.open=null;go('duos');load()};
+window.duoTab=t=>{D.tab=t;if(t==='rk'&&!D.rk)rank();R()};
+window.duoRk=t=>{D.rkT=t;D.rk=null;rank();R()};
+window.duoOpen=id=>{D.open=id;R()};
+window.duoBuy=async()=>{if(!S.me||D.busy)return;const s=shopS(),p=+C().price;if(coinBal()<p){toast('No te alcanzan las monedas');return}
+D.busy=1;const ok=await shopSave({...s,spent:(+s.spent||0)+p,duoInv:(+s.duoInv||0)+1},'No se pudo comprar. Revisa tu conexión.');D.busy=0;
+if(ok){fx('💌','¡Invitación de Dúo!','Ya la tienes. Entra al perfil de un amigo y mándasela.','#A855F7')}R()};
+window.duoSend=async(uid,name)=>{if(!S.me||D.busy||C().on===0)return;const s=shopS();if(!(+s.duoInv>0)){toast('Compra una invitación en la tienda');go('tienda');return}
+if(mine(uid)){toast('Ya tienen un vínculo de Dúo');return}D.busy=1;
+try{const ok=await shopSave({...s,duoInv:(+s.duoInv||0)-1},'No se pudo usar la invitación.');if(!ok){D.busy=0;return}
+await F().setDoc(F().doc(DB(),'duos',dId(me(),uid)),{m:[me(),uid],a:me(),to:uid,an:S.me.u||'',bn:name||'',st:'p',xp:0,wk:0,wkId:wkId(),n:0,ts:Date.now(),cl:{}});
+try{await B.addNotif({to:uid,type:'duo',t:'Dúo',txt:'@'+(S.me.u||'')+' te invitó a ser Dúo 🤝',ts:Date.now(),read:false,from:me()})}catch(x){}
+fx('💌','Invitación enviada','Cuando @'+(name||'tu amigo')+' acepte, se abre su Sala de Dúo.','#3B82F6');await load()}catch(x){toast('Error al enviar')}D.busy=0;R()};
+window.duoAns=async(id,ok)=>{try{if(ok){await F().updateDoc(F().doc(DB(),'duos',id),{st:'a',since:Date.now()});await load();const x=D.list.find(z=>z.id===id);D.open=id;fx('🤝','¡DÚO FORMADO!','Empiecen a votar juntos en Duelos para subir de nivel.','#22C55E')}
+else{await F().deleteDoc(F().doc(DB(),'duos',id));await load()}}catch(x){toast('No se pudo responder')}R()};
+window.duoClaim=async(id,i)=>{const x=D.list.find(z=>z.id===id);if(!x||D.busy)return;const m=me(),r=RW[i],cl=(x.cl&&x.cl[m])||[];if(cl.includes(i+1)||lvOf(x)<i+1)return;D.busy=1;
+try{const a=amt(r,i);if(a>0){const s=shopS();if(!await shopSave({...s,bonus:Math.max(0,+(s.bonus)||0)+a},'No se pudo guardar la recompensa.')){D.busy=0;return}}
+const nc=[...cl,i+1];await F().setDoc(F().doc(DB(),'duos',id),{cl:{[m]:nc}},{merge:true});x.cl={...(x.cl||{}),[m]:nc};
+fx(r.ic,r.c?'+'+amt(r,i)+' monedas':r.n,'Nivel '+(i+1)+' de Dúo · '+RC[r.r][0],RC[r.r][1])}catch(z){toast('Error al reclamar')}D.busy=0;R()};
+window.duoLookup=()=>{};
+/* --- progreso: cada ronda de duelo que los dos votan suma XP de dúo --- */
+const _av=B.addVote;B.addVote=async function(){const r=await _av.apply(this,arguments);try{vote()}catch(x){}return r};
+async function vote(){const U=S.dul;if(!U||!U.live||!U.d||!S.me||C().on===0)return;const d=U.d,m=me(),key=(U.code||'')+'|'+(d.rd||1);
+for(const p of duPlayers(d)){const u=p.uid;if(u===m)continue;const x=D.list.find(z=>z.st==='a'&&z.m.includes(u));if(!x)continue;
+const ref=F().doc(DB(),'duos',x.id),s=await F().getDoc(ref);if(!s.exists())continue;const z=s.data();if((z.k||{})[m]===key)continue;
+const pt={k:{[m]:key}};if((z.k||{})[u]===key){const w=wkId(),X=+C().xpDuel||25;pt.xp=(+z.xp||0)+X;pt.wk=(z.wkId===w?(+z.wk||0):0)+X;pt.wkId=w;pt.n=(+z.n||0)+1}
+await F().setDoc(ref,pt,{merge:true});if(pt.xp)toast('🤝 +'+(+C().xpDuel||25)+' XP de Dúo con @'+(p.n||''))}load()}
+/* --- vistas --- */
+function suit(c){return `<svg viewBox="0 0 64 64" width="70" height="70"><ellipse cx="32" cy="38" rx="18" ry="17" fill="${c}"/><circle cx="32" cy="22" r="13" fill="${c}"/><path d="M19 14l-2-9 9 5zM45 14l2-9-9 5z" fill="${c}"/><circle cx="27" cy="21" r="3" fill="#fff"/><circle cx="37" cy="21" r="3" fill="#fff"/><circle cx="27" cy="22" r="1.3"/><circle cx="37" cy="22" r="1.3"/><path d="M28 28q4 3 8 0" stroke="#0008" stroke-width="2" fill="none"/><path d="M16 33q16 12 32 0v6q-16 12-32 0z" fill="#fff6"/><path d="M26 47l6 6 6-6" stroke="#FBBF24" stroke-width="3" fill="none"/></svg>`}
+function av(uid,n,x,lv){const c=lv>=9?`style="--a:${col(x,uid)}"`:'';return `<span class="duoav${lv>=9?' fr':''}" ${c}>${avX(uid,n)}</span>`}
+function oth(x){const m=me(),u=x.m.find(z=>z!==m);return{u,n:u===x.a?x.an:x.bn}}
+function card(x){const o=oth(x),l=lvOf(x),th=C().th,lo=l?th[l-1]:0,hi=th[l]||th[th.length-1],pc=l>=10?100:Math.round(100*((+x.xp||0)-lo)/Math.max(1,hi-lo));
+if(x.st==='p')return x.to===me()?`<div class="card duoc inv"><b>💌 @${e(x.an)} te invitó a ser Dúo</b><div class="mu">Voten juntos en Duelos para desbloquear 10 recompensas.</div><div class="row" style="gap:8px;margin-top:10px"><button class="btn" style="margin:0" onclick="duoAns('${x.id}',1)">Aceptar</button><button class="btn s" style="margin:0" onclick="duoAns('${x.id}',0)">Rechazar</button></div></div>`
+:`<div class="card duoc"><b>Invitación enviada a @${e(o.n)}</b><div class="mu">Esperando que acepte…</div></div>`;
+return `<button class="card duoc" onclick="duoOpen('${x.id}')"><div class="row">${av(me(),S.me.u,x,l)}<span class="duobolt">${l>=3?'⚡':'+'}</span>${av(o.u,o.n,x,l)}<div style="flex:1;min-width:0;text-align:left"><b>@${e(o.n)}</b><div class="mu" style="margin:0">Nivel ${l}/10 · ${TIER[l]}</div></div></div><div class="duobar"><i style="width:${pc}%"></i></div><div class="mu" style="font-size:12px;margin:4px 0 0">${x.xp||0} XP · ${x.n||0} rondas juntos</div></button>`}
+function room(x){const o=oth(x),l=lvOf(x),m=me(),cl=(x.cl&&x.cl[m])||[],th=C().th,mc=col(x,m),oc=col(x,o.u);
+const rw=RW.map((r,i)=>{const got=cl.includes(i+1),rd=l>=i+1&&!got,t=r.c?'+'+amt(r,i)+' monedas':r.n;
+return `<div class="duorw ${got?'got':rd?'rdy':'lock'}" style="--c:${RC[r.r][1]}"><div class="duoi">${got?'✓':r.ic}</div><div style="flex:1;min-width:0"><b>${i+1}. ${e(t)}</b><span class="duor">${RC[r.r][0]}</span><div class="mu" style="margin:0;font-size:12px">${e(r.d||'Monedas para ti, directo a tu saldo.')}</div><div class="mu" style="margin:0;font-size:11px">${th[i]} XP</div></div>${rd?`<button class="btn sm" style="margin:0" onclick="duoClaim('${x.id}',${i})">Reclamar</button>`:got?'<em>Reclamada</em>':'🔒'}</div>`}).join('');
+return `<button class="back" onclick="DUO.open=null;R()">${ico('back',18)} Mis Dúos</button><div class="duohero${l>=7?' vip':''}"><div class="row" style="justify-content:center;gap:0">${av(m,S.me.u,x,l)}<span class="duobolt big">${l>=3?'⚡':'🤝'}</span>${av(o.u,o.n,x,l)}</div><h2>Sala de Dúo${l>=8?' 👑':''}</h2><div class="mu">Tú y @${e(o.n)} · Nivel ${l}/10 · ${TIER[l]}</div><div class="stats" style="margin-top:10px"><div class="stat"><big>${x.xp||0}</big><span>XP total</span></div><div class="stat"><big>${x.n||0}</big><span>Rondas juntos</span></div><div class="stat"><big>${x.wkId===wkId()?x.wk||0:0}</big><span>XP semanal</span></div></div>${l>=10?`<div class="row" style="justify-content:center;gap:14px;margin-top:10px"><div style="text-align:center">${suit(mc)}<div class="mu" style="margin:0">Tu traje</div></div><div style="text-align:center">${suit(oc)}<div class="mu" style="margin:0">Traje de @${e(o.n)}</div></div></div>`:''}</div><div class="sec"><span>Recompensas</span><span>${cl.length}/10</span></div>${rw}<div class="mu" style="margin-top:10px;font-size:12px">Cada ronda de Duelo que los dos votan suma ${+C().xpDuel||25} XP. Las monedas van a tu saldo; las demás recompensas se ven en su Sala de Dúo.</div>`}
+function rankH(){const rows=D.rk;return `<div class="seg" style="margin:0 0 10px"><button class="${D.rkT==='wk'?'on':''}" onclick="duoRk('wk')">Semanal</button><button class="${D.rkT==='xp'?'on':''}" onclick="duoRk('xp')">Histórico</button></div>`+(rows===null?'<div class="card mu">Cargando…</div>':rows.length?rows.map((x,i)=>`<div class="card duoc"><div class="row"><b style="width:28px;font-size:18px">${['🥇','🥈','🥉'][i]||i+1}</b><div style="flex:1;min-width:0;text-align:left"><b>@${e(x.an)} + @${e(x.bn)}</b><div class="mu" style="margin:0">Nivel ${lvOf(x)} · ${TIER[lvOf(x)]}</div></div><b>${D.rkT==='wk'?x.wk||0:x.xp||0} XP</b></div></div>`).join(''):'<div class="card mu">Aún no hay dúos en este ranking.</div>')}
+function duosV(){if(!S.me)return `<div class="card">Entra para usar Dúos.</div>`;
+const x=D.open&&D.list.find(z=>z.id===D.open&&z.st==='a');if(x)return room(x);
+const s=shopS(),ac=D.list.filter(z=>z.st==='a'),pe=D.list.filter(z=>z.st==='p');
+const body=D.tab==='rk'?rankH():(pe.length||ac.length?pe.map(card).join('')+ac.map(card).join(''):'<div class="card mu" style="text-align:center">Aún no tienes Dúos. Entra al perfil de un amigo y envíale una invitación.</div>');
+return `<button class="back" onclick="go('perfil')">${ico('back',18)} Perfil</button><div class="duohero"><div class="duoic2">🤝</div><h2>Dúos</h2><div class="mu">Sube de nivel con un amigo votando juntos en Duelos y desbloquea 10 recompensas.</div><div class="mu" style="margin-top:6px">💌 Invitaciones: <b>${+s.duoInv||0}</b> · <a onclick="go('tienda')" style="text-decoration:underline">Comprar en la tienda</a></div></div><div class="seg" style="margin:12px 0"><button class="${D.tab==='mine'?'on':''}" onclick="duoTab('mine')">Mis Dúos</button><button class="${D.tab==='rk'?'on':''}" onclick="duoTab('rk')">🏆 Ranking de dúos</button></div>${body}`}
+function userBtn(uid,nm){if(!S.me||C().on===0||!isFriend(uid))return '';const x=mine(uid),s=shopS();
+if(x&&x.st==='a')return `<button class="btn duob" onclick="duoOpen('${x.id}');go('duos')">🤝 Sala de Dúo · Nivel ${lvOf(x)}</button>`;
+if(x)return `<div class="card duoc mu">💌 Invitación de Dúo ${x.to===me()?'recibida: respóndela en Dúos':'enviada, esperando respuesta'}</div>`;
+return `<div class="card duoc"><b>🤝 Dúo con @${e(nm)}</b><div class="mu">Voten juntos en Duelos, suban de nivel y desbloqueen 10 recompensas.</div><button class="btn duob" onclick="duoSend('${e(uid)}','${e(nm)}')">💌 Enviar invitación de Dúo</button><div class="mu" style="font-size:12px;margin:0">${+s.duoInv>0?'Tienes '+s.duoInv+' invitación(es).':'Necesitas comprarla en la tienda (Épica, '+C().price+' monedas). Se gasta al usarla.'}</div></div>`}
+function shopCard(){if(!S.me||C().on===0)return '';const s=shopS();return `<div class="card duoc shopd"><div class="row"><div class="duoic2" style="font-size:34px">💌</div><div style="flex:1;min-width:0"><b>Invitación de Dúo</b> <span class="duor" style="--c:#A855F7">Épica</span><div class="mu" style="margin:0;font-size:12.5px">Gastable. Invita a un amigo a ser Dúo y desbloqueen recompensas votando juntos. Tienes ${+s.duoInv||0}.</div></div></div><button class="btn" style="margin:10px 0 0" onclick="duoBuy()" ${D.busy?'disabled':''}><i class="coin"></i> Comprar · ${C().price}</button></div>`}
+function admH(){if(!isAdmin())return '';const c=C();return `<div class="sec"><span>🤝 Dúos (editable)</span></div><div class="card"><div class="mu" style="margin:0 0 8px">Se aplica a todos los usuarios al guardar.</div><label class="mu">Activado</label><select id="duo_on" class="alq"><option value="1" ${c.on?'selected':''}>Sí</option><option value="0" ${c.on?'':'selected'}>No (pausa Dúos)</option></select><label class="mu">Precio de la invitación (monedas)</label><input id="duo_p" class="alq" type="number" value="${+c.price}"><label class="mu">XP por ronda votada juntos</label><input id="duo_x" class="alq" type="number" value="${+c.xpDuel}"><label class="mu">XP acumulado para niveles 1–10 (10 números separados por coma)</label><input id="duo_t" class="alq" value="${c.th.join(',')}"><label class="mu">Monedas del nivel 4</label><input id="duo_c4" class="alq" type="number" value="${+c.c4}"><label class="mu">Monedas del nivel 6</label><input id="duo_c6" class="alq" type="number" value="${+c.c6}"><button class="btn" onclick="duoSaveCfg()">Guardar Dúos</button><div id="duo_m" class="mu"></div></div>`}
+window.duoSaveCfg=async()=>{if(!isAdmin())return;const g=i=>document.getElementById(i).value,th=g('duo_t').split(',').map(z=>Math.max(1,+z.trim()||0));
+const m=document.getElementById('duo_m');if(th.length!==10||th.some((z,i)=>i&&z<=th[i-1])){m.textContent='Pon 10 números crecientes.';return}
+const cfg={on:+g('duo_on'),price:Math.max(0,+g('duo_p')||0),xpDuel:Math.max(1,+g('duo_x')||25),th,c4:Math.max(0,+g('duo_c4')||0),c6:Math.max(0,+g('duo_c6')||0)};
+try{await F().setDoc(F().doc(DB(),'config','duos'),{cfg:JSON.stringify(cfg),ts:Date.now(),by:me()},{merge:true});D.cfg={...DEF,...cfg};m.textContent='✓ Guardado. Ya lo ven todos.'}catch(x){m.textContent='Error: '+(x&&x.message||'sin permiso. Revisa las reglas de Firestore.')}};
+VIEW.duos=duosV;
+const wrap=(k,f)=>{const o=VIEW[k];VIEW[k]=function(){return f(o.apply(this,arguments))}};
+wrap('user',h=>{const mk='<div class="sec"><span>Historial de batallas</span>',b=userBtn(S.uid,(S.uProf&&S.uProf.u)||'');return h.includes(mk)?h.replace(mk,b+mk):h+b});
+wrap('tienda',h=>shopCard()+h);
+wrap('admin',h=>h+admH());
+wrap('perfil',h=>`<button class="btn duob" style="margin-bottom:10px" onclick="duoGo()">🤝 Mis Dúos${D.inc.length?' · '+D.inc.length+' invitación':''}</button>`+h);
+const st=document.createElement('style');st.textContent=`.duoc{margin-bottom:10px;width:100%}.duob{background:linear-gradient(135deg,#3B82F6,#22C55E)!important;color:#fff!important}.duohero{text-align:center;padding:18px 14px;border-radius:20px;margin-bottom:12px;background:linear-gradient(135deg,#1e3a8a55,#16653455);border:1px solid #fff2}.duohero.vip{background:linear-gradient(135deg,#1e3a8a,#166534,#78350f);animation:duovip 6s linear infinite;background-size:300% 300%}@keyframes duovip{50%{background-position:100% 50%}}.duohero h2{margin:8px 0 2px}.duoic2{font-size:44px;animation:duopul 2s infinite}@keyframes duopul{50%{transform:scale(1.15)}}.duoav{display:inline-block;border-radius:50%;padding:3px;margin:0 -4px}.duoav.fr{background:conic-gradient(var(--a),#fff,var(--a));animation:duospin 4s linear infinite}@keyframes duospin{to{filter:hue-rotate(40deg)}}.duobolt{z-index:2;font-size:20px;margin:0 6px;animation:duopul 1.2s infinite}.duobolt.big{font-size:34px}.duobar{height:8px;border-radius:9px;background:#fff2;overflow:hidden;margin-top:10px}.duobar i{display:block;height:100%;background:linear-gradient(90deg,#3B82F6,#22C55E);border-radius:9px;transition:width .8s}.duorw{display:flex;gap:10px;align-items:center;padding:12px;margin-bottom:8px;border-radius:16px;border:1px solid var(--c);background:#ffffff0a}.duorw.lock{opacity:.5;filter:grayscale(.6)}.duorw.rdy{box-shadow:0 0 18px var(--c);animation:duopul 1.6s infinite}.duoi{font-size:28px;width:44px;text-align:center}.duor{font-size:11px;font-weight:800;margin-left:6px;color:var(--c)}#duoov{position:fixed;inset:0;z-index:99999;pointer-events:none}.duofx{pointer-events:auto;position:absolute;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;text-align:center;padding:20px;animation:duoin .4s}.duofx b{font-size:26px}.duofx em{opacity:.6;font-size:12px;margin-top:14px}.duoic{font-size:84px;animation:duopop .7s cubic-bezier(.2,1.6,.4,1)}@keyframes duopop{from{transform:scale(0) rotate(-40deg)}}@keyframes duoin{from{opacity:0}}.duoray{position:absolute;width:140vmax;height:140vmax;background:repeating-conic-gradient(var(--c) 0 6deg,transparent 6deg 24deg);opacity:.25;animation:duorot 14s linear infinite;mask:radial-gradient(circle,#000,transparent 60%)}@keyframes duorot{to{transform:rotate(360deg)}}.duofx i{position:absolute;top:-10px;width:9px;height:14px;animation:duofall 2.6s linear infinite}@keyframes duofall{to{transform:translateY(110vh) rotate(720deg)}}.duot{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:99998;background:#111c;color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;animation:duoin .3s;border:1px solid #fff3}`;document.head.appendChild(st);
+sync();setInterval(sync,300000);load();setInterval(()=>{if(!document.hidden)load()},60000);
+})();
+
+</script>
 </body></html>
 
 
