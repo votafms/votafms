@@ -23,7 +23,7 @@ const BR=-4*36e5,fri=()=>{const d=new Date(Date.now()+BR),w=d.getUTCDay(),b=Date
 const nextWar=()=>{const n=Date.now(),d=new Date(n+BR),w=d.getUTCDay();const cur=(w===5||w===6||w===0||w===1);const s=fri();return cur&&n>=s?s+7*864e5:s};
 const dt=ms=>{const m=Math.max(0,ms)/6e4;return Math.floor(m/1440)+' d '+Math.floor(m%1440/60)+' h '+Math.floor(m%60)+' min'};
 async function load(){const m=me();if(!m||typeof FB==='undefined'||!FB||!FB.db)return;CL.uid=m;cfgSync();try{const f=F(),c=f.collection(DB(),'clanes');
- const q=await f.getDocs(f.query(c,f.where('ids','array-contains',m)));CL.my=q.empty?null:{id:q.docs[0].id,...q.docs[0].data()};
+ const q=await f.getDocs(f.query(c,f.where('ids','array-contains',m)));CL.my=q.empty?null:{id:q.docs[0].id,...q.docs[0].data()};CL.ok=1;CL.err=0;
  const l=await f.getDocs(f.query(c,f.orderBy('pts','desc'),f.limit(CL.lim)));CL.list=l.docs.map(d=>({id:d.id,...d.data()}));CL.war=null;
  if(CL.my){const w=await f.getDocs(f.query(f.collection(DB(),'guerras'),f.where('cl','array-contains',CL.my.id)));const a=w.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.st!=='x').sort((a,b)=>b.ts-a.ts);CL.war=a[0]||null;if(CL.war&&CL.war.st==='p'&&Date.now()>=CL.war.fs){await f.deleteDoc(f.doc(DB(),'guerras',CL.war.id));CL.war=null}}
  }catch(x){CL.my=CL.my||null;CL.err=1;console.error('clanes',x)}try{chatSync()}catch(x){}if(S.v==='clanes')R2()}
@@ -148,18 +148,18 @@ const warV=c=>{const w=CL.war,n=Date.now(),info='<div class="mu" style="font-siz
  warEnd();const win=w.sa>w.sb?w.an:w.sb>w.sa?w.bn:'';
  return hd+`<div style="text-align:center;font-weight:800">${win?'🏆 Ganó '+e(win)+(((w.sa>w.sb?w.a:w.b)===c.id)?' · +'+BONUS+' pts para tu clan':''):'🤝 Empate'}</div>${can('war')?`<button class="btn s" style="margin:0" onclick="clDone()">Cerrar guerra</button>`:''}</div>${tp?`<div class="cn-card"><h3>Aportes de tu clan</h3>${tp}</div>`:''}`};
 window.clDone=()=>{const w=CL.war;if(!w||!can('war'))return;run(()=>F().deleteDoc(wref(w.id)),'Guerra cerrada.')};
-const NT=[['info','🏠','Resumen'],['mem','👥','Miembros'],['chat','💬','Chat'],['war','⚔️','Guerra'],['rk','🏆','Clanes']];
+const NT=[['info','🏠','Resumen'],['shop','🎨','Tienda'],['mem','👥','Miembros'],['chat','💬','Chat'],['war','⚔️','Guerra'],['rk','🏆','Clanes']];
 const tabs=(T,cur,fn,mark)=>`<div class="cn-tabs">${T.map(t=>`<button class="${cur===t[0]?'on':''}" onclick="${fn}('${t[0]}')"><i>${t[1]}</i>${t[2]}${t[0]==='chat'?bdH():''}${mark&&mark===t[0]?'<em></em>':''}</button>`).join('')}</div>`;
-function clanesV(){if(!S.me)return '<div class="card">Entra para usar Clanes.</div>';const bk=`<button class="back" onclick="go('home')">${ico('back',18)} Ligas</button>`;
+function clanesV(){if(!S.me)return '<div class="card">Entra para usar Clanes.</div>';const bk=lockOn()?'':`<button class="back" onclick="go('home')">${ico('back',18)} Ligas</button>`;
  if(CL.my===undefined)return bk+'<div class="card mu">Cargando clanes…</div>';const ms=CL.msg?`<div class="cn-card mu">${e(CL.msg)}</div>`:'',c=CL.my;
  if(!c){const intro=`<div class="cn-hero" style="--cc:#F97316"><h2 class="cn-nm">⚔️ Clanes</h2><div class="cn-sub">Únete a un equipo, sube de nivel votando y compite en guerras de viernes a lunes.</div><div class="cn-st"><div><b>${MAXM}</b><span>Máx. miembros</span></div><div><b>7</b><span>Niveles</span></div><div><b>7v7</b><span>Guerras</span></div></div></div><div class="cn-tip"><i>⏱️</i><div>Para que tu voto sume al clan debes pasar al menos <b>${nmt()}</b> en la votación de esa batalla.</div></div>`;
-  return bk+`<div class="cn cn-wrap"><div class="cn-side">${intro}${tabs([['exp','🔎','Explorar'],['new','🛡️','Crear clan']],CL.ft,'clFt')}</div><div class="cn-main">${ms}${CL.ft==='new'?form(0):listCard()}</div></div>`}
+  return bk+`<div class="cn cn-wrap"><div class="cn-side">${intro}${lockOn()?lockNote():''}${tabs([['exp','🔎','Explorar'],['new','🛡️','Crear clan']],CL.ft,'clFt')}</div><div class="cn-main">${ms}${CL.ft==='new'?form(0):listCard()}</div></div>`}
  const T=NT.filter(x=>x[0]!=='chat'||CL.cfg.chat);if(can('desc'))T.push(['set','⚙️','Ajustes']);let b='';
  if(CL.tab==='info'){const top=c.ids.slice().sort((a,b)=>(c.m[b].p||0)-(c.m[a].p||0)).slice(0,5),mx=Math.max(1,...top.map(u=>c.m[u].p||0)),mm=c.m[me()]||{},hoy=mm.dy===Math.floor(Date.now()/864e5)?(mm.dn||0):0;
   b=`<div class="cn-card"><h3>📈 Tu aporte de hoy</h3><div class="cn-bar" style="background:color-mix(in srgb,var(--tx) 12%,transparent)"><i style="width:${Math.min(100,hoy/CAP*100)}%"></i></div><div class="mu" style="font-size:12.5px">${hoy} de ${CAP} votos que suman hoy · total aportado: ${mm.p||0} pts</div></div><div class="cn-tip"><i>⏱️</i><div>Cada voto suma ${PTS} puntos al clan <b>solo si pasaste ${nmt()}</b> en la votación de esa batalla. Si votas más rápido, el voto se guarda pero no cuenta para el clan.</div></div><div class="cn-card"><h3>🏅 Los que más aportan</h3>${top.map((u,i)=>`<div class="cn-mr" style="--rc:${cc(c.c)}"><div class="cn-av" style="background:${cc(c.c)}">${i+1}</div><div><b>${e(c.m[u].u)}</b><div class="cn-mb"><i style="width:${Math.round((c.m[u].p||0)/mx*100)}%"></i></div><div class="mu" style="font-size:12px;margin-top:4px">${c.m[u].p||0} pts</div></div></div>`).join('')}</div><button class="btn s" style="margin:0" onclick="clLeave()">Salir del clan</button>`}
  else if(CL.tab==='mem')b=reqs(c)+`<div class="cn-card"><h3>👥 Miembros ${c.ids.length}/${MAXM}</h3><div class="cn-list">${members(c)}</div></div>`;
- else if(CL.tab==='chat'&&CL.cfg.chat)b=chatV(c);else if(CL.tab==='war')b=warV(c);else if(CL.tab==='rk')b=listCard();else b=form(1);
- return bk+`<div class="cn cn-wrap" style="--cc:${cc(c.c)}"><div class="cn-side">${hero(c)}${tabs(T,CL.tab,'clTabSet',can('acc')&&Object.keys(c.req||{}).length?'mem':'')}</div><div class="cn-main">${ms}${b}</div></div>`}
+ else if(CL.tab==='shop')b=shopV(c);else if(CL.tab==='chat'&&CL.cfg.chat)b=chatV(c);else if(CL.tab==='war')b=warV(c);else if(CL.tab==='rk')b=listCard();else b=form(1);
+ return bk+`<div class="cn cn-wrap${skCls(c)}" style="--cc:${cc(c.c)}"><div class="cn-side">${hero(c)}${tabs(T,CL.tab,'clTabSet',can('acc')&&Object.keys(c.req||{}).length?'mem':'')}</div><div class="cn-main">${ms}${b}</div></div>`}
 VIEW.clanes=clanesV;
 const clCard=()=>{if(!S.me)return '';const c=CL.my;return `<button class="clcard" ${c?`style="--cc:${cc(c.c)}"`:''} onclick="go('clanes')">${c?emb(c,30,1):'<span style="font-size:40px">⚔️</span>'}<span style="flex:1;min-width:0"><b>${c?e(c.n):'Clanes'}</b><small>${c?'Nivel '+lvl(c.pts||0)+' · '+c.ids.length+'/'+MAXM+' miembros · '+(c.pts||0)+' pts':'Crea tu clan o únete a uno · guerras y niveles'}</small></span>${c?bdH():''}<span style="font-size:22px">›</span></button>`};
 {const _h=VIEW.home;VIEW.home=function(){const h=_h.apply(this,arguments);try{const mk='<div class="sec"><span>Ligas</span>';if(!h.includes(mk))return h;return h.replace(mk,'<div class="sec"><span>⚔️ Clanes</span></div>'+clCard()+mk)}catch(x){return h}}}
@@ -172,8 +172,8 @@ const T=[['⚔️ Nueva actualización: Clanes','Ya puedes crear o unirte a un c
 function show(){if(!box){box=document.createElement('div');box.id='clbox';box.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:100000;max-width:520px;margin:0 auto;background:#1B170B;color:#F5F7FC;border:2px solid #F97316;border-radius:18px;padding:16px;box-shadow:0 10px 40px #000';document.body.appendChild(box)}const t=T[st];box.innerHTML=`<b style="font-size:17px">${t[0]}</b><p style="margin:8px 0 12px;font-size:14px;line-height:1.4">${t[1].replace('{M}',MAXM).replace('{N}',nmt()).replace('{L}',TH.length)}</p>${t[2]?`<button data-cn="1" style="width:100%;padding:12px;border:0;border-radius:12px;background:#F97316;color:#fff;font:800 15px inherit;cursor:pointer">${t[2]}</button>`:''}<button data-cs="1" style="width:100%;margin-top:8px;padding:10px;border:1px solid #ffffff55;border-radius:12px;background:transparent;color:#fff;font:700 13px inherit;cursor:pointer">Saltar tutorial</button>`;document.querySelectorAll('.tutp').forEach(x=>x.classList.remove('tutp'));if(st===1){const b=document.querySelector('.clcard');if(b)b.classList.add('tutp')}}
 function end(){st=-1;if(box)box.remove();box=null;document.querySelectorAll('.tutp').forEach(x=>x.classList.remove('tutp'));try{localStorage.setItem(K(),1)}catch(x){}}
 document.addEventListener('click',ev=>{if(st<0||!box)return;if(ev.target.closest('#clbox [data-cs]')){ev.stopPropagation();end();return}const n=ev.target.closest('#clbox [data-cn]');if(n){ev.stopPropagation();st++;if(st>=T.length)return end();show()}},true);
-{const _g=go;go=function(v){_g.apply(this,arguments);if(v==='clanes')load();if(st===1&&v==='clanes'){st=2;setTimeout(show,350)}}}
-let seenAt=0;setInterval(()=>{try{chatSync();chatTick()}catch(x){}const m=me(),busy=document.getElementById('msgov')||document.getElementById('lgov')||document.getElementById('alov');if(box)box.style.display=busy?'none':'';if(m&&S._lgSeen&&!seenAt)seenAt=Date.now();if(m&&CL.uid!==m&&typeof FB!=='undefined'&&FB&&FB.db){CL.my=undefined;load()}if(m&&st===-2&&!dn()&&dd()&&S.v==='home'&&!document.getElementById('tutbox')&&!busy&&seenAt&&Date.now()-seenAt>1500&&CL.my!==undefined){st=0;show()}},1500);
+{const _g=go;go=function(v){if(lockOn()&&v!=='clanes'){lockHint();return go('clanes')}_g.apply(this,arguments);if(v==='clanes')load();if(st===1&&v==='clanes'){st=2;setTimeout(show,350)}}}
+let seenAt=0;setInterval(()=>{try{chatSync();chatTick()}catch(x){}const m=me(),busy=document.getElementById('msgov')||document.getElementById('lgov')||document.getElementById('alov');if(box)box.style.display=busy?'none':'';if(m&&S._lgSeen&&!seenAt)seenAt=Date.now();if(m&&CL.uid!==m&&typeof FB!=='undefined'&&FB&&FB.db){CL.my=undefined;CL.ok=0;load()}if(m&&st===-2&&!dn()&&dd()&&S.v==='home'&&!document.getElementById('tutbox')&&!busy&&seenAt&&Date.now()-seenAt>1500&&CL.my!==undefined&&CL.my!==null){st=0;show()}},1500);
 
 /* ===== Chat del clan: todos los miembros escriben; contador de mensajes nuevos junto a «Chat» ===== */
 const seenK=()=>'clchat_'+(me()||'x')+'_'+(CL.chat.id||'');
@@ -261,4 +261,132 @@ if(typeof ADM_TABS!=='undefined'&&!ADM_TABS.some(x=>x[0]==='clan'))ADM_TABS.spli
  let head=kids.slice(0,i+1).map(k=>k.outerHTML).join('');const key='onclick="admTab(\'clan\')"';head=head.replace('class="on"','class=""').replace('class="" '+key,'class="on" '+key);
  return head+clAdmV()};try{VIEW.admin=adminV}catch(x){}}
 setInterval(()=>{if(me()&&typeof FB!=='undefined'&&FB&&FB.db)cfgSync()},300000);
+
+/* ===== TIENDA DEL CLAN: 8 diseños que se desbloquean con los puntos TOTALES del clan (no se gastan) ===== */
+const SK=[
+ {id:'sq',n:'Esquinas Cuadradas',r:'c',need:500,d:'Bordes rectos y sombras duras, estilo callejero.'},
+ {id:'wall',n:'Pared de Grafiti',r:'c',need:1200,d:'Muro de ladrillo con manchas de aerosol y tarjetas pegadas.'},
+ {id:'bub',n:'Tarjetas Burbuja',r:'r',need:2500,d:'Formas muy redondeadas y burbujas flotando de fondo.'},
+ {id:'glass',n:'Cristal Esmerilado',r:'r',need:4000,d:'Tarjetas de vidrio sobre una aurora de colores en movimiento.'},
+ {id:'bev',n:'Placas Biseladas',r:'e',need:6500,d:'Esquinas cortadas tipo armadura sobre un fondo metálico.'},
+ {id:'neon',n:'Neón de Escenario',r:'e',need:9000,d:'Bordes que brillan, rejilla en movimiento y focos de escenario.'},
+ {id:'fire',n:'Fuego de Guerra',r:'l',need:15000,d:'Brasas animadas y tarjetas con borde de llamas.'},
+ {id:'throne',n:'Trono del Clan',r:'l',need:25000,d:'Oro y negro con marco real, corona y destellos.'}];
+const RAR={c:['Común','#9CA3AF'],r:['Rara','#3B82F6'],e:['Épica','#A855F7'],l:['Legendaria','#F59E0B']};
+const skOn=c=>{const s=c&&SK.find(x=>x.id===c.sk);return s&&(c.pts||0)>=s.need?s:null};
+const skCls=c=>{const s=skOn(c);return s?' sk-'+s.id:''};
+window.clSkin=id=>{const c=CL.my;if(!c||!can('desc'))return;const s=id?SK.find(x=>x.id===id):null;if(id&&(!s||(c.pts||0)<s.need))return;run(()=>F().updateDoc(ref(c.id),{sk:id||''}),id?'🎨 «'+s.n+'» equipado para todo el clan.':'Diseño quitado.')};
+const skPv=(s,c)=>{const col=cc(c.c);return `<div class="cn-pvbox"><div class="cn cn-pvw sk-${s.id}" style="--cc:${col}"><div class="cn-tabs"><button class="on"><i>🏠</i>Resumen</button><button><i>🎨</i>Tienda</button></div><div class="cn-hero"><div class="cn-hh">${emb({lg:c.lg,c:c.c,pts:c.pts},34,1)}<div style="min-width:0"><h2 class="cn-nm">${e(c.n)}</h2><span class="cn-tg">${e(c.t)}</span></div></div><div class="cn-bar"><i style="width:64%"></i></div></div><div class="cn-card"><h3>🏅 Los que más aportan</h3><div class="cn-mr" style="--rc:${col}"><div class="cn-av" style="background:${col}">1</div><div><b>Tú</b><div class="cn-mb"><i style="width:80%"></i></div></div></div></div></div></div>`};
+function shopV(c){const p=c.pts||0,eq=skOn(c),nx=SK.find(x=>x.need>p),mine=can('desc'),un=SK.filter(x=>p>=x.need).length;
+ const head=`<div class="cn-card"><h3>🎨 Tienda del clan</h3><div class="mu" style="font-size:13px;line-height:1.5">Los puntos de <b>todo el clan</b> desbloquean diseños que cambian la forma de esta página para todos los miembros. Los puntos no se gastan: lo desbloqueado es del clan. ${mine?'Tú puedes equiparlos.':'Solo el líder y los colíderes pueden equiparlos.'}</div><div class="cn-st"><div><b>${p}</b><span>Puntos del clan</span></div><div><b>${un}/${SK.length}</b><span>Desbloqueados</span></div><div><b>${nx?nx.need-p:'✓'}</b><span>${nx?'Para el siguiente':'Todos listos'}</span></div></div></div>`;
+ const it=s=>{const ok=p>=s.need,on=eq&&eq.id===s.id,R=RAR[s.r];
+  const ft=!ok?`<div class="cn-bar" style="background:color-mix(in srgb,var(--tx) 12%,transparent)"><i style="width:${Math.min(100,p/s.need*100)}%;background:${R[1]}"></i></div><div class="mu" style="font-size:12.5px">🔒 ${p} / ${s.need} pts · faltan ${s.need-p}</div>`
+   :on?`<div class="cn-sf"><span class="cn-ok">✅ Equipado</span>${mine?`<button class="cn-ib" onclick="clSkin('')">Quitar</button>`:''}</div>`
+   :`<div class="cn-sf"><span class="cn-ok">🔓 Desbloqueado</span>${mine?`<button class="cn-ib cn-eq" onclick="clSkin('${s.id}')">Equipar</button>`:''}</div>`;
+  return `<div class="cn-it${s.r==='l'?' l':''}" style="--rc:${R[1]}">${skPv(s,c)}${ok?'':'<span class="cn-lkb">🔒</span>'}<div class="tp"><b>${s.n}</b><span class="cn-rr">${R[0]}</span></div><p>${s.d}</p>${ft}</div>`};
+ return head+`<div class="cn-shop">${SK.map(it).join('')}</div>`}
+const css2=document.createElement('style');css2.textContent=`
+.cn-shop{display:grid;gap:12px}@media (min-width:760px){.cn-shop{grid-template-columns:1fr 1fr}}
+.cn-it{--rc:#9CA3AF;position:relative;display:grid;gap:10px;padding:12px;border-radius:20px;background:var(--cd);border:1.5px solid color-mix(in srgb,var(--rc) 55%,var(--bd));min-width:0}
+.cn-it.l{box-shadow:0 0 0 1px color-mix(in srgb,var(--rc) 40%,transparent),0 12px 32px -14px var(--rc)}
+.cn-it .tp{display:flex;align-items:center;gap:8px}.cn-it .tp b{flex:1;min-width:0;font-size:16px}
+.cn-rr{font-size:11px;font-weight:900;padding:3px 10px;border-radius:99px;color:#111;background:var(--rc)}
+.cn-it p{margin:0;font-size:12.5px;line-height:1.45;color:var(--mu)}
+.cn-sf{display:flex;align-items:center;gap:8px;justify-content:space-between}.cn-ok{font-weight:800;font-size:13px}.cn-eq{background:var(--cc);color:#111;border-color:transparent}
+.cn-lkb{position:absolute;right:20px;top:20px;z-index:2;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.65);font-size:15px}
+.cn-pvbox{position:relative;border-radius:14px;overflow:hidden;pointer-events:none;border:1px solid var(--bd)}
+.cn-pvw.cn{margin:0;max-width:none;padding:10px;min-height:0;display:grid;gap:8px;border-radius:0}
+.cn-pvw .cn-tabs{flex-direction:row;overflow:hidden;padding:4px}.cn-pvw .cn-tabs button{width:auto;flex:1 1 0;padding:7px 8px;font-size:11.5px;justify-content:center}
+.cn-pvw .cn-hero{padding:12px;gap:8px}.cn-pvw .cn-nm{font-size:17px}.cn-pvw .cn-card{padding:10px;gap:6px}.cn-pvw .cn-card h3{font-size:13px}
+/* ---- COMUNES ---- */
+.cn.sk-sq{padding:14px;min-height:60vh;background:repeating-linear-gradient(135deg,transparent 0 14px,color-mix(in srgb,var(--cc) 9%,transparent) 14px 16px)}
+.sk-sq .cn-hero,.sk-sq .cn-card,.sk-sq .cn-tabs,.sk-sq .cn-tabs button,.sk-sq .cn-cr,.sk-sq .cn-mr,.sk-sq .cn-tip,.sk-sq .cn-st div,.sk-sq .cn-ib,.sk-sq .cn-pk,.sk-sq .cn-pv,.sk-sq .cn-lg button{border-radius:2px}
+.sk-sq .cn-hero,.sk-sq .cn-card,.sk-sq .cn-tabs,.sk-sq .cn-cr{border:2px solid var(--tx);box-shadow:5px 5px 0 var(--cc)}
+.sk-sq .cn-nm,.sk-sq .cn-card h3{text-transform:uppercase;letter-spacing:.06em}.sk-sq .cn-tabs button.on{background:var(--cc);color:#111;box-shadow:none}
+.cn.sk-wall{--cd:rgba(26,18,15,.92);--bd:rgba(255,255,255,.13);--tx:#F4EEE8;--mu:#BDB1A6;color:var(--tx);padding:14px;min-height:60vh;border-radius:18px;background-color:#35231c;
+ background-image:radial-gradient(circle at 12% 10%,color-mix(in srgb,var(--cc) 45%,transparent) 0 6%,transparent 22%),radial-gradient(circle at 90% 34%,rgba(34,211,238,.32) 0 5%,transparent 20%),radial-gradient(circle at 20% 84%,rgba(244,114,182,.32) 0 6%,transparent 22%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='40'%3E%3Cpath d='M0 1h64M0 21h64M0 41h64M32 1v20M0 21v20M64 21v20' fill='none' stroke='rgba(0,0,0,.42)' stroke-width='2'/%3E%3C/svg%3E");background-size:auto,auto,auto,64px 40px}
+.sk-wall .cn-hero,.sk-wall .cn-card,.sk-wall .cn-cr,.sk-wall .cn-mr,.sk-wall .cn-tip{border-radius:6px;border:2px dashed color-mix(in srgb,var(--cc) 60%,transparent);box-shadow:0 9px 18px -8px #000}
+.sk-wall .cn-main>.cn-card:nth-child(odd){transform:rotate(-.4deg)}.sk-wall .cn-main>.cn-card:nth-child(even){transform:rotate(.5deg)}
+.sk-wall .cn-nm,.sk-wall .cn-card h3{font-family:Impact,"Arial Black",sans-serif;text-transform:uppercase;letter-spacing:.04em}.sk-wall .cn-nm{text-shadow:3px 3px 0 var(--cc)}
+.sk-wall .cn-tabs{border-radius:6px;border:2px dashed color-mix(in srgb,var(--cc) 50%,transparent)}.sk-wall .cn-tabs button,.sk-wall .cn-ib,.sk-wall .cn-pk{border-radius:5px}
+/* ---- RARAS ---- */
+.cn.sk-bub{--cd:rgba(255,255,255,.9);--bd:rgba(120,90,200,.2);--tx:#241a45;--mu:#6d6490;color:var(--tx);padding:14px;min-height:60vh;border-radius:34px;
+ background:radial-gradient(circle at 10% 12%,rgba(255,255,255,.9) 0 3.5%,transparent 3.6%),radial-gradient(circle at 86% 20%,rgba(255,255,255,.75) 0 5%,transparent 5.1%),radial-gradient(circle at 70% 78%,rgba(255,255,255,.7) 0 4%,transparent 4.1%),radial-gradient(circle at 22% 66%,rgba(255,255,255,.6) 0 6%,transparent 6.1%),linear-gradient(160deg,color-mix(in srgb,var(--cc) 45%,#fff),#c4b5fd 55%,#a5f3fc);animation:cnBub 14s ease-in-out infinite alternate}
+@keyframes cnBub{to{background-position:0 -26px,0 20px,0 -16px,0 24px,0 0}}
+.sk-bub .cn-hero{border-radius:38px;border:0;background:linear-gradient(150deg,color-mix(in srgb,var(--cc) 82%,#fff),color-mix(in srgb,var(--cc) 40%,#312e81));box-shadow:0 16px 30px -14px color-mix(in srgb,var(--cc) 70%,#000),inset 0 3px 0 rgba(255,255,255,.55)}
+.sk-bub .cn-card,.sk-bub .cn-tip{border-radius:34px;padding:20px;border:0;box-shadow:0 14px 28px -14px color-mix(in srgb,var(--cc) 65%,#000),inset 0 2px 0 #fff}
+.sk-bub .cn-tabs{border-radius:99px;border:0;box-shadow:0 10px 22px -12px color-mix(in srgb,var(--cc) 65%,#000)}.sk-bub .cn-tabs button,.sk-bub .cn-ib,.sk-bub .cn-bar,.sk-bub .cn-bar i{border-radius:99px}
+.sk-bub .cn-cr,.sk-bub .cn-mr,.sk-bub .cn-pk{border-radius:28px}.sk-bub .cn-st div{border-radius:22px}
+.cn.sk-glass{--cd:rgba(255,255,255,.1);--bd:rgba(255,255,255,.24);--tx:#F5F7FC;--mu:#C7CEE3;color:var(--tx);padding:14px;min-height:60vh;border-radius:26px;background:radial-gradient(60% 50% at 15% 10%,color-mix(in srgb,var(--cc) 75%,transparent),transparent 70%),radial-gradient(55% 45% at 90% 30%,rgba(139,92,246,.65),transparent 70%),radial-gradient(60% 50% at 40% 100%,rgba(34,211,238,.55),transparent 70%),#0b1020;background-size:150% 150%;animation:cnAur 18s ease-in-out infinite alternate}
+@keyframes cnAur{to{background-position:100% 60%}}
+.sk-glass .cn-card,.sk-glass .cn-tabs,.sk-glass .cn-cr,.sk-glass .cn-mr,.sk-glass .cn-tip{border-radius:22px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 30px -12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+.sk-glass .cn-hero{border-radius:26px;background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.sk-glass .cn-tabs button.on{background:rgba(255,255,255,.2)}
+/* ---- ÉPICAS ---- */
+.cn.sk-bev{--cd:#161a24;--bd:rgba(160,180,210,.24);--tx:#EAF0FA;--mu:#9FB0C8;color:var(--tx);padding:14px;min-height:60vh;background:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 2px,transparent 2px 7px),linear-gradient(180deg,#0e1118,#1a1f2b 60%,#0e1118)}
+.sk-bev .cn-hero,.sk-bev .cn-card{border:0;border-radius:0;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100% ,0 18px);box-shadow:inset 4px 0 0 var(--cc),inset 0 0 0 1px color-mix(in srgb,var(--cc) 55%,transparent)}
+.sk-bev .cn-card{background:linear-gradient(135deg,#1d2230,#141822)}.sk-bev .cn-hero{background:linear-gradient(135deg,color-mix(in srgb,var(--cc) 42%,#10131b),#10131b)}
+.sk-bev .cn-tabs,.sk-bev .cn-cr,.sk-bev .cn-mr,.sk-bev .cn-tip{border:0;border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:inset 0 0 0 1px var(--bd)}
+.sk-bev .cn-tabs button,.sk-bev .cn-ib,.sk-bev .cn-pk{border-radius:0;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}.sk-bev .cn-st div{border-radius:0}
+.cn.sk-neon{--cd:rgba(10,10,22,.88);--bd:color-mix(in srgb,var(--cc) 50%,transparent);--tx:#F5F7FC;--mu:#AEB6CE;color:var(--tx);padding:14px;min-height:60vh;border-radius:20px;
+ background:radial-gradient(70% 38% at 12% 0,color-mix(in srgb,var(--cc) 55%,transparent),transparent 70%),radial-gradient(70% 38% at 88% 0,rgba(168,85,247,.5),transparent 70%),linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px) 0 0/38px 38px,linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px) 0 0/38px 38px,#05050d;animation:cnGrid 6s linear infinite}
+@keyframes cnGrid{to{background-position:0 0,0 0,0 38px,38px 0,0 0}}
+.sk-neon .cn-hero,.sk-neon .cn-card,.sk-neon .cn-cr,.sk-neon .cn-mr,.sk-neon .cn-tip,.sk-neon .cn-tabs{border:1.5px solid var(--cc);border-radius:16px;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 14px -2px var(--cc),inset 0 0 18px -8px var(--cc)}
+.sk-neon .cn-hero{background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 22%,#080814),#05050d)}
+.sk-neon .cn-nm{text-shadow:0 0 6px #fff,0 0 14px var(--cc),0 0 28px var(--cc);animation:cnFl 5s infinite}.sk-neon .cn-card h3{text-shadow:0 0 10px var(--cc)}
+.sk-neon .cn-tabs button.on{box-shadow:inset 0 0 0 1.5px var(--cc),0 0 14px var(--cc)}
+@keyframes cnFl{0%,92%,100%{opacity:1}94%{opacity:.55}96%{opacity:1}98%{opacity:.7}}
+/* ---- LEGENDARIAS ---- */
+.cn.sk-fire{--cd:rgba(26,12,8,.92);--bd:rgba(255,122,26,.32);--tx:#FFF3E8;--mu:#E0B9A0;color:var(--tx);padding:14px;min-height:60vh;border-radius:18px;
+ background:radial-gradient(circle,rgba(255,170,60,.9) 0 1.4px,transparent 2px) 0 0/90px 120px,radial-gradient(circle,rgba(255,110,30,.85) 0 1.2px,transparent 2px) 30px 40px/70px 90px,radial-gradient(circle,rgba(255,210,90,.8) 0 1px,transparent 2px) 55px 70px/120px 150px,linear-gradient(0deg,rgba(255,69,0,.5),transparent 38%),linear-gradient(180deg,#0d0504,#220a05 70%,#3a0e04);animation:cnEmb 7s linear infinite}
+@keyframes cnEmb{to{background-position:0 -120px,30px -50px,55px -80px,0 0,0 0}}
+.sk-fire .cn-hero,.sk-fire .cn-card{border:0;border-radius:0;clip-path:polygon(0 9px,4% 0,8% 9px,12% 0,16% 9px,20% 0,24% 9px,28% 0,32% 9px,36% 0,40% 9px,44% 0,48% 9px,52% 0,56% 9px,60% 0,64% 9px,68% 0,72% 9px,76% 0,80% 9px,84% 0,88% 9px,92% 0,96% 9px,100% 0,100% 100%,0 100%);padding-top:22px;animation:cnBurn 3s ease-in-out infinite alternate}
+.sk-fire .cn-card{background:linear-gradient(180deg,rgba(255,140,30,.95),rgba(255,80,0,0) 16px),linear-gradient(0deg,rgba(255,90,0,.24),transparent 38%),var(--cd);box-shadow:inset 0 -2px 0 #ff5a00,inset 2px 0 0 #7a2a0a,inset -2px 0 0 #7a2a0a}
+.sk-fire .cn-hero{background:linear-gradient(180deg,rgba(255,140,30,.95),rgba(255,80,0,0) 16px),radial-gradient(120% 90% at 0 0,rgba(220,38,38,.55),transparent 70%),linear-gradient(160deg,#3a0e04,#120504);box-shadow:inset 0 -2px 0 #ff5a00}
+.sk-fire .cn-cr,.sk-fire .cn-mr,.sk-fire .cn-tip,.sk-fire .cn-tabs{border-radius:10px;border:1px solid rgba(255,122,26,.5)}
+.sk-fire .cn-nm{background:linear-gradient(0deg,#ff3d00,#ffd54a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px rgba(255,90,0,.7))}.sk-fire .cn-tabs button.on{background:linear-gradient(0deg,#b91c1c,#f97316);color:#fff}
+@keyframes cnBurn{to{filter:brightness(1.14)}}
+.cn.sk-throne{--cd:#14110a;--bd:rgba(212,175,55,.38);--tx:#FBF3DC;--mu:#CDBB8A;color:var(--tx);padding:18px;min-height:60vh;border-radius:14px;background:radial-gradient(60% 30% at 50% 0,rgba(255,215,100,.28),transparent 70%),radial-gradient(circle,rgba(255,224,130,.55) 0 1px,transparent 1.5px) 0 0/46px 46px,repeating-linear-gradient(45deg,rgba(212,175,55,.05) 0 1px,transparent 1px 12px),#0a0805;box-shadow:inset 0 0 0 2px #0a0805,inset 0 0 0 3px rgba(212,175,55,.75),inset 0 0 0 7px #0a0805,inset 0 0 0 8px rgba(212,175,55,.35)}
+.sk-throne .cn-card,.sk-throne .cn-cr,.sk-throne .cn-mr,.sk-throne .cn-tabs,.sk-throne .cn-tip{border:2px solid transparent;border-radius:6px;background:linear-gradient(#14110a,#1b160b) padding-box,linear-gradient(135deg,#f7e08a,#a67c1a 40%,#fff2b0 55%,#a67c1a) border-box;box-shadow:inset 0 0 0 4px #14110a,inset 0 0 0 5px rgba(212,175,55,.45)}
+.sk-throne .cn-hero{border:2px solid transparent;border-radius:8px;background-image:radial-gradient(120% 90% at 0 0,color-mix(in srgb,var(--cc) 40%,#000),transparent 70%),linear-gradient(160deg,#241b08,#0e0a03),linear-gradient(135deg,#f7e08a,#a67c1a 40%,#fff2b0 55%,#a67c1a);background-origin:padding-box,padding-box,border-box;background-clip:padding-box,padding-box,border-box;box-shadow:0 14px 34px -16px rgba(255,200,60,.55)}
+.sk-throne .cn-hero::before{content:"👑";position:absolute;right:14px;top:8px;font-size:30px;transform:rotate(12deg);filter:drop-shadow(0 0 8px rgba(255,200,60,.9))}
+.sk-throne .cn-hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(255,240,170,.28) 50%,transparent 65%);background-size:250% 100%;animation:cnShim 4s linear infinite}
+@keyframes cnShim{from{background-position:150% 0}to{background-position:-100% 0}}
+.sk-throne .cn-nm,.sk-throne .cn-card h3{font-family:Georgia,"Times New Roman",serif;letter-spacing:.03em}.sk-throne .cn-nm{background:linear-gradient(180deg,#fff2b0,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sk-throne .cn-tabs button.on{background:linear-gradient(135deg,#f7e08a,#b8860b);color:#1a1204;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.cn.sk-bub,.cn.sk-glass,.cn.sk-neon,.cn.sk-fire,.sk-neon .cn-nm,.sk-fire .cn-hero,.sk-fire .cn-card,.sk-throne .cn-hero::after{animation:none}}
+/* ---- tutorial obligatorio ---- */
+#clforce{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,5,12,.6)}
+.clf-card{width:100%;max-width:380px;display:grid;gap:10px;padding:18px;border-radius:20px;background:#1B170B;color:#F5F7FC;border:2px solid #F97316;box-shadow:0 16px 60px #000;animation:clfIn .25s ease-out}
+@keyframes clfIn{from{opacity:0;transform:translateY(10px) scale(.96)}}
+.clf-dots{display:flex;gap:6px}.clf-dots i{width:22px;height:5px;border-radius:5px;background:rgba(255,255,255,.2)}.clf-dots i.on{background:#F97316}
+.clf-t{font-size:18px}.clf-card p{margin:0;font-size:14px;line-height:1.5;color:#E6E9F2}
+.clf-card button{width:100%;padding:13px;border:0;border-radius:12px;background:#F97316;color:#fff;font:800 15px inherit;font-family:inherit;cursor:pointer}
+.clcard.clf-hl{position:relative;z-index:100001;animation:clfPulse 1.4s ease-in-out infinite}@keyframes clfPulse{50%{box-shadow:0 0 0 4px #F97316,0 0 30px #F97316}}
+`;document.head.appendChild(css2);
+
+/* ===== Tutorial obligatorio + bloqueo hasta estar en un clan (solo si la carga de clanes salió bien y no eres admin) ===== */
+const FK=()=>'clForce1_'+(me()||'');let fMem=0,okAt=0,fb=null,fs=0,hintAt=0;
+const forced=()=>{if(fMem)return true;try{return localStorage.getItem(FK())==='1'}catch(x){return false}};
+function lockOn(){return !!(S.me&&CL.ok&&CL.my===null&&forced()&&!isAd())}
+const lockHint=()=>{if(Date.now()-hintAt<2500)return;hintAt=Date.now();toast('Primero crea un clan o únete a uno ⚔️')};
+const lockNote=()=>`<div class="cn-tip" style="border-color:#F97316"><i>🔒</i><div><b>Crea un clan o únete a uno para seguir.</b> Hasta entonces no puedes salir de esta pantalla. Los clanes públicos te aceptan al instante; si pides entrar a uno privado, sigues aquí hasta que te acepten.</div></div>`;
+const busyOv=()=>{const o=document.getElementById('ov');if(o&&o.children.length)return true;return ['msgov','lgov','alov','lkov','donov','sorov','abov','impov','banov','mntov','tutbox','clbox'].some(i=>document.getElementById(i))};
+const FT=[['⚔️ ¡Llegaron los Clanes!','Te bajé hasta aquí: la tarjeta brillante de arriba es la de Clanes. Un clan es un equipo de hasta {M} personas que sube de nivel votando, compite en guerras de viernes a lunes y desbloquea diseños exclusivos en su Tienda.','Siguiente'],['📈 Cómo funciona','Cada voto tuyo le da puntos al clan, siempre que pases {N} en esa votación. Con los puntos de todos el clan sube de nivel y desbloquea recompensas.','Siguiente'],['🛡️ Crea uno o únete','Para seguir usando la página tienes que estar en un clan. Crea el tuyo con nombre, logo y color, o únete a uno público al instante.','Ir a Clanes']];
+function fClose(){if(fb)fb.remove();fb=null;document.querySelectorAll('.clf-hl').forEach(x=>x.classList.remove('clf-hl'))}
+function fShow(){if(!fb){fb=document.createElement('div');fb.id='clforce';document.body.appendChild(fb)}const t=FT[fs];fb.innerHTML=`<div class="clf-card"><div class="clf-dots">${FT.map((_,i)=>`<i class="${i===fs?'on':''}"></i>`).join('')}</div><b class="clf-t">${t[0]}</b><p>${t[1].replace('{M}',MAXM).replace('{N}',nmt())}</p><button data-clf="1">${t[2]}</button></div>`;
+ if(fs===0){const cd=document.querySelector('.clcard');if(cd){cd.classList.add('clf-hl');window.scrollTo({top:Math.max(0,cd.getBoundingClientRect().top+window.scrollY-90),behavior:'smooth'})}}}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('#clforce [data-clf]');if(!b)return;ev.stopPropagation();if(fs<FT.length-1){fs++;fShow();return}
+ fMem=1;try{localStorage.setItem(FK(),'1');localStorage.setItem('clanTut1_'+me(),'1')}catch(x){}fClose();go('clanes')},true);
+/* ===== Aviso de diseños nuevos desbloqueados ===== */
+function skNote(){const c=CL.my;if(!c)return;const k='clSk_'+c.id+'_'+me(),n=SK.filter(s=>(c.pts||0)>=s.need).length;let o;try{o=localStorage.getItem(k)}catch(x){return}
+ if(o===null){try{localStorage.setItem(k,n)}catch(x){}if(n)toast('🎨 ¡La Tienda del clan ya tiene '+n+' diseño'+(n>1?'s':'')+' desbloqueado'+(n>1?'s':'')+'!');return}
+ if(n>+o){toast('🎉 ¡Tu clan desbloqueó un diseño nuevo en la Tienda!');try{localStorage.setItem(k,n)}catch(x){}}}
+setInterval(()=>{try{if(!S.me){fClose();return}if(CL.ok&&!okAt)okAt=Date.now();if(!CL.ok)okAt=0;const busy=busyOv(),lk=lockOn();
+ if(fb){fb.style.display=busy?'none':'';const cd=document.querySelector('.clcard');if(cd&&!cd.classList.contains('clf-hl'))cd.classList.add('clf-hl')}
+ if(lk&&S.v!=='clanes'&&!busy)go('clanes');
+ if(!fb&&!lk&&!forced()&&CL.ok&&CL.my===null&&!isAd()&&okAt&&Date.now()-okAt>2500&&S.v==='home'&&!busy&&document.querySelector('.clcard')){fs=0;fShow()}
+ if(fb&&(CL.my||S.v!=='home'||isAd()))fClose();
+ if(CL.my&&!busy)skNote()}catch(x){}},700);
+
 })();
