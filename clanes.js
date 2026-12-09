@@ -23,19 +23,24 @@ const BR=-4*36e5,fri=()=>{const d=new Date(Date.now()+BR),w=d.getUTCDay(),b=Date
 const nextWar=()=>{const n=Date.now(),d=new Date(n+BR),w=d.getUTCDay();const cur=(w===5||w===6||w===0||w===1);const s=fri();return cur&&n>=s?s+7*864e5:s};
 const dt=ms=>{const m=Math.max(0,ms)/6e4;return Math.floor(m/1440)+' d '+Math.floor(m%1440/60)+' h '+Math.floor(m%60)+' min'};
 async function load(){const m=me();if(!m||typeof FB==='undefined'||!FB||!FB.db)return;CL.uid=m;cfgSync();try{const f=F(),c=f.collection(DB(),'clanes');
- const q=await f.getDocs(f.query(c,f.where('ids','array-contains',m)));CL.my=q.empty?null:{id:q.docs[0].id,...q.docs[0].data()};CL.ok=1;CL.err=0;
+ const q=await f.getDocs(f.query(c,f.where('ids','array-contains',m)));{const ds=q.docs.map(d=>({id:d.id,...d.data()}));if(ds.length>1){const pp=x=>(x.m&&x.m[m]&&x.m[m].p)||0;ds.sort((a,b)=>(b.own===m)-(a.own===m)||pp(b)-pp(a));CL.dups=ds}else CL.dups=null;CL.my=ds.length?ds[0]:null}CL.ok=1;CL.err=0;
  const l=await f.getDocs(f.query(c,f.orderBy('pts','desc'),f.limit(CL.lim)));CL.list=l.docs.map(d=>({id:d.id,...d.data()}));CL.war=null;
  if(CL.my){const w=await f.getDocs(f.query(f.collection(DB(),'guerras'),f.where('cl','array-contains',CL.my.id)));const a=w.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.st!=='x').sort((a,b)=>b.ts-a.ts);CL.war=a[0]||null;if(CL.war&&CL.war.st==='p'&&Date.now()>=CL.war.fs){await f.deleteDoc(f.doc(DB(),'guerras',CL.war.id));CL.war=null}}
  }catch(x){CL.my=CL.my||null;CL.err=1;console.error('clanes',x)}try{chatSync()}catch(x){}if(S.v==='clanes')R2()}
 const ref=id=>F().doc(DB(),'clanes',id),wref=id=>F().doc(DB(),'guerras',id);
 async function run(fn,ok){if(CL.busy)return;CL.busy=1;CL.msg='Guardando…';R2();try{await fn();CL.msg=ok||'Listo.'}catch(x){CL.msg=/permission/i.test(x.code||x.message)?'Falta publicar las reglas de Firebase para clanes.':(x.message||'No se pudo.')}CL.busy=0;await load()}
+/* ===== Un solo clan por persona: comprobación en el servidor, limpieza de solicitudes y arreglo de duplicados ===== */
+async function inClan(u){const f=F(),q=await f.getDocs(f.query(f.collection(DB(),'clanes'),f.where('ids','array-contains',u)));return q.docs.map(d=>({id:d.id,...d.data()}))}
+async function dropReqs(u,except){try{const f=F(),q=await f.getDocs(f.query(f.collection(DB(),'clanes'),f.where('req.'+u+'.ts','>',0)));await Promise.all(q.docs.filter(d=>d.id!==except).map(d=>f.updateDoc(d.ref,{['req.'+u]:f.deleteField()})))}catch(x){console.error('dropReqs',x)}}
+async function leaveOne(d){const f=F(),m=me(),o=(d.ids||[]).filter(x=>x!==m);if(!o.length){await f.deleteDoc(ref(d.id));return}const mm=d.m||{},up={ids:f.arrayRemove(m),['m.'+m]:f.deleteField()};
+ if(d.own===m||(mm[m]&&mm[m].r==='l')){const b=o.slice().sort((x,y)=>((RO[(mm[x]||{}).r]??9)-(RO[(mm[y]||{}).r]??9))||(((mm[y]||{}).p||0)-((mm[x]||{}).p||0)))[0];up.own=b;up['m.'+b+'.r']='l'}await f.updateDoc(ref(d.id),up)}
 window.clTab=t=>{CL.tab=t;CL.msg='';R2()};window.clFt=t=>{CL.ft=t;CL.msg='';R2()};
 window.clF=(k,v)=>{CL.f[k]=v};window.clFr=(k,v)=>{CL.f[k]=v;R2()};
 window.clCreate=()=>{const f=CL.f,n=f.n.trim().slice(0,20),t=f.t.trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);if(n.length<3||t.length<2){say('Pon un nombre (mín. 3 letras) y una sigla de 2 a 4 letras.');return}if(CL.my){say('Ya estás en un clan.');return}
- run(async()=>{const r=F().doc(F().collection(DB(),'clanes'));await F().setDoc(r,{n,d:f.d.trim().slice(0,200),t,lg:f.lg,c:f.c,pub:f.pub?1:0,own:me(),ids:[me()],m:{[me()]:{u:nm(),r:'l',p:0}},req:{},pts:0,ts:Date.now()});CL.tab='info'},'¡Clan creado!')};
+ run(async()=>{if((await inClan(me())).length)throw new Error('Ya estás en un clan.');const r=F().doc(F().collection(DB(),'clanes'));await F().setDoc(r,{n,d:f.d.trim().slice(0,200),t,lg:f.lg,c:f.c,pub:f.pub?1:0,own:me(),ids:[me()],m:{[me()]:{u:nm(),r:'l',p:0}},req:{},pts:0,ts:Date.now()});await dropReqs(me(),r.id);CL.tab='info'},'¡Clan creado!')};
 window.clJoin=id=>{const c=(CL.list||[]).find(x=>x.id===id);if(!c||CL.my)return;if(c.ids.length>=MAXM){say('Ese clan está lleno ('+MAXM+'/'+MAXM+').');return}
- run(async()=>{if(c.pub){await F().updateDoc(ref(id),{ids:F().arrayUnion(me()),['m.'+me()]:{u:nm(),r:'m',p:0}})}else{await F().updateDoc(ref(id),{['req.'+me()]:{u:nm(),ts:Date.now()}})}},c.pub?'¡Te uniste al clan!':'Solicitud enviada. Espera la aprobación.')};
-window.clAcc=(u,ok)=>{const c=CL.my;if(!c||!can('acc'))return;const r=c.req&&c.req[u];if(!r)return;run(async()=>{const up={['req.'+u]:F().deleteField()};if(ok){if(c.ids.length>=MAXM)throw new Error('El clan está lleno.');up.ids=F().arrayUnion(u);up['m.'+u]={u:r.u,r:'m',p:0}}await F().updateDoc(ref(c.id),up)},ok?'Miembro aceptado.':'Solicitud rechazada.')};
+ run(async()=>{if((await inClan(me())).length)throw new Error('Ya estás en un clan.');if(c.pub){await F().updateDoc(ref(id),{ids:F().arrayUnion(me()),['m.'+me()]:{u:nm(),r:'m',p:0}});await dropReqs(me(),id)}else{await F().updateDoc(ref(id),{['req.'+me()]:{u:nm(),ts:Date.now()}})}},c.pub?'¡Te uniste al clan!':'Solicitud enviada. Espera la aprobación.')};
+window.clAcc=(u,ok)=>{const c=CL.my;if(!c||!can('acc'))return;const r=c.req&&c.req[u];if(!r)return;run(async()=>{const up={['req.'+u]:F().deleteField()};if(ok){const o=await inClan(u);if(o.length){await F().updateDoc(ref(c.id),up);throw new Error(o.some(x=>x.id===c.id)?'Esa persona ya es miembro de este clan.':'«'+r.u+'» ya se unió a otro clan, así que se quitó su solicitud.')}if(c.ids.length>=MAXM)throw new Error('El clan está lleno.');up.ids=F().arrayUnion(u);up['m.'+u]={u:r.u,r:'m',p:0}}await F().updateDoc(ref(c.id),up);if(ok)await dropReqs(u,c.id)},ok?'Miembro aceptado.':'Solicitud rechazada.')};
 const sub=(u)=>{const a=role(),t=CL.my.m[u].r;return u!==me()&&RO[a]<RO[t]&&(a==='l'||RO[t]>=2)};
 window.clKick=u=>{if(!CL.my||!sub(u)||!can('kick')||!confirm('¿Expulsar a este miembro?'))return;run(()=>F().updateDoc(ref(CL.my.id),{ids:F().arrayRemove(u),['m.'+u]:F().deleteField()}),'Miembro expulsado.')};
 window.clRole=(u,up)=>{if(!CL.my||!sub(u)||!can('pro'))return;const t=CL.my.m[u].r,a=role();let n=t;if(up){if(t==='m')n='v';else if(t==='v'&&a==='l')n='c'}else{if(t==='c'&&a==='l')n='v';else if(t==='v')n='m'}if(n===t)return;run(()=>F().updateDoc(ref(CL.my.id),{['m.'+u+'.r']:n}),'Rango cambiado.')};
@@ -381,11 +386,12 @@ const css2=document.createElement('style');css2.textContent=`
 .sk-throne .cn-tabs button.on{background:linear-gradient(135deg,#f7e08a,#b8860b);color:#1a1204;box-shadow:none}
 @media (prefers-reduced-motion:reduce){.cn.sk-bub,.cn.sk-glass,.cn.sk-neon,.cn.sk-fire,.sk-neon .cn-nm,.sk-fire .cn-hero,.sk-fire .cn-card,.sk-throne .cn-hero::after{animation:none}}
 /* ---- tutorial obligatorio ---- */
-#clforce{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,5,12,.6)}
+#clforce,#cldup{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,5,12,.6)}
 .clf-card{width:100%;max-width:380px;display:grid;gap:10px;padding:18px;border-radius:20px;background:#1B170B;color:#F5F7FC;border:2px solid #F97316;box-shadow:0 16px 60px #000;animation:clfIn .25s ease-out}
 @keyframes clfIn{from{opacity:0;transform:translateY(10px) scale(.96)}}
 .clf-dots{display:flex;gap:6px}.clf-dots i{width:22px;height:5px;border-radius:5px;background:rgba(255,255,255,.2)}.clf-dots i.on{background:#F97316}
 .clf-t{font-size:18px}.clf-card p{margin:0;font-size:14px;line-height:1.5;color:#E6E9F2}
+.clf-card button.dp{background:#2A2312;color:#F5F7FC;border:1.5px solid #F97316;text-align:left;font-weight:600;font-size:14px;line-height:1.45}
 .clf-card button{width:100%;padding:13px;border:0;border-radius:12px;background:#F97316;color:#fff;font:800 15px inherit;font-family:inherit;cursor:pointer}
 .clcard.clf-hl{position:relative;z-index:100001;animation:clfPulse 1.4s ease-in-out infinite}@keyframes clfPulse{50%{box-shadow:0 0 0 4px #F97316,0 0 30px #F97316}}
 `;document.head.appendChild(css2);
@@ -407,7 +413,15 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 function skNote(){const c=CL.my;if(!c)return;const k='clSk_'+c.id+'_'+me(),n=SK.filter(s=>(c.pts||0)>=s.need).length;let o;try{o=localStorage.getItem(k)}catch(x){return}
  if(o===null){try{localStorage.setItem(k,n)}catch(x){}if(n)toast('🎨 ¡La Tienda del clan ya tiene '+n+' diseño'+(n>1?'s':'')+' desbloqueado'+(n>1?'s':'')+'!');return}
  if(n>+o){toast('🎉 ¡Tu clan desbloqueó un diseño nuevo en la Tienda!');try{localStorage.setItem(k,n)}catch(x){}}}
-setInterval(()=>{try{if(!S.me){fClose();return}if(CL.ok&&!okAt)okAt=Date.now();if(!CL.ok)okAt=0;const busy=busyOv(),lk=lockOn();
+/* ===== Si ya estás en 2 o más clanes: eliges cuál conservar y sales de los demás (no se puede cerrar) ===== */
+let dp=null;
+function dupShow(){const ds=CL.dups;if(!ds){if(dp){dp.remove();dp=null}return}if(!dp){dp=document.createElement('div');dp.id='cldup';document.body.appendChild(dp)}const m=me();
+ dp.innerHTML=`<div class="clf-card"><b class="clf-t">⚠️ Estás en ${ds.length} clanes a la vez</b><p>Solo se puede estar en un clan. Elige el que quieres conservar y saldrás automáticamente de los demás.</p>${ds.map(d=>{const mm=(d.m&&d.m[m])||{};return `<button class="dp" data-dup="${d.id}"><b>${e(d.n)}</b> [${e(d.t)}]<br>${RK[mm.r||'m']} · ${(d.ids||[]).length} miembros · ${fmt(d.pts)} pts del clan · tus aportes: ${fmt(mm.p)}</button>`}).join('')}</div>`}
+document.addEventListener('click',async ev=>{const b=ev.target.closest&&ev.target.closest('#cldup [data-dup]');if(!b)return;ev.stopPropagation();const ds=CL.dups;if(!ds||CL.dupBusy)return;const keep=ds.find(d=>d.id===b.getAttribute('data-dup')),out=ds.filter(d=>d!==keep);if(!keep)return;
+ if(!confirm('¿Quedarte en «'+keep.n+'»? Saldrás de: '+out.map(d=>'«'+d.n+'»').join(', ')+'.'))return;
+ CL.dupBusy=1;try{for(const d of out)await leaveOne(d);toast('Listo: ahora solo estás en «'+keep.n+'».')}catch(x){toast('No se pudo salir de uno de los clanes. Inténtalo otra vez.')}
+ CL.dupBusy=0;CL.dups=null;try{await load()}catch(x){}dupShow()},true);
+setInterval(()=>{try{if(!S.me){fClose();return}if(CL.ok&&!okAt)okAt=Date.now();if(!CL.ok)okAt=0;const busy=busyOv(),lk=lockOn();if(CL.dups&&!CL.dupBusy&&!busy)dupShow();if(dp){if(!CL.dups)dupShow();else dp.style.display=busy?'none':''}
  if(fb){fb.style.display=busy?'none':'';const cd=document.querySelector('.clcard');if(cd&&!cd.classList.contains('clf-hl'))cd.classList.add('clf-hl')}
  if(lk&&S.v!=='clanes'&&!busy)go('clanes');
  if(!fb&&!lk&&!forced()&&CL.ok&&CL.my===null&&!isAd()&&okAt&&Date.now()-okAt>2500&&S.v==='home'&&!busy&&document.querySelector('.clcard')){fs=0;fShow()}
