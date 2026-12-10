@@ -998,9 +998,9 @@ function vitrinaH(){if(!S.me||!lkOwn('lk_vitrina'))return '';const t=Array.isArr
 
 /* ===== Tipo límite de eventos: el administrador cambia cuándo sale y cuándo se va cada artículo limitado ===== */
 const LIM_ITEMS=[{id:'suit_familia',n:'Traje Noche en Familia',ic:'👕'},{id:'suit_neon',n:'Traje Neón Miami',ic:'🕶️'},{id:'pl_campeones',n:'Planilla Noche de Campeones',ic:'📋'},{id:'pl_kratos',n:'Planilla Furia de Kratos (legendaria)',ic:'🪓'},{id:'th_luz',n:'Luces de Diciembre (color)',ic:'❄️'},{id:'pase',n:'Pase de batalla',ic:'🏡'}];
-const LIM_DEF={suit_familia:{s:SUIT_START,e:SUIT_END},suit_neon:{s:SUIT2_START,e:SUIT2_END},pl_campeones:{s:PACK_LIMIT_START,e:PACK_LIMIT_END},pl_kratos:{s:KRATOS_START,e:KRATOS_END},th_luz:{s:LUZ_START,e:LUZ_END},pase:{s:Date.parse('2026-11-01T00:00:00-04:00'),e:Date.parse('2026-12-01T00:00:00-04:00')}};
+const LIM_DEF={suit_familia:{s:SUIT_START,e:SUIT_END},suit_neon:{s:SUIT2_START,e:SUIT2_END},pl_campeones:{s:PACK_LIMIT_START,e:PACK_LIMIT_END},pl_kratos:{s:KRATOS_START,e:KRATOS_END},th_luz:{s:LUZ_START,e:LUZ_END},pase:{s:Date.parse('2026-12-01T00:00:00-04:00'),e:Date.parse('2027-01-01T00:00:00-04:00')}};
 const LIM={ts:0,c:{}};
-const limEff=id=>{const o=LIM.c[id],d=LIM_DEF[id];return o&&o.e>0?{s:+o.s||0,e:+o.e}:{s:d.s,e:d.e}};
+const limEff=id=>{const o=LIM.c[id],d=LIM_DEF[id];return o&&o.e>0&&(id!=='pase'||o.m===window.pfMonth)?{s:+o.s||0,e:+o.e}:{s:d.s,e:d.e}};
 function limApplyAll(){const g=id=>limEff(id);let e;
  e=g('suit_familia');SUIT_START=e.s;SUIT_END=e.e;SUITS.suit_familia.end=e.e;
  e=g('suit_neon');SUIT2_START=e.s;SUIT2_END=e.e;SUITS.suit_neon.end=e.e;
@@ -1008,7 +1008,7 @@ function limApplyAll(){const g=id=>limEff(id);let e;
  e=g('pl_kratos');KRATOS_START=e.s;KRATOS_END=e.e;
  e=g('th_luz');LUZ_START=e.s;LUZ_END=e.e;
  SHOP_BASE.forEach(it=>{if(LIM_DEF[it.id]&&it.id!=='pase'){const k=g(it.id);it.until=k.e;it.from=k.s||0}});
- const p=LIM.c.pase;window.LIM_PASS=p&&p.e>0?{s:+p.s||0,e:+p.e}:null;
+ const p=LIM.c.pase;window.LIM_PASS=p&&p.e>0&&p.m===window.pfMonth?{s:+p.s||0,e:+p.e}:null;
  _shopAll=null;S._cev=null;S._ce=0}
 function limSync(d){if(!d||d.limTs===undefined||d.limTs===LIM.ts)return;let c={};try{c=JSON.parse(d.lim||'{}')||{}}catch(e){}
  LIM.ts=d.limTs;LIM.c=c;limApplyAll();S.lim=null;if(!(S.v==='admin'&&S.admTab==='lim'))R()}
@@ -1024,7 +1024,7 @@ function limApplyRel(id){const D=S.lim=S.lim||{d:{},rel:{},msg:'',busy:false},r=
 function limNow(id){limDraft(id).e=Date.now();S.lim.msg='Se quitará de la tienda al guardar.';R()}
 function limReset(id){S.lim=S.lim||{d:{},rel:{},msg:'',busy:false};S.lim.d[id]={...LIM_DEF[id]};S.lim.msg='Horario original restablecido. Toca «Guardar límites» para publicarlo.';R()}
 async function limSave(){if(!isAdmin()||(S.lim&&S.lim.busy))return;const D=S.lim=S.lim||{d:{},rel:{},msg:'',busy:false},c={};
- for(const x of LIM_ITEMS){const d=D.d[x.id],df=LIM_DEF[x.id];if(!d)continue;if(!(d.e>0)){D.msg='Falta la hora en que se va «'+x.n+'».';return R()}if(d.s&&d.s>=d.e){D.msg='En «'+x.n+'» la salida debe ser antes de que se vaya.';return R()}if(d.s!==df.s||d.e!==df.e)c[x.id]={s:d.s||0,e:d.e}}
+ for(const x of LIM_ITEMS){const d=D.d[x.id],df=LIM_DEF[x.id];if(!d)continue;if(!(d.e>0)){D.msg='Falta la hora en que se va «'+x.n+'».';return R()}if(d.s&&d.s>=d.e){D.msg='En «'+x.n+'» la salida debe ser antes de que se vaya.';return R()}if(d.s!==df.s||d.e!==df.e)c[x.id]=x.id==='pase'?{s:d.s||0,e:d.e,m:window.pfMonth}:{s:d.s||0,e:d.e}}
  D.busy=true;D.msg='Guardando…';R();
  try{const fm=FB.fm,ts=Date.now();await fm.setDoc(fm.doc(FB.db,'config','economia'),{lim:JSON.stringify(c),limTs:ts,limBy:S.me.uid},{merge:true});LIM.ts=ts;LIM.c=c;limApplyAll();D.d={};D.msg='✓ Guardado. Los usuarios lo ven en unos minutos (al abrir la app o cada 10 min).'}
  catch(e){D.msg='No se pudo guardar ('+((e&&e.code)||'error')+'). ¿Publicaste la regla de config/economia en Firestore?'}

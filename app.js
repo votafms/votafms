@@ -878,14 +878,17 @@ function voteNorm(v){let ta=v.ta,tb=v.tb,ra=v.ra,rb=v.rb;
   else if(v.fmt!=='actual'&&v.rows){const rr=v.rows.filter(r=>r.rep);if(rr.length){ra=sum(rr.map(r=>r.ta));rb=sum(rr.map(r=>r.tb));ta-=ra;tb-=rb}}
  }
  return {ta,tb,ra:ra==null?null:ra,rb:rb==null?null:rb}}
-function outcomeOf(v){const n=voteNorm(v),d=Math.abs(n.ta-n.tb);
- if(d>0)return {w:n.ta>n.tb?'a':'b',k:(v.dif?d>=v.dif:(v.fmt==='actual'||d>=1))?'d':'r'};
+function outcomeOf(v){const n=voteNorm(v),d=Math.abs(n.ta-n.tb),dir=v.dif?d>=v.dif:(v.fmt==='actual'||d>=1);
+ if(d>0&&dir)return {w:n.ta>n.tb?'a':'b',k:'d'};
  if(n.ra!=null&&n.ra!==n.rb)return {w:n.ra>n.rb?'a':'b',k:'r'};
+ if(d>0)return {w:n.ta>n.tb?'a':'b',k:'r'};
  return {w:null,k:null}}
 function voteRes(v){return outcomeOf(v)}
 function outcomeText(v,o){const nv=voteNorm(v),d=Math.abs(nv.ta-nv.tb),nm=x=>x==='a'?v.a:v.b;
  if(o.w==null)return 'Empate';
- if(d>0)return o.k==='d'?`Ganador directo: ${nm(o.w)} por ${fmt(d)} punto${d===1?'':'s'}`:`Ganador en réplica: ${nm(o.w)} (diferencia de ${fmt(d)})`;
+ if(d>0&&o.k==='d')return `Ganador directo: ${nm(o.w)} por ${fmt(d)} punto${d===1?'':'s'}`;
+ if(d>0&&!(nv.ra!=null&&nv.ra!==nv.rb))return `Ganador en réplica: ${nm(o.w)} (diferencia de ${fmt(d)})`;
+ if(d>0)return v.dif?`Diferencia menor a ${v.dif} · gana la réplica: ${nm(o.w)}`:`Diferencia de ${fmt(d)} · gana la réplica: ${nm(o.w)}`;
  return `Empate de puntos · gana la réplica: ${nm(o.w)}`}
 function commCount(vs){const seen=new Set(),us=new Set();(vs||[]).forEach(v=>{const u=v.uid||v.u||'';us.add(u);seen.add(u+'#'+[nrm(v.a),nrm(v.b)].sort().join('|')+(g20r(v)?'|R':''))});return seen.size+(seen.size===1?' voto':' votos')+' · '+us.size+(us.size===1?' usuario':' usuarios')}
 const COMUN=['es','ar','mx','cl','co','rl','wc'];
@@ -3638,7 +3641,7 @@ const ISO='AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI 
 const _flag=c=>String.fromCodePoint(...[...c].map(ch=>127397+ch.charCodeAt(0)));
 let _CTRY=null;
 function countries(){if(_CTRY)return _CTRY;let dn=null;try{dn=new Intl.DisplayNames(['es'],{type:'region'})}catch(e){}
- const x={XK:'Kosovo'};_CTRY=ISO.map(c=>({c,n:x[c]||(dn?dn.of(c):c),f:_flag(c)})).filter(o=>o.n&&o.n!==o.c||!dn).sort((a,b)=>a.n.localeCompare(b.n,'es'));return _CTRY}
+ const x={XK:'Kosovo'};const _dn=c=>{try{return dn.of(c)}catch(e){return c}};_CTRY=ISO.map(c=>({c,n:x[c]||(dn?_dn(c):c),f:_flag(c)})).filter(o=>o.n&&o.n!==o.c||!dn).sort((a,b)=>a.n.localeCompare(b.n,'es'));return _CTRY}
 let _CMAP=null;
 function flagOf(name){if(!name)return '';if(!_CMAP){_CMAP={};countries().forEach(o=>{_CMAP[nrm(o.n)]=o.f});_CMAP[nrm('Republica dominicana')]=_flag('DO')}return _CMAP[nrm(name)]||''}
 let _MCS=null;
@@ -3665,10 +3668,13 @@ function pkListH(){const P=S.pick;if(!P)return '';const all=pkItems(P.k,P.q||'')
  _pkRes=all.slice(0,LIM);
  if(!all.length)return `<div class="mu" style="text-align:center;padding:22px 8px">No encontramos “${esc(P.q)}”.</div>`;
  return _pkRes.map((o,i)=>`<button class="pk-i${cur&&nrm(o.v)===cur?' on':''}" onclick="pkSet(${i})"><span>${esc(o.l)}</span>${cur&&nrm(o.v)===cur?'<b>✓</b>':''}</button>`).join('')+(all.length>LIM?`<div class="mu" style="text-align:center;font-size:12px;padding:10px 0">Mostrando ${LIM} de ${all.length}. Sigue escribiendo para filtrar.</div>`:'')}
-function pkFilter(v){if(!S.pick)return;S.pick.q=v;const el=document.getElementById('pk-l');if(el)el.innerHTML=pkListH()}
+function pkFilter(v){if(!S.pick)return;S.pick.q=v;const el=document.getElementById('pk-l');if(el)el.innerHTML=pkListH();try{const oe=document.getElementById('ov');if(oe)oe._h=pickSheet()}catch(e){}}
+/* Android: cuando sale el teclado, la hoja se sube para que la lista quede visible y se pueda tocar */
+function pkKb(){try{const o=document.querySelector('#ov .ov'),vv=window.visualViewport;if(!o)return;if(!vv||!S.pick){o.style.paddingBottom='';return}o.style.paddingBottom=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop))+'px'}catch(e){}}
+try{if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(S.pick)pkKb()})}catch(e){}
 function pickSheet(){const P=S.pick,isP=P.k==='p',n=isP?countries().length:allMcs().length;
  return `<div class="ov" onclick="closePick()"><div class="sh pk-sh" onclick="event.stopPropagation()"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><b style="font-size:18px">${isP?'Elige tu país':'Elige tu MC favorito'}</b><span class="mu" style="font-size:12px">${n} opciones</span></div>
- <input id="pk-q" type="search" autocomplete="off" placeholder="${isP?'Buscar país…':'Buscar MC…'}" value="${esc(P.q||'')}" oninput="pkFilter(this.value)" style="margin-bottom:8px">
+ <input id="pk-q" type="search" autocomplete="off" placeholder="${isP?'Buscar país…':'Buscar MC…'}" value="${esc(P.q||'')}" oninput="pkFilter(this.value)" onfocus="setTimeout(pkKb,300)" style="margin-bottom:8px">
  <div id="pk-l" class="pk-l">${pkListH()}</div>
  ${(isP?S.me&&S.me.p:S.me&&S.me.m)?`<button class="btn s" style="margin:10px 0 0" onclick="pkSet(-1)">Quitar selección</button>`:''}</div></div>`}
 async function pkSet(i){const P=S.pick;if(!P||!S.me)return;const val=i<0?'':(_pkRes[i]?_pkRes[i].v:null);if(val===null)return;
