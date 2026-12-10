@@ -127,11 +127,11 @@ window.addEventListener('load',function(){setTimeout(show,7000);setTimeout(show,
  window.__perfScan=later;
 })();
 </script>
-<script src="app.js?v=1"></script><script>
+<script src="app.js?v=20261209"></script><script>
 /* Animación de entrada al cambiar de pantalla (solo visual) */
 (function(){var last=null,tm=null;function mark(){var v=document.body.getAttribute('data-v');if(v===last)return;var first=last===null;last=v;var b=document.body;b.classList.remove('vt');void b.offsetWidth;b.classList.add('vt');clearTimeout(tm);tm=setTimeout(function(){b.classList.remove('vt')},first?1500:1400)}
 try{new MutationObserver(mark).observe(document.body,{attributes:true,attributeFilter:['data-v']})}catch(e){}})();
-</script><script src="extras.js?v=2"></script>
+</script><script src="extras.js?v=20261209"></script>
 <style id="deccss">.nxf{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left;cursor:pointer;color:var(--tx);font-family:inherit;margin:12px 0}
 .nxf b{font-size:20px}.nxf-t{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;color:var(--mu)}
 .nxf i{font-style:normal;font-weight:800;white-space:nowrap;padding:9px 14px;border-radius:12px;background:var(--ac);color:#1A1300}
@@ -257,7 +257,7 @@ const PK_K=['com','rar','epi','leg'];
 function pkDraft(){if(S.pk)return S.pk;const c=PK.c;let r;if(c)r={...c.r};else{const n={com:0,rar:0,epi:0,leg:0},t=ALBP.length||1;ALBP.forEach(x=>{if(n[x.r]!=null)n[x.r]++});r={};PK_K.forEach(k=>{r[k]=Math.round(n[k]/t*1000)/10})}return S.pk={r,p:c&&c.p!=null?c.p:50,msg:'',busy:false}}
 function pkSum(){const D=pkDraft();return PK_K.reduce((a,k)=>a+(+D.r[k]||0),0)}
 function pkSumShow(){const e=document.getElementById('pksum');if(e){const s=Math.round(pkSum()*10)/10;e.textContent='Total '+s+'%'+(Math.abs(s-100)>.05?' · se ajusta a 100%':'')}}
-function pkSet(k,v){pkDraft().r[k]=v;pkSumShow()}
+function pkRtSet(k,v){pkDraft().r[k]=v;pkSumShow()}
 function pkSetP(v){pkDraft().p=v}
 async function pkSave(){if(!isAdmin()||pkDraft().busy)return;const D=pkDraft(),r={};
  for(const k of PK_K){const v=+D.r[k];if(D.r[k]===''||!(v>=0&&v<=100)){D.msg='Cada rareza debe estar entre 0 y 100.';return R()}r[k]=Math.round(v*10)/10}
@@ -272,7 +272,7 @@ async function pkOrig(){if(!isAdmin()||pkDraft().busy||!confirm('¿Volver a las 
  catch(e){D.msg='No se pudo guardar ('+((e&&e.code)||'error')+').'}
  D.busy=false;R()}
 function pkAdmV(){const D=pkDraft(),cnt={com:0,rar:0,epi:0,leg:0};ALBP.forEach(x=>{if(cnt[x.r]!=null)cnt[x.r]++});
- const s=Math.round(pkSum()*10)/10,row=k=>`<div class="row" style="gap:8px;align-items:center;margin-top:8px"><span style="flex:1"><b style="color:${ALB_RAR[k][1]}">${ALB_RAR[k][0]}</b> <span class="mu" style="font-size:11.5px">(${cnt[k]} cartas)</span></span><input class="alq" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="${esc(String(D.r[k]))}" style="width:84px" oninput="pkSet('${k}',this.value)"><span class="mu">%</span></div>`;
+ const s=Math.round(pkSum()*10)/10,row=k=>`<div class="row" style="gap:8px;align-items:center;margin-top:8px"><span style="flex:1"><b style="color:${ALB_RAR[k][1]}">${ALB_RAR[k][0]}</b> <span class="mu" style="font-size:11.5px">(${cnt[k]} cartas)</span></span><input class="alq" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="${esc(String(D.r[k]))}" style="width:84px" oninput="pkRtSet('${k}',this.value)"><span class="mu">%</span></div>`;
  return `<div class="card"><b>🎲 Probabilidad de los sobres</b><div class="mu" style="margin:4px 0 6px;font-size:13px">Vale para el sobre de freestylers y el de FMS Legends. Las cartas exclusivas (pase o tienda) nunca salen en sobres.</div>
  <div class="mu" style="font-weight:700;margin-top:6px">Rareza de la carta que sale</div>${PK_K.map(row).join('')}<div class="mu" id="pksum" style="margin-top:8px;font-size:12.5px">Total ${s}%${Math.abs(s-100)>.05?' · se ajusta a 100%':''}</div>
  <div class="mu" style="font-weight:700;margin-top:12px">Probabilidad de que salga repetida</div>
@@ -2185,7 +2185,7 @@ function legFixBtn(id,n){const el=document.getElementById(id),b=el&&el.querySele
 {const _ar=albReveal;albReveal=function(c,n){_ar(c,n);if(c&&c.lg==='lgd')legFixBtn('alov',1)};const _a10=albReveal10;albReveal10=function(g,al){_a10(g,al);if(g&&g[0]&&g[0].c.lg==='lgd')legFixBtn('al10',10)}}
 </script>
 <script src="mejoras.js?v=4"></script>
-<script src="clanes.js?v=7"></script>
+<script src="clanes.js?v=20261209"></script>
 </body></html>
 
 
