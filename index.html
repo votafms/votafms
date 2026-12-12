@@ -2186,6 +2186,23 @@ function legFixBtn(id,n){const el=document.getElementById(id),b=el&&el.querySele
 </script>
 <script src="mejoras.js?v=4"></script>
 <script src="clanes.js?v=20261209"></script>
+<script>
+/* ===== World Cup: sustituciones SOLO en la Jornada 3 ===== */
+(function(){
+ const SUB={yenkyone:'Adonys',skone:'Force',punch:'Frank',abel:'Giorgio MasPlatino'};
+ const key=s=>String(s||'').toLowerCase().replace(/[^a-z]/g,'');
+ const sw=n=>SUB[key(n)]||n;
+ const j3=s=>/Jornada\s*3(?!\d)/i.test(String(s||''));
+ const base={};
+ const roster=on=>Object.values(window.WC_C||{}).forEach(c=>{base[c.id]=base[c.id]||c.m;c.m=on?base[c.id].map(sw):base[c.id]});
+ const fixE=e=>{if(e&&e.lu)['a','b'].forEach(s=>{if(e.lu[s])e.lu[s]=e.lu[s].map(sw)})};
+ const fixV=v=>{if(v&&v.l==='wc'&&v.wc&&j3(v.j)){(v.wc.b||[]).forEach(fixE);fixE(v.wc.r)}};
+ const fixF=()=>{if(S.wcf&&S.bt&&j3(S.bt.j)){(S.wcf.res||[]).forEach(fixE);fixE(S.wcf)}};
+ {const _s=start;start=function(b){(S.myVotes||[]).forEach(fixV);const r=_s.apply(this,arguments);if(S.wcf&&b&&j3(b.j)){fixF();R()}return r}}
+ {const _v=VIEW.vote;VIEW.vote=function(){if(S.wcf){roster(!!(S.bt&&j3(S.bt.j)));fixF()}return _v.apply(this,arguments)}}
+ {const _d=VIEW.vd;VIEW.vd=function(){fixV(S.viewList&&S.viewList[S.vi]);return _d.apply(this,arguments)}}
+})();
+</script>
 </body></html>
 
 
