@@ -1029,6 +1029,50 @@ document.head.appendChild(st);
 
 </script>
 <script>
+/* ===== Legendario limitado: Marco Alianza Final (precio editable en Admin > Economía) ===== */
+(function(){
+ FRAME_IDS.push('alianza');
+ SHOP_BASE.push({id:'frame_alianza',k:'frame',n:'Marco Alianza Final',d:'Legendario por tiempo limitado: fragmentos de energía que orbitan tu foto y chocan en un gran destello.',p:1800,fr:'alianza',nw:1,until:Date.parse('2026-12-31T23:59:59-04:00')});
+ (window.LIMX=window.LIMX||[]).push('frame_alianza');
+ const st=document.createElement('style');
+ st.textContent=`
+.frw.frw-alianza{padding:7px;overflow:visible;background:conic-gradient(#38BDF8,#1E1B4B,#A855F7,#FFF,#F43F5E,#1E1B4B,#FACC15,#FFF,#38BDF8);animation:alGiro 4s linear infinite,alPulso 3s ease-in-out infinite}
+.frw-alianza>.av{position:relative;z-index:1;rotate:0deg;animation:alContra 4s linear infinite!important}
+.frw.frw-alianza::before{content:"";position:absolute;inset:-9px;top:-9px;right:-9px;border-radius:50%;pointer-events:none;transform:none;opacity:1;background:conic-gradient(#38BDF8 0 7%,transparent 0 17%,#A855F7 0 23%,transparent 0 33%,#FACC15 0 40%,transparent 0 50%,#F43F5E 0 57%,transparent 0 67%,#22D3EE 0 73%,transparent 0 83%,#FFF 0 89%,transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 0);animation:alOrbita 3s cubic-bezier(.7,0,.3,1) infinite}
+.frw.frw-alianza::after{content:"";position:absolute;inset:-14px;border-radius:50%;pointer-events:none;z-index:2;background:radial-gradient(closest-side,transparent 68%,#fff 80%,rgba(168,85,247,.8) 88%,transparent);opacity:0;animation:alChoque 3s ease-out infinite}
+@keyframes alGiro{to{rotate:360deg}}
+@keyframes alContra{to{rotate:-360deg}}
+@keyframes alOrbita{to{rotate:720deg}}
+@keyframes alPulso{0%,100%{box-shadow:0 0 12px #38BDF8,0 0 22px rgba(168,85,247,.6)}50%{box-shadow:0 0 20px #F43F5E,0 0 34px rgba(250,204,21,.6)}}
+@keyframes alChoque{0%,70%{opacity:0;scale:.7}78%{opacity:1;scale:1}100%{opacity:0;scale:1.4}}`;
+ document.head.appendChild(st);
+})();
+</script>
+<script>
+/* ===== Legendario limitado: Traje Soberano del Juicio (precio editable en Admin > Economía) ===== */
+(function(){
+ const IDS=['jui_cuernos','jui_ojos','jui_peto','jui_alas','jui_orbita'];
+ SUITS.suit_juicio={ids:IDS,f1:'#22C55E',f2:'#052E16'};
+ [['jui_cuernos','Cuernos de Obsidiana','💠','head'],['jui_ojos','Mirada del Juicio','👁️','eyes'],['jui_peto','Peto Fracturado','🛡️','neck'],['jui_alas','Alas de Meteorito','☄️','back'],['jui_orbita','Órbita Final','🪐','aura']].forEach(([id,n,ic,slot])=>OUTFITS.push({id,n,ic,slot,set:'suit_juicio'}));
+ SHOP_BASE.push({id:'suit_juicio',k:'suit',n:'Traje Soberano del Juicio',d:'Legendario por tiempo limitado: cuernos de obsidiana, mirada y grietas de energía verde, alas de meteorito y planetas en órbita para tu mascota de racha.',p:3000,nw:1,until:Date.parse('2026-12-31T23:59:59-04:00')});
+ (window.LIMX=window.LIMX||[]).push('suit_juicio');
+ const K='stroke="#020617" stroke-width="2.4" stroke-linejoin="round"',V='fill="none" stroke="#4ADE80" stroke-width="2" stroke-linecap="round" class="jui-luz"';
+ const par=s=>s+'<g transform="matrix(-1 0 0 1 140 0)">'+s+'</g>';
+ STK_ART.jui_cuernos='<g>'+par('<path d="M50 66L28 46 22 14 38 34 44 26 48 46 62 56Z" fill="#111827" '+K+'/><path d="M26 22L38 46 54 60" '+V+'/>')+'<path d="M58 56L70 30 82 56 70 64Z" fill="#1F2937" '+K+'/><path class="jui-luz" d="M70 40l6 14-6 6-6-6Z" fill="#4ADE80"/></g>';
+ STK_ART.jui_ojos='<g class="jui-luz">'+par('<path d="M46 72L65 79 50 83Z" fill="#86EFAC" stroke="#16A34A" stroke-width="2"/><path d="M46 72Q34 68 27 58" fill="none" stroke="#4ADE80" stroke-width="2.4" stroke-linecap="round"/>')+'</g>';
+ STK_ART.jui_peto='<g>'+par('<path d="M70 118L44 112 24 124 34 134 46 132 52 152 70 162Z" fill="#111827" '+K+'/><path d="M30 126L48 122 56 138 68 144" '+V+'/>')+'<path class="jui-luz" d="M70 126l11 13-11 15-11-15Z" fill="#22C55E" stroke="#BBF7D0" stroke-width="2"/></g>';
+ STK_ART.jui_alas='<g class="stk-sw1">'+par('<path d="M54 122L6 74 16 112 2 118 22 134 8 152 32 152 26 176 56 148Z" fill="#1E293B" '+K+'/><path d="M50 126L14 84M50 134L14 118M50 140L20 150" '+V+'/>')+'</g>';
+ STK_ART.jui_orbita='<defs><radialGradient id="juiAu"><stop offset=".55" stop-color="#22C55E" stop-opacity="0"/><stop offset=".82" stop-color="#22C55E" stop-opacity=".38"/><stop offset="1" stop-color="#22C55E" stop-opacity="0"/></radialGradient></defs><circle class="stk-gw" cx="70" cy="96" r="80" fill="url(#juiAu)"/><g class="stk-rot" style="transform-origin:70px 96px"><circle cx="70" cy="96" r="72" fill="none" stroke="#4ADE80" stroke-width="1.6" stroke-dasharray="2 9"/><circle cx="70" cy="24" r="8" fill="#22C55E" stroke="#BBF7D0" stroke-width="2"/><circle cx="132" cy="132" r="6" fill="#64748B"/><circle cx="8" cy="132" r="10" fill="#14532D" stroke="#4ADE80" stroke-width="2"/></g>';
+ const _w=stkWear;
+ stkWear=function(fit){const r=_w(fit),f=Array.isArray(fit)?fit:[],pk=id=>f.includes(id)?STK_ART[id]:'';
+  r.head+=pk('jui_cuernos');r.eyes+=pk('jui_ojos');r.neck+=pk('jui_peto');r.back=pk('jui_alas')+r.back;r.aura=pk('jui_orbita')+r.aura;return r};
+ const st=document.createElement('style');
+ st.textContent='.jui-luz{animation:juiLuz 1.5s ease-in-out infinite}@keyframes juiLuz{50%{opacity:.35}}html.noanim .jui-luz{animation:none}';
+ document.head.appendChild(st);
+ try{_shopAll=null}catch(e){}
+})();
+</script>
+<script>
 /* ===== Panel admin: Estadísticas + Taller de atuendos con IA (usa la IA de Firebase que ya tiene la página) ===== */
 (function(){
  const SL=['head','eyes','neck','back','aura'],SN={head:'Cabeza',eyes:'Ojos',neck:'Cuello',back:'Espalda',aura:'Aura'},SI={head:'🎩',eyes:'👁️',neck:'📿',back:'🧣',aura:'✨'};
