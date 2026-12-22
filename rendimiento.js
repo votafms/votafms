@@ -17,10 +17,25 @@ function rows(){
  const mine=S.me?all.findIndex(r=>r.u.uid===S.me.uid):-1;
  return `<div class="card">${all.slice(0,50).map(row).join('')||'<div class="mu">Aún no hay datos.</div>'}${mine>=50?'<div class="mu" style="text-align:center">···</div>'+row(all[mine],mine):''}</div>`}
 function view(){const k=S.rendF||'t';
- return `<h1 class="pg">Comunidad</h1>${comSeg('rend')}<div class="rd-f">${F.map(f=>`<button class="${k===f[0]?'on':''}" onclick="S.rendF='${f[0]}';R()">${f[1]}</button>`).join('')}</div>${rows()}
+ return `<h1 class="pg">Comunidad</h1>${comSeg('rend')}<div class="rd-f">${F.map(f=>`<button class="${k===f[0]?'on':''}" onclick="S.rendF='${f[0]}';R()">${f[1]}</button>`).join('')}</div>${isAdmin()?`<button class="btn s" style="margin:0 0 10px" onclick="rendAll()">🔄 Actualizar datos de todos</button>${adm?`<div class="mu" style="margin-bottom:10px">${esc(adm)}</div>`:''}`:''}${rows()}
  <div class="card rd-x"><b>¿Cómo se calcula el MVP?</b><p>Suma lo que haces en la página:</p>
  <p>🎤 Batalla votada: ${W.v}<br>🔥 Día de tu mejor racha: ${W.st}<br>🏆 Logro: ${W.l}<br>👕 Objeto o atuendo: ${W.o}<br>🎴 Carta distinta: ${W.a}<br>🪙 Cada ${W.c} monedas: 1</p>
  <p class="mu">Los datos de cada usuario se actualizan cuando entra a la página.</p></div>`}
+/* Solo administrador: calcula y guarda los datos de todos (una lectura por cada voto guardado) */
+let adm='';
+window.rendAll=async function(){if(!isAdmin()||S.rendBusy)return;S.rendBusy=true;adm='Leyendo votos…';R();
+ try{const fm=FB.fm,q=await fm.getDocs(fm.collection(FB.db,'votes')),by={};
+  q.docs.forEach(d=>{const v={id:d.id,...d.data()};if(v.uid)(by[v.uid]=by[v.uid]||[]).push(v)});
+  usersCacheClear();const us=await B.listUsersFull();let done=0,bad=0;
+  for(let i=0;i<us.length;i+=20){await Promise.all(us.slice(i,i+20).map(async u=>{try{
+    const vs=splitDups(by[u.uid]||[]).keep,sh=u.shop||{},st=u.st||{},best=Math.max(+st.n||0,+st.best||0);let t=0;
+    S._blo=sh;S._abo=u.ab||{};try{coinPass(vs).forEach(x=>{t+=x.c})}catch(e){vs.forEach(v=>{t+=coinOf(v)})}finally{S._blo=null;S._abo=null}
+    const rend={v:vs.length,c:Math.max(0,t+Math.max(0,+sh.bonus||0)-(+sh.spent||0)),o:OUTFITS.filter(o=>!o.set&&best>=o.need).length,a:Object.keys(sh.alb||{}).length,l:+((u.rend||{}).l)||0};
+    await B.updateUser(u.uid,{rend});done++}catch(e){bad++;console.error('rend',u.uid,e)}}));
+   adm='Guardando '+Math.min(i+20,us.length)+' de '+us.length+'…';R()}
+  adm='Listo: '+done+' usuarios'+(bad?' · '+bad+' no se pudieron guardar':'');usersCacheClear();list=null}
+ catch(e){console.error(e);adm='No se pudo calcular: '+(e.code||e.message)}
+ S.rendBusy=false;R()};
 window.rendRetry=()=>{err=false;list=null;R()};
 window.comSeg=function(on){return `<div class="seg cm4" style="margin:0 0 14px;overflow-x:auto">${[['tablas','📊 Tablas'],['search','🔍 Buscar'],['rend','📈 Rendimiento']].map(([k,t])=>`<button class="${on===k?'on':''}" onclick="comTab('${k}')">${t}</button>`).join('')}</div>`};
 const tab0=window.comTab;window.comTab=k=>{if(k==='rend')list=null;tab0(k)};
