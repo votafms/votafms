@@ -1061,11 +1061,13 @@ function limV(){const D=S.lim=S.lim||{d:{},rel:{},msg:'',busy:false};
 /* ===== Misiones diarias (en Ligas) + Recompensa diaria de 7 días al entrar ===== */
 const dKey=ms=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santo_Domingo'}).format(ms==null?Date.now():ms);
 const MS_POOL=[
- {id:'vote1',g:'a',ic:'🗳️',t:'Vota 1 ronda',ev:'vote',n:1,r:180},{id:'vote3',g:'a',ic:'🗳️',t:'Vota 3 rondas',ev:'vote',n:3,r:260},
- {id:'com1',g:'a',ic:'💬',t:'Escribe 1 comentario',ev:'com',n:1,r:200},{id:'libre',g:'a',ic:'🎤',t:'Entra a Batalla libre',ev:'v_libre',n:1,r:200},
- {id:'comu',g:'v',ic:'🌐',t:'Entra a Comunidad',ev:'v_comunidad',n:1,r:150},{id:'tienda',g:'v',ic:'🛍️',t:'Visita la Tienda',ev:'v_tienda',n:1,r:150},
- {id:'cal',g:'v',ic:'📅',t:'Revisa el Calendario',ev:'v_cal',n:1,r:150},{id:'vd',g:'v',ic:'🎬',t:'Abre un voto guardado',ev:'v_vd',n:1,r:160},
- {id:'search',g:'v',ic:'🔎',t:'Busca a un usuario',ev:'v_search',n:1,r:150},{id:'baul',g:'v',ic:'🧰',t:'Abre tu Baúl',ev:'v_baul',n:1,r:150}];
+ {id:'vote1',g:'a',ic:'🗳️',t:'Vota 1 ronda',ev:'vote',n:1,r:400},{id:'vote3',g:'a',ic:'🗳️',t:'Vota 3 rondas',ev:'vote',n:3,r:400},
+ {id:'com1',g:'a',ic:'💬',t:'Escribe 1 comentario',ev:'com',n:1,r:400},{id:'libre',g:'a',ic:'🎤',t:'Entra a Batalla libre',ev:'v_libre',n:1,r:400},
+ {id:'comu',g:'v',ic:'🌐',t:'Entra a Comunidad',ev:'v_comunidad',n:1,r:400},{id:'tienda',g:'v',ic:'🛍️',t:'Visita la Tienda',ev:'v_tienda',n:1,r:400},
+ {id:'cal',g:'v',ic:'📅',t:'Revisa el Calendario',ev:'v_cal',n:1,r:400},{id:'vd',g:'v',ic:'🎬',t:'Abre un voto guardado',ev:'v_vd',n:1,r:400},
+ {id:'search',g:'v',ic:'🔎',t:'Busca a un usuario',ev:'v_search',n:1,r:400},{id:'baul',g:'v',ic:'🧰',t:'Abre tu Baúl',ev:'v_baul',n:1,r:400},
+ {id:'album',g:'v',ic:'🎴',t:'Abre tu Álbum',ev:'v_album',n:1,r:400},{id:'perfil',g:'v',ic:'👤',t:'Visita tu perfil',ev:'v_perfil',n:1,r:400},
+ {id:'duel',g:'v',ic:'⚔️',t:'Entra a Duelo con amigo',ev:'v_duel',n:1,r:400},{id:'clanes',g:'v',ic:'🛡️',t:'Entra a Clanes',ev:'v_clanes',n:1,r:400}];
 function msRnd(seed){let a=0;for(const c of seed)a=(a*31+c.charCodeAt(0))>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function msToday(){const r=msRnd('fms'+dKey()),sh=a=>a.map(x=>[r(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
  const A=sh(MS_POOL.filter(x=>x.g==='a')),V=sh(MS_POOL.filter(x=>x.g==='v'));return [A[0],V[0],V[1]]}
@@ -1085,7 +1087,7 @@ function msBox(){if(!S.me)return '';const pg=msProg().p,cl=msDone(),L=msToday(),
   return `<div class="msr${got?' got':ok?' ok':''}"><span class="msi">${m.ic}</span><div class="msm"><b>${m.t}</b><div class="msb"><i style="width:${v*100/m.n}%"></i></div><small>${v}/${m.n}</small></div>${got?'<span class="msd">✓</span>':ok?`<button class="msc" onclick="msClaim('${m.id}')"><i class="coin"></i>+${m.r}</button>`:`<span class="msp"><i class="coin"></i>${m.r}</span>`}</div>`}).join('');
  return `<div class="msbox"><div class="mshd"><b>🎯 Misiones diarias</b><span>${n}/3 · cambian cada día</span></div>${rows}</div>`}
 {const _h=VIEW.home;VIEW.home=function(){const h=_h();try{const i=h.indexOf('class="bzbox"');if(i<0)return msBox()+h;const j=h.indexOf('</button>',i)+9;return h.slice(0,j)+msBox()+h.slice(j)}catch(e){return h}}}
-const LG_R=[60,90,120,160,220,300,500];
+const LG_R=[200,300,400,500,700,900,1000];
 function lgNext(){if(!S.me)return 0;const lg=shopS().lg||{};if(lg.k===dKey())return 0;return lg.k===dKey(Date.now()-864e5)?((+lg.d||0)%7)+1:1}
 function lgShow(){const d=lgNext();if(!d||document.getElementById('lgov'))return;const el=document.createElement('div');el.id='lgov';
  const t=LG_R.map((r,i)=>{const n=i+1,c=n<d?'past':n===d?'cur':'fut';return `<div class="lgt ${c}${n===7?' big':''}"><small>Día ${n}</small><span>${n===7?'🎁':'<i class="coin"></i>'}</span><b>${r}</b>${n<d?'<em>✓</em>':''}</div>`}).join('');

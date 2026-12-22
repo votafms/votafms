@@ -2100,7 +2100,7 @@ async function adminResetShop(){
  R()}
 
 /* ===== Logros ===== */
-let ACH_N=50;
+let ACH_N=50;/* se ajusta abajo */
 const ACH=[
  {id:'cuenta',ic:'🎤',x:'#F59E0B',n:'Pisa el Escenario',d:'Crea tu cuenta y entra a la rueda.'},
  {id:'voto1',ic:'⚖️',x:'#EF4444',n:'Primer Veredicto',d:'Vota tu primera batalla de liga.'},
@@ -2148,8 +2148,16 @@ const ACH=[
  {id:'alb_pe20',ic:'🇵🇪',x:'#DC2626',n:'Álbum PER 2020',d:'Completa todas las cartas de FMS Perú 2020.'},
  {id:'pase_elite',ic:'🎟️',x:'#FACC15',n:'Pase Élite',d:'Compra al menos un pase élite (completo) de los pases de batalla mensuales.'},
  {id:'tienda20',ic:'🛍️',x:'#EC4899',n:'Cliente Frecuente',d:'Compra al menos 20 objetos de la tienda.'},
- {id:'amigo_dev',ic:'👋',x:'#8B5CF6',n:'Saludo al Dev',d:'Sé amigo del desarrollador: envíale una solicitud a linexs17 y espera a que la acepte (o acepta la suya).'}
+ {id:'du_primero',ic:'🥊',x:'#EF4444',n:'Cara a Cara',d:'Completa tu primer duelo con un amigo.'},
+ {id:'du_gemela',ic:'🧠',x:'#8B5CF6',n:'Mente Gemela',d:'Coincide en el ganador con tu rival en 3 duelos.'},
+ {id:'clan_uno',ic:'🛡️',x:'#DC2626',n:'Sangre de Clan',d:'Únete a un clan o crea el tuyo.'},
+ {id:'duo_n3',ic:'🤜',x:'#3B82F6',n:'Dúo Imparable',d:'Llega al nivel 3 con tu Dúo.'},
+ {id:'pasaporte',ic:'🛂',x:'#14B8A6',n:'Pasaporte de Rimas',d:'Vota batallas de 5 ligas de países distintos.'},
+ {id:'siete',ic:'🎁',x:'#F59E0B',n:'Siete de Siete',d:'Reclama la recompensa diaria 7 días seguidos.'},
+ {id:'figura',ic:'🕴️',x:'#EC4899',n:'Figura Completa',d:'Ten equipados a la vez un marco, un título y un fondo.'},
+ {id:'museo',ic:'🏺',x:'#FACC15',n:'Pieza de Museo',d:'Compra un objeto de edición limitada.'}
 ];
+ACH_N=ACH.length;
 /* Los 40 logros que ya existían antes de que dieran monedas (por ellos se pagó 100 monedas por única vez). Cada logro nuevo da 900. */
 const ACH_OLD=new Set(['cuenta', 'voto1', 'foto', 'copyid', 'jornada', 'es2017', 'amigos5', 'like', 'ws', 'coment', 'p40', 'cal', 'amigos15', 'rep3', 'libre', 'voto10', 'likes5', 'bio', 'tema_ca', 'jair', 'voto30', 'visitas5', 'likes10', 'ar2018', 'actual', 'ia_use', 'ia_train', 'easter', 'te_quiero', 'madrugada', 'empate', 'rd', 'sinrastro', 'drip', 'embajador']);const ACH_COIN_OLD=100,ACH_COIN_NEW=900,DEV_USER='linexs17';
 S.ach=S.ach||null;S.achOpen=false;S.achTab='all';S.likeCache=S.likeCache||{};S.likeGiven=false;
@@ -2213,21 +2221,41 @@ function achCalc(){
  try{const al=albOwn();_ab.forEach(([id,pf])=>{const c=ALB.filter(x=>x.id.indexOf(pf)===0),n=c.filter(x=>(al[x.id]||0)>0).length;set(id,c.length>0&&n>=c.length,n,Math.max(c.length,1),n+' / '+c.length+' cartas')})}catch(e){_ab.forEach(([id])=>set(id,false,0,10,''))}
  {const pp=shopS().pass;set('pase_elite',!!(pp&&(pp.t===2||(Array.isArray(pp.o)&&pp.o.some(x=>x&&x.t===2)))),0,1,'')}
  {let nT=0;try{const ow=shopS().own;if(Array.isArray(ow))nT=SHOP.filter(x=>ow.includes(x.id)).length}catch(e){}set('tienda20',nT>=20,nT,20,nT+' / 20 objetos')}
- set('amigo_dev',!!(me&&(S.fr||[]).some(f=>f.status==='accepted'&&((f.from===me.uid&&String(f.toName||'').toLowerCase()===DEV_USER)||(f.to===me.uid&&String(f.fromName||'').toLowerCase()===DEV_USER)))),0,1,'');
+ const s=shopS(),du=s.du||{};
+ set('du_primero',!!du.c||(S.myVotes||[]).some(v=>typeof v.j==='string'&&v.j.indexOf('Duelo · ')===0),0,1,'');
+ set('du_gemela',(+du.w||0)>=3,+du.w||0,3,(+du.w||0)+' / 3 duelos');
+ set('clan_uno',!!S._clan,0,1,'');
+ let dn=0;try{const th=window.DUO.cfg.th;window.DUO.list.filter(x=>x.st==='a').forEach(x=>{dn=Math.max(dn,th.filter(t=>(+x.xp||0)>=t).length)})}catch(e){}
+ set('duo_n3',dn>=3,dn,3,'Nivel '+dn+' / 3');
+ const np=new Set(votes.map(v=>v.l).filter(l=>['es','ar','mx','cl','pe','co'].includes(l))).size;
+ set('pasaporte',np>=5,np,5,np+' / 5 países');
+ const d7=+((s.lg||{}).d)||0;set('siete',d7>=7,d7,7,d7+' / 7 días');
+ const eq=[s.frame,s.title,s.pfbg].filter(Boolean).length;set('figura',eq>=3,eq,3,eq+' / 3 equipados');
+ let mu=false;try{mu=SHOP.some(x=>(x.until||(window.LIMX&&LIMX.includes(x.id)))&&shopOwns(x.id))}catch(e){}
+ set('museo',mu,0,1,'');
  return o}
-/* Si tienes una solicitud enviada a linexs17 pendiente, revisa cada minuto si ya la aceptó para que el logro salte al momento */
-setInterval(async()=>{try{if(document.hidden||!S.me||S.ach===null||S.ach.amigo_dev)return;const dv=f=>String(f.to===S.me.uid?f.fromName:f.toName||'').toLowerCase()===DEV_USER;if(!(S.fr||[]).some(f=>f.status==='pending'&&dv(f)))return;await refreshFriends();syncAch()}catch(e){}},60000);
+/* Clan: se consulta una vez por sesión (y al estar en Clanes) solo si el logro sigue pendiente */
+let _clT=0;
+setInterval(async()=>{try{if(document.hidden||!S.me||S.ach===null)return;
+ if(!S.ach.clan_uno&&!S._clan&&(_clT!==S.me.uid||S.v==='clanes')){_clT=S.me.uid;const f=FB.fm,q=await f.getDocs(f.query(f.collection(FB.db,'clanes'),f.where('ids','array-contains',S.me.uid)));S._clan=q.size?S.me.uid:''}
+ syncAch()}catch(e){}},45000);
+/* Duelos: guarda cuántas veces coincidiste en el ganador */
+function duLog(d){try{const D=S.dul;if(!D||!S.me||!d.wn||S._duBusy)return;const me=S.me.uid,m=String(d.wn[me]||'');if(!m)return;
+ const r=m.split(':')[0],ot=Object.keys(d.wn).filter(u=>u!==me&&String(d.wn[u]).split(':')[0]===r);if(!ot.length)return;
+ const s=shopS(),du=s.du||{},k=D.code+':'+r,ks=du.k||[],same=ot.some(u=>d.wn[u]===m)&&!ks.includes(k);
+ if(du.c&&!same)return;S._duBusy=true;
+ shopSave({...s,du:{c:1,w:(+du.w||0)+(same?1:0),k:same?[...ks,k].slice(-10):ks}},'No se pudo guardar el progreso del duelo.').finally(()=>{S._duBusy=false;syncAch()})}catch(e){}}
 function achCount(){const o=achCalc();return ACH.filter(a=>o[a.id].done).length}
 function achBtn(){const n=achCount();return `<button class="achc" style="--p:${Math.round(n/ACH_N*100)}" onclick="event.stopPropagation();openAch()" aria-label="Logros: ${n} de ${ACH_N}"><span>🏆</span><i>${n}/${ACH_N}</i></button>`}
 function openAch(){S.achOpen=true;if(S.me&&!S.myVotes){cleanMine().then(v=>{S.myVotes=v;R()}).catch(()=>{})}R()}
 function closeAch(){S.achOpen=false;S.achSel=null;R()}
 const ACH_CATS=[
- {k:'ini',n:'Primeros pasos',ic:'🎤',ids:['cuenta','voto1','foto','copyid','bio','coment','cal']},
- {k:'vot',n:'Votaciones',ic:'⚖️',ids:['jornada','voto10','voto30','p40','rep3','libre','actual','es2017','ar2018','ws','madrugada','empate']},
- {k:'soc',n:'Comunidad',ic:'🤝',ids:['amigos5','amigos15','like','likes5','likes10','visitas5','sinrastro','embajador','amigo_dev']},
- {k:'ran',n:'Estilo',ic:'👑',ids:['tema_ca','jair','rd','drip']},
+ {k:'ini',n:'Primeros pasos',ic:'🎤',ids:['cuenta','voto1','foto','copyid','bio','coment','cal','siete']},
+ {k:'vot',n:'Votaciones',ic:'⚖️',ids:['jornada','voto10','voto30','p40','rep3','libre','actual','es2017','ar2018','ws','madrugada','empate','pasaporte']},
+ {k:'soc',n:'Comunidad',ic:'🤝',ids:['amigos5','amigos15','like','likes5','likes10','visitas5','sinrastro','embajador','du_primero','du_gemela','clan_uno','duo_n3']},
+ {k:'ran',n:'Estilo',ic:'👑',ids:['tema_ca','jair','rd','drip','figura']},
  {k:'alb',n:'Álbum',ic:'🎴',ids:['alb_es17','alb_es18','alb_es19','alb_ar18','alb_ar19','alb_mx19','alb_cl19','alb_es20','alb_ar20','alb_cl20','alb_mx20','alb_pe20']},
- {k:'tie',n:'Tienda',ic:'🛍️',ids:['pase_elite','tienda20']},
+ {k:'tie',n:'Tienda',ic:'🛍️',ids:['pase_elite','tienda20','museo']},
  {k:'sec',n:'Secretos',ic:'🥚',ids:['easter']}];
 function achSel(id){S.achSel=(S.achSel===id)?null:id;R()}
 function achSheet(){
@@ -3136,7 +3164,7 @@ async function duJoin(){const fm=FB.fm,code=String(S.duc.code||'').trim().toUppe
    duSub(code,'guest')}}
  catch(e){S.dum=e&&e.message==='timeout'?'El servidor está lento. Inténtalo de nuevo en unos segundos.':'No se pudo entrar a la sala. Inténtalo de nuevo.';R()}}
 function duSub(code,role){duStop();S.dul={code,role,d:null,mute:0,lastN:0,ls:null,t:0,lt:0,lts:0,el:null,got:0,live:false,sig:'',open:true,rem:0,saved:0};S.duv='lobby';S.v='duel';
- S.dul.unsub=FB.fm.onSnapshot(duRef(code),sn=>{const D=S.dul;if(!D||D.code!==code)return;if(!sn.exists())return duEnd('La sala ya no existe.');const d=sn.data();D.d=d;if(S.me){const nr=d.host===S.me.uid?'host':'guest';if(nr!==D.role){D.role=nr;D.detach=false;D.mute=Date.now()+1500;if(nr==='host'&&D.live)drToast('👑 Ahora eres el anfitrión')}}
+ S.dul.unsub=FB.fm.onSnapshot(duRef(code),sn=>{const D=S.dul;if(!D||D.code!==code)return;if(!sn.exists())return duEnd('La sala ya no existe.');const d=sn.data();D.d=d;duLog(d);if(S.me){const nr=d.host===S.me.uid?'host':'guest';if(nr!==D.role){D.role=nr;D.detach=false;D.mute=Date.now()+1500;if(nr==='host'&&D.live)drToast('👑 Ahora eres el anfitrión')}}
   if(d.st==='done'&&D.role==='guest'&&!D.live)return duEnd('El anfitrión cerró la sala.');
   if(d.st==='live'&&!D.live)duGo(d);else if(d.st==='live'&&D.live&&(d.rd||1)!==D.rd)duGo(d);
   const v=d.vid||{};if(v.n&&v.n!==D.lastN){D.lastN=v.n;if(v.by!==S.me.uid)duApply(v)}
@@ -3219,7 +3247,8 @@ ${diPausedH()}<button class="du-act main" onclick="duInvStart()"><span class="du
 /* --- Enganches con la votación existente (solo actúan dentro de un duelo) --- */
 const duOn=()=>!!(S.duelOn&&S.dul&&S.dul.live);
 const _voteV2=voteV;voteV=function(){if(!duOn())return _voteV2();return '<div id="dubar"></div>'+_voteV2().replace(/<button class="back" onclick="go\('(?:libre|lg)'\)">[\s\S]*?<\/button>/,'<button class="back" onclick="duLeave()">'+ico('back',18)+' Salir del duelo</button>')};
-const _resV2=resV;resV=function(){if(!duOn())return _resV2();const D=S.dul;D.saved=1;if(D.svPub!==D.rd&&S.me){D.svPub=D.rd;FB.fm.updateDoc(duRef(D.code),{['sv.'+S.me.uid]:D.rd||1}).catch(()=>{})}
+const _resV2=resV;resV=function(){if(!duOn())return _resV2();const D=S.dul;D.saved=1;if(D.svPub!==D.rd&&S.me){D.svPub=D.rd;FB.fm.updateDoc(duRef(D.code),{['sv.'+S.me.uid]:D.rd||1}).catch(()=>{});
+  const v=S.last;if(v){const rp=v.rep==='voted',x=+(rp?v.ra:v.ta)||0,y=+(rp?v.rb:v.tb)||0;FB.fm.updateDoc(duRef(D.code),{['wn.'+S.me.uid]:(D.rd||1)+':'+(x>y?'a':y>x?'b':'=')}).catch(()=>{})}}
  const h=_resV2().replace(`<button class="btn" onclick="go('perfil')">Ver mi perfil</button><button class="btn s" onclick="go('home')">Votar otra batalla</button>`,`<button class="btn" onclick="duRoom()">Volver a la sala · siguiente batalla</button><button class="btn s" onclick="go('perfil')">Ver mi perfil</button>`);return '<div id="dubar"></div>'+h};
 const _setFmt2=setFmt;setFmt=function(f){if(S.duelOn)return;return _setFmt2(f)};
 const _fmtSeg2=fmtSeg;fmtSeg=function(){return S.duelOn?'':_fmtSeg2()};
