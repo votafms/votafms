@@ -126,7 +126,7 @@ window.addEventListener('load',function(){setTimeout(show,7000);setTimeout(show,
  window.__perfScan=later;
 })();
 </script>
-<script src="app.js?v=20261218"></script><script>
+<script src="app.js?v=20261223"></script><script>
 /* Animación de entrada al cambiar de pantalla (solo visual) */
 (function(){var last=null,tm=null;function mark(){var v=document.body.getAttribute('data-v');if(v===last)return;var first=last===null;last=v;var b=document.body;b.classList.remove('vt');void b.offsetWidth;b.classList.add('vt');clearTimeout(tm);tm=setTimeout(function(){b.classList.remove('vt')},first?1500:1400)}
 try{new MutationObserver(mark).observe(document.body,{attributes:true,attributeFilter:['data-v']})}catch(e){}})();
@@ -1068,6 +1068,101 @@ document.head.appendChild(st);
   r.head+=pk('jui_cuernos');r.eyes+=pk('jui_ojos');r.neck+=pk('jui_peto');r.back=pk('jui_alas')+r.back;r.aura=pk('jui_orbita')+r.aura;return r};
  const st=document.createElement('style');
  st.textContent='.jui-luz{animation:juiLuz 1.5s ease-in-out infinite}@keyframes juiLuz{50%{opacity:.35}}html.noanim .jui-luz{animation:none}';
+ document.head.appendChild(st);
+ try{_shopAll=null}catch(e){}
+})();
+</script>
+<script>
+/* ===== Legendario limitado: Banner Último Frente (precio editable en Admin > Economía) ===== */
+(function(){
+ SHOP_BASE.push({id:'banner_frente',k:'fx',n:'Banner Último Frente',d:'Legendario por tiempo limitado: banner animado en tu perfil con héroes avanzando, cielo agrietado y portales.',p:2500,eq:['banner','frente'],ic:'🌌',nw:1,until:Date.parse('2026-12-31T23:59:59-04:00')});
+ (window.LIMX=window.LIMX||[]).push('banner_frente');
+ const heroe=(x,s,d)=>`<g transform="translate(${x} 150) scale(${s})"><g class="bf-h" style="animation-delay:${d}s"><path d="M-9-54L9-54 17-24 11-22 7-36 8-14 15 6 7 8 0-10-7 8-15 6-8-14-7-36-11-22-17-24Z"/><circle cy="-63" r="8"/></g></g>`;
+ const portal=(x,y,r,c)=>`<g transform="translate(${x} ${y})"><ellipse rx="${r*.6}" ry="${r}" fill="${c}" opacity=".25" class="bf-l"/><ellipse class="bf-p" rx="${r*.6}" ry="${r}" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="14 6"/></g>`;
+ const art=()=>`<div style="margin-bottom:12px;border-radius:18px;overflow:hidden;border:2px solid #FACC15;box-shadow:0 0 24px rgba(168,85,247,.55);line-height:0"><svg viewBox="0 0 360 150" width="100%" role="img" aria-label="Banner Último Frente">
+<defs><linearGradient id="bfc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12062B"/><stop offset=".65" stop-color="#5B21B6"/><stop offset="1" stop-color="#F97316"/></linearGradient></defs>
+<rect width="360" height="150" fill="url(#bfc)"/>${portal(48,62,38,'#38BDF8')}${portal(312,62,38,'#4ADE80')}
+<path class="bf-r" d="M180 0L170 22 188 34 172 56 184 72M170 22L140 30 128 48M188 34L218 40 234 62" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+<g fill="#05010F" stroke="#FDE047" stroke-width=".8">${heroe(96,.9,.2)}${heroe(264,.9,.6)}${heroe(134,1.1,.4)}${heroe(226,1.1,.8)}${heroe(180,1.4,0)}</g>
+<path d="M0 150V138L60 130 110 142 180 132 250 144 300 130 360 140V150Z" fill="#05010F"/>
+<text x="180" y="20" text-anchor="middle" font-family="Anton,sans-serif" font-size="17" letter-spacing="3" fill="#FDE047" stroke="#05010F" stroke-width="3" paint-order="stroke">ÚLTIMO FRENTE</text></svg></div>`;
+ const poner=(clave,quien)=>{const f=VIEW[clave];if(!f)return;VIEW[clave]=function(){const h=f.apply(this,arguments),u=quien();return u&&u.shop&&u.shop.banner==='frente'?art()+h:h}};
+ poner('perfil',()=>S.me);poner('user',()=>S.uProf);
+ const st=document.createElement('style');
+ st.textContent='.bf-h{animation:bfH 2.4s ease-in-out infinite}.bf-p{animation:bfP 1.6s linear infinite}.bf-l{animation:bfL 2s ease-in-out infinite}.bf-r{animation:bfR 3.5s ease-in-out infinite}@keyframes bfH{50%{transform:translateY(-4px)}}@keyframes bfP{to{stroke-dashoffset:-40}}@keyframes bfL{50%{opacity:.55}}@keyframes bfR{0%,70%,100%{opacity:.35}76%{opacity:1}82%{opacity:.4}88%{opacity:1}}html.noanim [class^="bf-"]{animation:none}';
+ document.head.appendChild(st);
+ try{_shopAll=null}catch(e){}
+})();
+</script>
+<script>
+/* ===== Legendario limitado: Entrada Portal (precio editable en Admin > Economía) ===== */
+(function(){
+ SHOP_BASE.push({id:'entrada_portal',k:'fx',n:'Entrada Portal',d:'Legendario por tiempo limitado: cuando abren tu perfil, apareces saliendo de un portal.',p:2000,eq:['entrada','portal'],ic:'🌀',nw:1,until:Date.parse('2026-12-31T23:59:59-04:00')});
+ (window.LIMX=window.LIMX||[]).push('entrada_portal');
+ let ultimo='';
+ function abrir(u){const o=document.createElement('div');o.className='ep';o.innerHTML='<div class="ep-a"></div><div class="ep-a ep-b"></div><div class="ep-f"></div><b></b>';
+  const f=o.querySelector('.ep-f');if(u.foto)f.style.backgroundImage='url("'+u.foto+'")';else f.textContent=String(u.u||'?')[0].toUpperCase();
+  o.querySelector('b').textContent=u.u?'@'+u.u:'';document.body.appendChild(o);setTimeout(()=>o.remove(),2300)}
+ const poner=(clave,quien)=>{const v=VIEW[clave];if(!v)return;VIEW[clave]=function(){const h=v.apply(this,arguments),u=quien();
+  if(u&&u.shop&&u.shop.entrada==='portal'){const k=clave+(u.u||'');if(k!==ultimo){ultimo=k;setTimeout(()=>abrir(u),60)}}return h}};
+ poner('perfil',()=>S.me);poner('user',()=>S.uProf);
+ new MutationObserver(()=>{const v=document.body.getAttribute('data-v');if(v!=='perfil'&&v!=='user')ultimo=''}).observe(document.body,{attributes:true,attributeFilter:['data-v']});
+ const st=document.createElement('style');
+ st.textContent='.ep{position:fixed;inset:0;z-index:80;pointer-events:none;display:grid;place-items:center;background:radial-gradient(circle,rgba(46,16,101,.85),rgba(2,6,23,.6));animation:epFin 2.3s forwards}.ep>*{grid-area:1/1}'
+ +'.ep-a{width:240px;height:240px;border-radius:50%;background:conic-gradient(#38BDF8,#1E1B4B,#A855F7,#fff,#22C55E,#1E1B4B,#38BDF8);-webkit-mask:radial-gradient(farthest-side,transparent 55%,#000 75%,transparent);mask:radial-gradient(farthest-side,transparent 55%,#000 75%,transparent);animation:epGiro 2.3s cubic-bezier(.2,.8,.2,1) forwards}.ep-b{width:310px;height:310px;animation-direction:reverse;opacity:.6}'
+ +'.ep-f{width:110px;height:110px;border-radius:50%;background:#1E1B4B center/cover;display:grid;place-items:center;font:900 44px sans-serif;color:#fff;box-shadow:0 0 40px 10px #A855F7;animation:epSale 2.3s cubic-bezier(.2,1.4,.3,1) forwards}'
+ +'.ep b{margin-top:210px;color:#fff;font:400 24px Anton,sans-serif;letter-spacing:2px;text-shadow:0 0 12px #38BDF8}'
+ +'@keyframes epGiro{0%{scale:0;rotate:0deg}30%{scale:1}80%{scale:1}100%{scale:0;rotate:720deg}}@keyframes epSale{0%,20%{scale:0;rotate:-180deg}50%{scale:1.1;rotate:0deg}65%,100%{scale:1}}@keyframes epFin{0%{opacity:0}12%,80%{opacity:1}100%{opacity:0}}html.noanim .ep{display:none}';
+ document.head.appendChild(st);
+ try{_shopAll=null}catch(e){}
+})();
+</script>
+<script>
+/* ===== Legendario limitado: Planilla Choque de Mundos (precio editable en Admin > Economía) ===== */
+(function(){
+ PL_D.push({id:'mundos',n:'Choque de Mundos',c:['#A855F7','#38BDF8'],r:14,m:20,hx:'#fff',h:'linear-gradient(160deg,#05010F,#2E1065 45%,#7E22CE 75%,#F97316)',fx:'plm-anim',limit:true});
+ SHOP_BASE.push({id:'pl_mundos',k:'pack',n:'Planilla Choque de Mundos',d:'Legendario por tiempo limitado: héroes en formación, rayos, portales y bordes de energía mientras votas.',p:3500,pl:'mundos',nw:1,until:Date.parse('2026-12-31T23:59:59-04:00')});
+ (window.LIMX=window.LIMX||[]).push('pl_mundos');
+ const st=document.createElement('style');
+ st.textContent=`
+.pld-mundos .pl-head{padding-bottom:96px;border:2px solid #A855F7;animation:pmBorde 3s linear infinite}
+.pld-mundos .pl-head::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.55) 50%,transparent 58%) 0 0/300% 100%;animation:pmRayo 4s ease-in-out infinite}
+.pld-mundos .pl-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:96px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20220%20100%27%3E%3Cg%20transform%3D%27translate%2840%2096%29%20scale%280.95%29%27%20fill%3D%27%2305010F%27%20stroke%3D%27%2338BDF8%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M-9-54L9-54%2018-24%2011-22%207-36%208-14%2016%208%207%2010%200-8-7%2010-16%208-8-14-7-36-11-22-18-24Z%27/%3E%3Ccircle%20cy%3D%27-63%27%20r%3D%278%27/%3E%3Ccircle%20cy%3D%27-42%27%20r%3D%273%27%20fill%3D%27%2338BDF8%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%28180%2096%29%20scale%280.95%29%27%20fill%3D%27%2305010F%27%20stroke%3D%27%234ADE80%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M-9-54L9-54%2018-24%2011-22%207-36%208-14%2016%208%207%2010%200-8-7%2010-16%208-8-14-7-36-11-22-18-24Z%27/%3E%3Ccircle%20cy%3D%27-63%27%20r%3D%278%27/%3E%3Ccircle%20cy%3D%27-42%27%20r%3D%273%27%20fill%3D%27%234ADE80%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2876%2096%29%20scale%281.1%29%27%20fill%3D%27%2305010F%27%20stroke%3D%27%23F43F5E%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M-9-54L9-54%2018-24%2011-22%207-36%208-14%2016%208%207%2010%200-8-7%2010-16%208-8-14-7-36-11-22-18-24Z%27/%3E%3Ccircle%20cy%3D%27-63%27%20r%3D%278%27/%3E%3Ccircle%20cy%3D%27-42%27%20r%3D%273%27%20fill%3D%27%23F43F5E%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%28144%2096%29%20scale%281.1%29%27%20fill%3D%27%2305010F%27%20stroke%3D%27%23A855F7%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M-9-54L9-54%2018-24%2011-22%207-36%208-14%2016%208%207%2010%200-8-7%2010-16%208-8-14-7-36-11-22-18-24Z%27/%3E%3Ccircle%20cy%3D%27-63%27%20r%3D%278%27/%3E%3Ccircle%20cy%3D%27-42%27%20r%3D%273%27%20fill%3D%27%23A855F7%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%28110%2096%29%20scale%281.3%29%27%20fill%3D%27%2305010F%27%20stroke%3D%27%23FACC15%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M-9-54L9-54%2018-24%2011-22%207-36%208-14%2016%208%207%2010%200-8-7%2010-16%208-8-14-7-36-11-22-18-24Z%27/%3E%3Ccircle%20cy%3D%27-63%27%20r%3D%278%27/%3E%3Ccircle%20cy%3D%27-42%27%20r%3D%273%27%20fill%3D%27%23FACC15%27/%3E%3C/g%3E%3C/svg%3E") center bottom/contain no-repeat,radial-gradient(60% 80% at 50% 100%,rgba(250,204,21,.55),transparent);animation:pmHeroes 2.8s ease-in-out infinite}
+.pld-mundos .pl-card{position:relative;background:radial-gradient(circle at 100% 0,rgba(56,189,248,.22),transparent 45%),radial-gradient(circle at 0 100%,rgba(244,63,94,.2),transparent 45%),#0D0620!important;color:#fff;border:2px solid #7E22CE!important;animation:pmBorde 3s linear infinite}
+.pld-mundos .pl-card>*{position:relative;z-index:1}
+.pld-mundos .pl-card .cell{transition:transform .15s}
+.pld-mundos .pl-card .cell:active{transform:scale(.9);box-shadow:0 0 16px #38BDF8}
+.pld-mundos .pl-card .cell.crit{border-color:#FACC15}
+.pld-mundos .pl-tot{color:#FDE047;text-shadow:0 0 10px #A855F7}
+.pld-mundos .sbtn.on .sdot{background:conic-gradient(#38BDF8,#A855F7,#F43F5E,#FACC15,#38BDF8);color:#fff;box-shadow:0 0 14px #A855F7}
+@keyframes pmBorde{0%,100%{box-shadow:0 0 14px rgba(168,85,247,.8)}33%{box-shadow:0 0 22px rgba(56,189,248,.9)}66%{box-shadow:0 0 22px rgba(244,63,94,.8)}}
+@keyframes pmRayo{0%,55%{background-position:100% 0}85%,100%{background-position:0 0}}
+@keyframes pmHeroes{50%{translate:0 -4px;filter:drop-shadow(0 0 8px #FACC15)}}
+html.noanim [class*="pld-mundos"] *,html.noanim .pld-mundos .pl-head::after,html.noanim .pld-mundos .pl-head::before{animation:none!important}`;
+ document.head.appendChild(st);
+ try{_shopAll=null}catch(e){}
+})();
+</script>
+<script>
+/* ===== Legendario limitado: Reacciones Multiverso (precio editable en Admin > Economía) ===== */
+(function(){
+ SHOP_BASE.push({id:'fx_multiverso',k:'fx',n:'Reacciones Multiverso',d:'Legendario por tiempo limitado: 4 reacciones animadas para tus duelos (portal, rayo, escudo y meteorito).',p:1200,eq:['reacx','multi'],ic:'☄️',nw:1,until:Date.parse('2026-12-31T23:59:59-04:00')});
+ (window.LIMX=window.LIMX||[]).push('fx_multiverso');
+ const R4={portal:['🌀','#A855F7'],rayo:['⚡','#FACC15'],escudo:['🛡️','#38BDF8'],meteoro:['☄️','#F97316']};
+ const flotar=duFloat;
+ duFloat=function(t,n){const k=String(t).slice(3),r=String(t).startsWith('mv:')&&Object.prototype.hasOwnProperty.call(R4,k)&&R4[k];
+  /* lo que llega de otros se muestra solo como texto, nunca como código */
+  if(!r)return flotar(esc(String(t).slice(0,8)),n);
+  const o=document.createElement('div');o.className='mvx mvx-'+k;o.style.setProperty('--c',r[1]);o.innerHTML='<i></i><i></i><b>'+r[0]+'</b><small>@'+esc(n)+'</small>';document.body.appendChild(o);setTimeout(()=>o.remove(),2000)};
+ const chat=duChatEl;
+ duChatEl=function(){const el=chat.apply(this,arguments),c=el.querySelector('#durxt'),tengo=!!(S.me&&S.me.shop&&S.me.shop.reacx==='multi');
+  if(c){const ya=c.querySelectorAll('.mvb');if(tengo&&!ya.length)Object.keys(R4).forEach(k=>{const b=document.createElement('button');b.className='mvb';b.textContent=R4[k][0];b.setAttribute('aria-label','Reacción '+k);b.style.boxShadow='0 0 10px '+R4[k][1];b.onclick=()=>duReact('mv:'+k);c.appendChild(b)});else if(!tengo)ya.forEach(b=>b.remove())}return el};
+ const st=document.createElement('style');
+ st.textContent='.mvx{position:fixed;left:50%;top:42%;translate:-50% -50%;width:170px;height:170px;display:grid;place-items:center;pointer-events:none;z-index:70;animation:mvFin 2s forwards}.mvx>*{grid-area:1/1}'
+ +'.mvx i{width:100%;height:100%;border-radius:50%;border:5px solid var(--c);box-shadow:0 0 28px var(--c),inset 0 0 28px var(--c);animation:mvOnda 1s ease-out infinite}.mvx i+i{animation-delay:.35s;border-style:dashed}'
+ +'.mvx b{font-size:76px;filter:drop-shadow(0 0 16px var(--c));animation:mvGolpe 2s cubic-bezier(.2,1.5,.3,1) forwards}.mvx small{margin-top:150px;color:#fff;font-weight:900;text-shadow:0 0 6px #000,0 0 10px var(--c)}'
+ +'.mvx-portal b{animation:mvGira 2s ease-out forwards}.mvx-meteoro b{animation:mvCae 2s ease-in forwards}.mvx-rayo{animation:mvFin 2s forwards,mvTiembla .15s 6}'
+ +'@keyframes mvOnda{from{scale:.3;opacity:1}to{scale:1.35;opacity:0}}@keyframes mvGolpe{0%{scale:0}25%{scale:1.3}40%,100%{scale:1}}@keyframes mvGira{0%{scale:0;rotate:0deg}60%,100%{scale:1.1;rotate:720deg}}@keyframes mvCae{0%{transform:translate(160px,-220px) scale(2)}30%,100%{transform:none}}@keyframes mvTiembla{50%{transform:translateX(9px)}}@keyframes mvFin{0%,80%{opacity:1}100%{opacity:0}}html.noanim .mvx *,html.noanim .mvx{animation:mvFin 2s forwards}';
  document.head.appendChild(st);
  try{_shopAll=null}catch(e){}
 })();

@@ -61,7 +61,7 @@ const colr=l=>l.i==='in'?'#FACC15':l.c;
 const sz=rd=>rd.p.reduce((s,p)=>s+p.c+3,0);
 const fmt=v=>v==null?'':String(v).replace('.',',');
 const fmtKey=v=>String(v).replace('.',',');
-const pubShop=s=>{if(!s||typeof s!=='object')return null;const c=Array.isArray(s.vitc)?s.vitc:[],al={};c.forEach(id=>{if(id&&s.alb&&s.alb[id])al[id]=s.alb[id]});return {v:s.v,own:Array.isArray(s.own)?s.own:[],frame:s.frame||'',title:s.title||'',bn:s.bn||'',ng:s.ng||'',vit:s.vit||'',vitc:c,alb:al}};
+const pubShop=s=>{if(!s||typeof s!=='object')return null;const c=Array.isArray(s.vitc)?s.vitc:[],al={};c.forEach(id=>{if(id&&s.alb&&s.alb[id])al[id]=s.alb[id]});return {v:s.v,own:Array.isArray(s.own)?s.own:[],frame:s.frame||'',title:s.title||'',bn:s.bn||'',banner:s.banner||'',entrada:s.entrada||'',ng:s.ng||'',vit:s.vit||'',vitc:c,alb:al}};
 const pub=d=>({u:d.u||'',p:d.p||'',m:d.m||'',a:d.a||'',joined:d.joined||'',foto:d.foto||'',tema:d.tema||'',dz:d.dz||'',st:d.st||null,fit:Array.isArray(d.fit)?d.fit:[],stkShow:!!d.stkShow,sv:(d.shop&&typeof d.shop==='object'&&d.shop.v>=2)?1:0,shop:pubShop(d.shop),pz:(d.shop&&typeof d.shop==='object'&&d.shop.pass&&d.shop.pass.t)?{m:d.shop.pass.m,t:d.shop.pass.t,lv:+d.shop.pass.lv||0,o:(Array.isArray(d.shop.pass.o)?d.shop.pass.o:[]).filter(x=>x&&x.m&&x.t).map(x=>({m:x.m,t:x.t,lv:+x.lv||0}))}:null});
 const today=()=>new Date().toLocaleDateString('es');
 
