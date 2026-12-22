@@ -430,7 +430,7 @@ function shopFx(id,v){
 function shopSnd(id){try{if(id==='snd_aplausos')SFX.clap();else if(id==='snd_abucheo')SFX.boo();else if(id==='snd_corneta')SFX.horn()}catch(e){}}
 function shopTry(id){if(id.startsWith('fx_'))shopFx(id);else shopSnd(id)}
 function shopVoteFx(v){const s=shopS();if(s.fx&&shopOwns(s.fx))shopFx(s.fx,v);if(s.snd&&shopOwns(s.snd))shopSnd(s.snd)}
-function bnOf(u){const sh=u&&u.shop;if(!(sh&&typeof sh==='object'&&sh.v>=2))return '';return ({bn_aurora:'bn-aurora',bn_galaxia:'bn-galaxia',bn_asfalto:'bn-asfalto',bn_calle:'bn-calle'})[sh.bn]||''}
+function bnOf(u){const sh=u&&u.shop;if(!(sh&&typeof sh==='object'&&sh.v>=2))return '';return ({bn_aurora:'bn-aurora',bn_galaxia:'bn-galaxia',bn_asfalto:'bn-asfalto',bn_calle:'bn-calle',bn_frente:'bn-frente'})[sh.bn]||''}
 function ngCls(u){const sh=u&&u.shop;if(!(sh&&typeof sh==='object'&&sh.v>=2))return '';return sh.ng==='ng_grad'?'ngr':sh.ng==='ng_oro'?'ngr ngg':''}
 function ngOf(u){return !!ngCls(u)}
 /* ===== Moneda voladora: mientras votas (liga, batalla libre, duelos y editor) sale una cada 3:30 minutos y tienes 7 segundos para agarrarla =====
@@ -1487,7 +1487,7 @@ function profileHead(u,isMe,uid){
  const fl=u.p?flagOf(u.p):'';
  const chips=[u.p?`<span class="pchip">${fl||'🌎'} ${esc(u.p)}</span>`:'',u.m?`<span class="pchip">🎤 ${esc(u.m)}</span>`:'',`<span class="pchip">📅 Desde ${esc(u.joined||'—')}</span>`].join('');
  const dz=dzOf(u);
- return `<div class="banner pbn${dz?' dz':''}${!dz&&bnOf(u)?' '+bnOf(u):''}" style="${dz?`--c:${dz.c};--c2:${dz.c2}`:themeStyle(u)}">${dz?`<div class="dzart">${dz.art}</div>`:''}${uid?withDot(uid,avU(u,'lg')):avU(u,'lg')}<div style="flex:1;min-width:0"><span class="kicker">${isMe?'Tu perfil':'Usuario'}</span><h1${ngCls(u)?' class="'+ngCls(u)+'"':''}>${esc(u.u)}</h1>${ttH(u)}${id?`<button class="pidb" onclick="copyId('${pid(id)}',this)" aria-label="Copiar ID">ID ${fmtPid(pid(id))} ⧉</button>`:''}</div>${pMascotH(u)}</div>
+ return `<div class="banner pbn${dz&&bnOf(u)!=='bn-frente'?' dz':''}${(!dz||bnOf(u)==='bn-frente')&&bnOf(u)?' '+bnOf(u):''}" style="${dz?`--c:${dz.c};--c2:${dz.c2}`:themeStyle(u)}">${dz?`<div class="dzart">${dz.art}</div>`:''}${uid?withDot(uid,avU(u,'lg')):avU(u,'lg')}<div style="flex:1;min-width:0"><span class="kicker">${isMe?'Tu perfil':'Usuario'}</span><h1${ngCls(u)?' class="'+ngCls(u)+'"':''}>${esc(u.u)}</h1>${ttH(u)}${id?`<button class="pidb" onclick="copyId('${pid(id)}',this)" aria-label="Copiar ID">ID ${fmtPid(pid(id))} ⧉</button>`:''}</div>${pMascotH(u)}</div>
  <div class="card pinfo"><div class="pchips">${chips}</div>${uid?presLine(uid):''}${u.a?`<div class="pab"><div class="mu">Sobre mí</div>${esc(u.a)}</div>`:''}</div>`}
 function statsCard(votes){const n=votes.length,by=L.map(l=>({l,c:votes.filter(v=>v.l===l.i).length})).filter(o=>o.c),C=2*Math.PI*44;let off=0;
  const ring=by.map(o=>{const len=o.c/n*C,s=`<circle r="44" cx="60" cy="60" fill="none" stroke="${colr(o.l)}" stroke-width="14" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=len;return s}).join('');
