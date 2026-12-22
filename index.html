@@ -126,7 +126,7 @@ window.addEventListener('load',function(){setTimeout(show,7000);setTimeout(show,
  window.__perfScan=later;
 })();
 </script>
-<script src="app.js?v=20261223"></script><script>
+<script src="app.js?v=20261224"></script><script>
 /* Animación de entrada al cambiar de pantalla (solo visual) */
 (function(){var last=null,tm=null;function mark(){var v=document.body.getAttribute('data-v');if(v===last)return;var first=last===null;last=v;var b=document.body;b.classList.remove('vt');void b.offsetWidth;b.classList.add('vt');clearTimeout(tm);tm=setTimeout(function(){b.classList.remove('vt')},first?1500:1400)}
 try{new MutationObserver(mark).observe(document.body,{attributes:true,attributeFilter:['data-v']})}catch(e){}})();
@@ -1073,23 +1073,14 @@ document.head.appendChild(st);
 })();
 </script>
 <script>
-/* ===== Legendario limitado: Banner Último Frente (precio editable en Admin > Economía) ===== */
+/* ===== Legendario limitado: Fondo Último Frente (Extras de perfil) ===== */
 (function(){
- SHOP_BASE.push({id:'banner_frente',k:'fx',n:'Banner Último Frente',d:'Legendario por tiempo limitado: banner animado en tu perfil con héroes avanzando, cielo agrietado y portales.',p:2500,eq:['banner','frente'],ic:'🌌',nw:1,until:Date.parse('2026-12-31T23:59:59-04:00')});
+ SHOP_BASE.push({id:'banner_frente',k:'extra',n:'Fondo Último Frente',d:'Legendario por tiempo limitado: fondo animado de perfil con héroes en formación, portales y rayos. Lo ve quien entre a tu perfil.',p:2500,eq:['bn','bn_frente'],bn:'bn-frente',nw:1,until:Date.parse('2026-12-31T23:59:59-04:00')});
  (window.LIMX=window.LIMX||[]).push('banner_frente');
- const heroe=(x,s,d)=>`<g transform="translate(${x} 150) scale(${s})"><g class="bf-h" style="animation-delay:${d}s"><path d="M-9-54L9-54 17-24 11-22 7-36 8-14 15 6 7 8 0-10-7 8-15 6-8-14-7-36-11-22-17-24Z"/><circle cy="-63" r="8"/></g></g>`;
- const portal=(x,y,r,c)=>`<g transform="translate(${x} ${y})"><ellipse rx="${r*.6}" ry="${r}" fill="${c}" opacity=".25" class="bf-l"/><ellipse class="bf-p" rx="${r*.6}" ry="${r}" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="14 6"/></g>`;
- const art=()=>`<div style="margin-bottom:12px;border-radius:18px;overflow:hidden;border:2px solid #FACC15;box-shadow:0 0 24px rgba(168,85,247,.55);line-height:0"><svg viewBox="0 0 360 150" width="100%" role="img" aria-label="Banner Último Frente">
-<defs><linearGradient id="bfc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12062B"/><stop offset=".65" stop-color="#5B21B6"/><stop offset="1" stop-color="#F97316"/></linearGradient></defs>
-<rect width="360" height="150" fill="url(#bfc)"/>${portal(48,62,38,'#38BDF8')}${portal(312,62,38,'#4ADE80')}
-<path class="bf-r" d="M180 0L170 22 188 34 172 56 184 72M170 22L140 30 128 48M188 34L218 40 234 62" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
-<g fill="#05010F" stroke="#FDE047" stroke-width=".8">${heroe(96,.9,.2)}${heroe(264,.9,.6)}${heroe(134,1.1,.4)}${heroe(226,1.1,.8)}${heroe(180,1.4,0)}</g>
-<path d="M0 150V138L60 130 110 142 180 132 250 144 300 130 360 140V150Z" fill="#05010F"/>
-<text x="180" y="20" text-anchor="middle" font-family="Anton,sans-serif" font-size="17" letter-spacing="3" fill="#FDE047" stroke="#05010F" stroke-width="3" paint-order="stroke">ÚLTIMO FRENTE</text></svg></div>`;
- const poner=(clave,quien)=>{const f=VIEW[clave];if(!f)return;VIEW[clave]=function(){const h=f.apply(this,arguments),u=quien();return u&&u.shop&&u.shop.banner==='frente'?art()+h:h}};
- poner('perfil',()=>S.me);poner('user',()=>S.uProf);
  const st=document.createElement('style');
- st.textContent='.bf-h{animation:bfH 2.4s ease-in-out infinite}.bf-p{animation:bfP 1.6s linear infinite}.bf-l{animation:bfL 2s ease-in-out infinite}.bf-r{animation:bfR 3.5s ease-in-out infinite}@keyframes bfH{50%{transform:translateY(-4px)}}@keyframes bfP{to{stroke-dashoffset:-40}}@keyframes bfL{50%{opacity:.55}}@keyframes bfR{0%,70%,100%{opacity:.35}76%{opacity:1}82%{opacity:.4}88%{opacity:1}}html.noanim [class^="bf-"]{animation:none}';
+ st.textContent=`.bn-frente{color:#fff!important;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20220%20100%27%3E%3Cg%20transform%3D%27translate%2840%2096%29%20scale%280.95%29%27%20fill%3D%27%2305010F%27%20stroke%3D%27%2338BDF8%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M-9-54L9-54%2018-24%2011-22%207-36%208-14%2016%208%207%2010%200-8-7%2010-16%208-8-14-7-36-11-22-18-24Z%27/%3E%3Ccircle%20cy%3D%27-63%27%20r%3D%278%27/%3E%3Ccircle%20cy%3D%27-42%27%20r%3D%273%27%20fill%3D%27%2338BDF8%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%28180%2096%29%20scale%280.95%29%27%20fill%3D%27%2305010F%27%20stroke%3D%27%234ADE80%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M-9-54L9-54%2018-24%2011-22%207-36%208-14%2016%208%207%2010%200-8-7%2010-16%208-8-14-7-36-11-22-18-24Z%27/%3E%3Ccircle%20cy%3D%27-63%27%20r%3D%278%27/%3E%3Ccircle%20cy%3D%27-42%27%20r%3D%273%27%20fill%3D%27%234ADE80%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2876%2096%29%20scale%281.1%29%27%20fill%3D%27%2305010F%27%20stroke%3D%27%23F43F5E%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M-9-54L9-54%2018-24%2011-22%207-36%208-14%2016%208%207%2010%200-8-7%2010-16%208-8-14-7-36-11-22-18-24Z%27/%3E%3Ccircle%20cy%3D%27-63%27%20r%3D%278%27/%3E%3Ccircle%20cy%3D%27-42%27%20r%3D%273%27%20fill%3D%27%23F43F5E%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%28144%2096%29%20scale%281.1%29%27%20fill%3D%27%2305010F%27%20stroke%3D%27%23A855F7%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M-9-54L9-54%2018-24%2011-22%207-36%208-14%2016%208%207%2010%200-8-7%2010-16%208-8-14-7-36-11-22-18-24Z%27/%3E%3Ccircle%20cy%3D%27-63%27%20r%3D%278%27/%3E%3Ccircle%20cy%3D%27-42%27%20r%3D%273%27%20fill%3D%27%23A855F7%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%28110%2096%29%20scale%281.3%29%27%20fill%3D%27%2305010F%27%20stroke%3D%27%23FACC15%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M-9-54L9-54%2018-24%2011-22%207-36%208-14%2016%208%207%2010%200-8-7%2010-16%208-8-14-7-36-11-22-18-24Z%27/%3E%3Ccircle%20cy%3D%27-63%27%20r%3D%278%27/%3E%3Ccircle%20cy%3D%27-42%27%20r%3D%273%27%20fill%3D%27%23FACC15%27/%3E%3C/g%3E%3C/svg%3E") center bottom/auto 62% no-repeat,linear-gradient(115deg,transparent 40%,rgba(255,255,255,.4) 50%,transparent 60%) 0 0/300% 100%,radial-gradient(28% 55% at 10% 45%,rgba(56,189,248,.9),transparent),radial-gradient(28% 55% at 90% 45%,rgba(74,222,128,.85),transparent),linear-gradient(180deg,#0B0420,#5B21B6 68%,#F97316)!important;animation:bfFondo 4s ease-in-out infinite!important;text-shadow:0 1px 4px #000}
+@keyframes bfFondo{0%{background-position:center bottom,100% 0,0 0,0 0,0 0;box-shadow:0 0 12px #A855F7}50%{box-shadow:0 0 26px #38BDF8}100%{background-position:center bottom,0 0,0 0,0 0,0 0;box-shadow:0 0 12px #A855F7}}
+html.noanim .bn-frente{animation:none!important}`;
  document.head.appendChild(st);
  try{_shopAll=null}catch(e){}
 })();
@@ -1165,6 +1156,29 @@ html.noanim [class*="pld-mundos"] *,html.noanim .pld-mundos .pl-head::after,html
  +'@keyframes mvOnda{from{scale:.3;opacity:1}to{scale:1.35;opacity:0}}@keyframes mvGolpe{0%{scale:0}25%{scale:1.3}40%,100%{scale:1}}@keyframes mvGira{0%{scale:0;rotate:0deg}60%,100%{scale:1.1;rotate:720deg}}@keyframes mvCae{0%{transform:translate(160px,-220px) scale(2)}30%,100%{transform:none}}@keyframes mvTiembla{50%{transform:translateX(9px)}}@keyframes mvFin{0%,80%{opacity:1}100%{opacity:0}}html.noanim .mvx *,html.noanim .mvx{animation:mvFin 2s forwards}';
  document.head.appendChild(st);
  try{_shopAll=null}catch(e){}
+})();
+</script>
+<script>
+/* ===== Vistas previas animadas de los legendarios ===== */
+(function(){
+ const w=h=>'<div class="shpv"><div class="lgpv">'+h+'</div></div>',ant=shopPv;
+ const P={
+  pl_mundos:'<div class="lg-pl"><div class="lg-h"></div>'+[0,1].map(f=>'<div class="lg-r">'+[0,1,2,3,4].map(i=>'<i style="animation-delay:'+((f*5+i)*.2)+'s">'+i+'</i>').join('')+'</div>').join('')+'</div>',
+  banner_frente:'<div class="lg-bn bn-frente"></div>',
+  entrada_portal:'<div class="lg-po"><i></i><b>🎤</b></div>',
+  fx_multiverso:'<div class="lg-rx"><b>🌀</b><b>⚡</b><b>🛡️</b><b>☄️</b></div>'};
+ shopPv=it=>it&&P[it.id]?w(P[it.id]):ant(it);
+ const st=document.createElement('style');
+ st.textContent=`.lgpv{width:88%;height:84%;margin:auto;display:grid;place-items:center}
+.lg-pl{width:100%;height:100%;display:flex;flex-direction:column;gap:3px;padding:4px;border-radius:10px;background:#0D0620;border:2px solid #A855F7;animation:pmBorde 3s linear infinite}
+.lg-h{flex:1;min-height:30px;border-radius:7px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20220%20100%27%3E%3Cg%20transform%3D%27translate%2840%2096%29%20scale%280.95%29%27%20fill%3D%27%2305010F%27%20stroke%3D%27%2338BDF8%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M-9-54L9-54%2018-24%2011-22%207-36%208-14%2016%208%207%2010%200-8-7%2010-16%208-8-14-7-36-11-22-18-24Z%27/%3E%3Ccircle%20cy%3D%27-63%27%20r%3D%278%27/%3E%3Ccircle%20cy%3D%27-42%27%20r%3D%273%27%20fill%3D%27%2338BDF8%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%28180%2096%29%20scale%280.95%29%27%20fill%3D%27%2305010F%27%20stroke%3D%27%234ADE80%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M-9-54L9-54%2018-24%2011-22%207-36%208-14%2016%208%207%2010%200-8-7%2010-16%208-8-14-7-36-11-22-18-24Z%27/%3E%3Ccircle%20cy%3D%27-63%27%20r%3D%278%27/%3E%3Ccircle%20cy%3D%27-42%27%20r%3D%273%27%20fill%3D%27%234ADE80%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2876%2096%29%20scale%281.1%29%27%20fill%3D%27%2305010F%27%20stroke%3D%27%23F43F5E%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M-9-54L9-54%2018-24%2011-22%207-36%208-14%2016%208%207%2010%200-8-7%2010-16%208-8-14-7-36-11-22-18-24Z%27/%3E%3Ccircle%20cy%3D%27-63%27%20r%3D%278%27/%3E%3Ccircle%20cy%3D%27-42%27%20r%3D%273%27%20fill%3D%27%23F43F5E%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%28144%2096%29%20scale%281.1%29%27%20fill%3D%27%2305010F%27%20stroke%3D%27%23A855F7%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M-9-54L9-54%2018-24%2011-22%207-36%208-14%2016%208%207%2010%200-8-7%2010-16%208-8-14-7-36-11-22-18-24Z%27/%3E%3Ccircle%20cy%3D%27-63%27%20r%3D%278%27/%3E%3Ccircle%20cy%3D%27-42%27%20r%3D%273%27%20fill%3D%27%23A855F7%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%28110%2096%29%20scale%281.3%29%27%20fill%3D%27%2305010F%27%20stroke%3D%27%23FACC15%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M-9-54L9-54%2018-24%2011-22%207-36%208-14%2016%208%207%2010%200-8-7%2010-16%208-8-14-7-36-11-22-18-24Z%27/%3E%3Ccircle%20cy%3D%27-63%27%20r%3D%278%27/%3E%3Ccircle%20cy%3D%27-42%27%20r%3D%273%27%20fill%3D%27%23FACC15%27/%3E%3C/g%3E%3C/svg%3E") center bottom/contain no-repeat,linear-gradient(160deg,#05010F,#7E22CE 75%,#F97316);animation:pmHeroes 2.8s ease-in-out infinite}
+.lg-r{display:flex;justify-content:space-around}.lg-r i{width:15px;height:15px;border-radius:50%;background:#2E1065;color:#fff;font:700 9px/15px sans-serif;text-align:center;animation:lgOn 2s infinite}
+.lg-bn{width:100%;height:80%;border-radius:12px}
+.lg-po{display:grid;place-items:center}.lg-po>*{grid-area:1/1}.lg-po i{width:74px;height:74px;border-radius:50%;background:conic-gradient(#38BDF8,#1E1B4B,#A855F7,#fff,#22C55E,#38BDF8);animation:lgGira 1.6s linear infinite}.lg-po b{font-size:30px;background:#1E1B4B;border-radius:50%;width:48px;height:48px;line-height:48px;text-align:center;animation:lgSale 2.4s ease-in-out infinite}
+.lg-rx{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lg-rx b{font-size:26px;animation:lgSale 1.6s ease-in-out infinite}.lg-rx b:nth-child(2){animation-delay:.3s}.lg-rx b:nth-child(3){animation-delay:.6s}.lg-rx b:nth-child(4){animation-delay:.9s}
+@keyframes lgOn{30%{background:#A855F7;box-shadow:0 0 10px #38BDF8;scale:1.25}}@keyframes lgGira{to{rotate:360deg}}@keyframes lgSale{0%,100%{scale:.6}50%{scale:1.15}}
+html.noanim .lgpv *{animation:none!important}`;
+ document.head.appendChild(st);
 })();
 </script>
 <script>
@@ -2558,7 +2572,7 @@ ${all.filter(c=>c.r===rar).map(c=>{const x=get(c),n=c.n.toLowerCase(),i=`class="
   const kids=[...tp.content.children],i=kids.findIndex(k=>k===seg||k.contains(seg));return kids.slice(0,i+1).map(k=>k.outerHTML).join('')+html()}}
 })();
 </script>
-<script src="navidad.js?v=1"></script>
+<script src="navidad.js?v=2"></script>
 </body></html>
 
 
