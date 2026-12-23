@@ -108,18 +108,21 @@ window.cbzQ=t=>{q=t;const g=document.getElementById('cbzgrid');if(g)g.innerHTML=
 function prev(){const c=lista().find(x=>x.k===adm.k);return c?`<div style="max-width:170px;margin:10px auto">${muneco(c,true,0,adm)}</div>`:''}
 let aq='',pend=false;
 const hecho=k=>!!(CFG[k]&&CFG[k].h!=null);
-const filtrados=()=>{const q=key(aq);return lista().filter(c=>(!q||c.k.includes(q))&&(!pend||!hecho(c.k)))};
+/* ¿el nombre contiene lo buscado con una sola letra cambiada? (Bmet → Bnet) */
+const casi=(k,q)=>q.length>2&&[...k].some((_,i)=>{const t=k.slice(i,i+q.length);return t.length===q.length&&[...t].filter((x,j)=>x!==q[j]).length===1});
+const filtrados=()=>{const q=key(aq),l=lista().filter(c=>!pend||!hecho(c.k));if(!q)return l;const e=l.filter(c=>c.k.includes(q));return e.length?e:l.filter(c=>casi(c.k,q))};
+const aviso2=()=>{if(!aq)return '';const f=filtrados();return f.length?'Encontrados: '+f.slice(0,4).map(c=>esc(c.n)).join(', ')+(f.length>4?'…':'')+'. Elígelo en la lista.':'No hay ningún MC con ese nombre.'};
 function opciones(){const f=filtrados(),act=adm.k&&!f.some(c=>c.k===adm.k)&&lista().find(c=>c.k===adm.k);
  return `<option value="">Elige un MC… (${f.length})</option>`+(act?[act,...f]:f).map(c=>`<option value="${c.k}"${c.k===adm.k?' selected':''}>${esc(c.n)}${hecho(c.k)?' ✅':''}</option>`).join('')}
 /* MC anterior (-1) o siguiente (1) dentro del filtro, por orden alfabético */
 function vecino(d){const f=filtrados();if(!f.length)return '';const all=lista().map(c=>c.k),i=all.indexOf(adm.k),o=d>0?f:[...f].reverse();const n=o.find(c=>i<0||(all.indexOf(c.k)-i)*d>0)||o[0];return n.k}
 function panel(){cargar();const l=lista(),sel=k=>`<label class="mu" style="display:block">${OPT[k][0]}<select class="alq" onchange="cbzA('${k}',this.value)">${OPT[k][1].map((t,i)=>`<option value="${i}"${adm[k]===i?' selected':''}>${t}</option>`).join('')}</select></label>`,c=l.find(x=>x.k===adm.k),n=l.filter(x=>hecho(x.k)).length;
  return `<div class="card" style="margin-bottom:12px"><h3>🗿 Crear cabezones</h3><p class="mu">Revisados: ${n} de ${l.length}</p>
- <input class="alq" placeholder="Buscar MC…" value="${esc(aq)}" oninput="cbzAQ(this.value)"><label class="mu" style="display:block;margin:6px 0"><input type="checkbox"${pend?' checked':''} onchange="cbzPend(this.checked)"> Solo sin revisar</label>
+ <input class="alq" placeholder="Buscar MC…" value="${esc(aq)}" oninput="cbzAQ(this.value)"><p class="mu" id="cbzres">${aviso2()}</p><label class="mu" style="display:flex;align-items:center;gap:8px;margin:6px 0"><input type="checkbox" style="width:20px;height:20px;margin:0;flex:none"${pend?' checked':''} onchange="cbzPend(this.checked)"> Solo sin revisar</label>
  <select class="alq" id="cbzsel" onchange="cbzSel(this.value)">${opciones()}</select>
  <div style="display:flex;gap:8px;margin:8px 0"><button class="btn" onclick="cbzIr(-1)">Anterior</button><button class="btn" onclick="cbzIr(1)">Siguiente</button></div>
  ${c?`<p class="mu">Foto de referencia</p><img src="${c.img}" alt="" style="display:block;max-width:130px;margin:auto;border-radius:12px"><div id="cbzprev">${prev()}</div>${Object.keys(OPT).map(sel).join('')}<button class="btn" onclick="cbzSave()">Guardar muñeco</button> <button class="btn" onclick="cbzSave(1)">Guardar y siguiente</button>${CFG[c.k]?' <button class="btn" onclick="cbzReset()">Restaurar original</button>':''}`:''}<p class="mu">${admMsg}</p></div>`}
-window.cbzAQ=t=>{aq=t;const e=document.getElementById('cbzsel');if(e)e.innerHTML=opciones()};
+window.cbzAQ=t=>{aq=t;const e=document.getElementById('cbzsel');if(e)e.innerHTML=opciones();const r=document.getElementById('cbzres');if(r)r.innerHTML=aviso2()};
 window.cbzPend=v=>{pend=v;R()};
 window.cbzIr=d=>{const k=vecino(d);if(k)cbzSel(k)};
 const guardar=(k,p)=>FB.fm.setDoc(FB.fm.doc(FB.db,'config','cabezones'),{m:{[k]:p}},{merge:true});
