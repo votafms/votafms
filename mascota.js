@@ -40,13 +40,25 @@ window.streakH=function(){
  let body='';
  if(tab==='ropa')body=stkFitH(n);
  else if(tab==='llama')body=`<div class="card">${stkTiersH(n)}</div>`;
- else body=`<div class="card">${EV.map((x,k)=>`<div class="masc-ev${k===i?' on':''}${k>i?' lk':''}"><i>${k>i?'🔒':x.ic}</i><b>${x.n}</b><span>${k===i?'Actual':k<i?'✓':x.d+' días'}</span></div>`).join('')}</div>
+ else body=`${isAdmin()?'<button class="btn s" style="margin-bottom:10px" onclick="rachaFix()">🔥 Devolver rachas cortadas</button>':''}<div class="card">${EV.map((x,k)=>`<div class="masc-ev${k===i?' on':''}${k>i?' lk':''}"><i>${k>i?'🔒':x.ic}</i><b>${x.n}</b><span>${k===i?'Actual':k<i?'✓':x.d+' días'}</span></div>`).join('')}</div>
   ${stkShowH()}<div class="card stk-sw"><div style="flex:1"><b>Mensajes de la mascota</b></div><button class="sw${LS.get('vf_masc_off')?'':' on'}" role="switch" aria-label="Mensajes de la mascota" onclick="mascMsgToggle()"><i></i></button></div><div class="card stk-sw"><div style="flex:1"><b>Voz de la mascota</b></div><button class="sw${LS.get('vf_masc_mute')?'':' on'}" role="switch" aria-label="Voz de la mascota" onclick="mascVoiceToggle()"><i></i></button></div>`;
  return `<div class="masc" style="--f1:${f[0]};--f2:${f[1]}">
   <div class="card masc-top"><div class="masc-say">${m.t}</div><div class="masc-stage" onclick="stkHop(this)">${stkSvg(n,n>0,S.me.fit)}</div>
   <div class="masc-row"><span>🔥 <b>${n}</b> ${n===1?'día':'días'}</span><span>${m.e} ${m.n}</span><span>Mejor: ${st.best||n}</span></div>
   <div class="masc-bar"><i style="width:${pct}%"></i></div><small class="mu">${nx?`${e.n} · faltan ${nx.d-d} días para ${nx.n}`:'Evolución máxima'}</small></div>
   <div class="masc-tabs">${tabs}</div>${body}</div>`};
+/* Administrador: devuelve rachas cortadas desde el 20 dic (muestra la lista antes de tocar nada) */
+window.rachaFix=async function(){if(!isAdmin())return;
+ try{const today=dkey();usersCacheClear();const us=await B.listUsersFull();
+  const hit=us.filter(u=>{const t=u.st;if(!t||!t.last||t.fx2||dgap(t.last,today)>1)return false;const n=+t.n||0,b=+t.best||0,ini=dgap('2026-12-20',t.last)-(n-1);return b>=3&&b>n&&ini>=0})
+   .map(u=>({u,n:(+u.st.best)+(+u.st.n||0)}));
+  if(!hit.length){alert('No hay rachas cortadas desde el 20 de diciembre.');return}
+  if(!confirm('Se devolverán '+hit.length+' rachas:\n\n'+hit.slice(0,25).map(h=>h.u.u+': '+h.u.st.n+' → '+h.n).join('\n')+(hit.length>25?'\n… y '+(hit.length-25)+' más':'')))return;
+  let ok=0,bad=0;
+  for(const h of hit){const st={...h.u.st,n:h.n,best:h.n,fx2:1};
+   try{await B.updateUser(h.u.uid,{st});ok++;if(S.me&&S.me.uid===h.u.uid){S.me={...S.me,st};S.stkLost=0}}catch(e){bad++;console.error('racha',h.u.u,e)}}
+  usersCacheClear();R();alert('Rachas devueltas: '+ok+(bad?' · no se pudieron guardar: '+bad:''))}
+ catch(e){console.error(e);alert('No se pudo revisar: '+(e.code||e.message))}};
 window.mascMsgToggle=()=>{LS.set('vf_masc_off',LS.get('vf_masc_off')?'':'1');R()};
 
 /* ---------- Mensajes según lo que haces ---------- */

@@ -2468,7 +2468,7 @@ function streakTick(){
  if(gap===null){n=1}
  else if(gap===1){n=st.n+1}
  else{S.stkLost=st.n>1?st.n:0;n=1}
- const nst={n,last:today,best:Math.max(st.best||0,n),...(st.fx?{fx:1}:{})};
+ const nst={n,last:today,best:Math.max(st.best||0,n),...(st.fx?{fx:1}:{}),...(st.fx2?{fx2:1}:{})};
  S.me={...S.me,st:nst};R();
  try{B.updateUser(S.me.uid,{st:nst}).catch(()=>{})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')streakTick()});
