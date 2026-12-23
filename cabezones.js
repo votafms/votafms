@@ -1,6 +1,6 @@
 /* ===== Cabezones: un muñeco por MC, con la foto de su carta ===== */
 (function(){
-let CFG={},loaded=false,q='',filtro='all',votesBusy=false,adm={k:'',z:1.7,x:50,y:22},admMsg='';
+let CFG={},loaded=false,q='',filtro='all',votesBusy=false,adm={k:''},admMsg='';
 const key=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9ñ]/g,'');
 /* Todas las cartas (fijas y del panel) agrupadas por MC; manda la más reciente */
 function lista(){const m=new Map();ALB.forEach(c=>{if(!c||!c.img)return;const k=key(c.n),o=m.get(k);if(!o||String(c.y)>String(o.y))m.set(k,c)});
@@ -14,10 +14,33 @@ function cargar(){
 /* Un solo aviso con los que ya tienes */
 function aviso(){try{const k='cbz_visto_'+S.me.uid;if(localStorage.getItem(k))return;const v=votados(),n=lista().filter(c=>v.has(c.k)).length;if(!n)return;localStorage.setItem(k,'1');
  const el=document.createElement('div');el.className='cbz-ov';el.innerHTML=`<div class="cbz-msg"><b>🎉 ¡Tienes ${n} cabezón${n===1?'':'es'}!</b><p>Se desbloquearon con las batallas que ya votaste.</p><button class="btn">Ver mi colección</button></div>`;el.onclick=()=>el.remove();document.body.appendChild(el)}catch(e){}}
-function muneco(c,on,i,f){const l=L.find(x=>x.i===c.lg)||{c:'#e53935',c2:'#b71c1c'},p=f||CFG[c.k]||{z:1.7,x:50,y:22};
- return `<div class="cbz${on?'':' off'}" style="--c1:${l.c};--c2:${l.c2};--d:${-(i%9)*.31}s"><div class="cbz-fig">
- <div class="cbz-head"><i style="background-image:url('${c.img}');transform-origin:${+p.x}% ${+p.y}%;transform:scale(${+p.z});background-position:${+p.x}% ${+p.y}%"></i>${on?'':'<span>?</span>'}</div>
- <div class="cbz-body"><em></em><em></em></div><div class="cbz-legs"></div></div><div class="cbz-base"><b>${esc(c.n)}</b></div></div>`}
+/* Muñeco dibujado: cada rasgo se elige en el panel */
+const DEF={s:0,h:0,hc:1,b:0,r:0,c:0,m:0};
+const SKIN=['#f4c6a1','#fbdcc4','#d9a074','#b07650','#7a4d33'];
+const HC=['#1d1613','#6b4224','#a9713d','#e3bd63','#b5462c','#d9d9d9'];
+const ROPA=['#232228','#e8e8ea','#b91c1c','#1d4ed8','#15803d','#6d28d9','#b45309'];
+const OPT={s:['Piel',['Clara','Muy clara','Morena','Tostada','Oscura']],h:['Peinado',['Corto en punta','Rapado','Rizado','Largo','Gorra','Calvo']],hc:['Color de pelo',['Negro','Castaño','Castaño claro','Rubio','Pelirrojo','Canoso']],b:['Barba',['Sin barba','Perilla','Barba completa','Bigote']],r:['Accesorio',['Ninguno','Cadena','Gafas','Gafas y cadena','Gafas de sol','Gafas de sol y cadena']],c:['Ropa',['Negra','Blanca','Roja','Azul','Verde','Morada','Naranja']],m:['Mueca',['Media sonrisa','Sonrisa abierta','Serio','Sorprendido']]};
+const BASE={bnet:{h:0,hc:2,b:1,r:1}};
+const rasgos=k=>({...DEF,...BASE[k],...CFG[k]});
+function svg(t){const sk=SKIN[t.s]||SKIN[0],hc=HC[t.hc]||HC[0],rp=ROPA[t.c]||ROPA[0],K='stroke="#1c1411" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"',ln=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+ const pelo=[`<path d="M45 82C40 32 68 18 86 17Q104 2 128 15C158 20 161 52 155 82L144 55L132 47L122 58L111 45L99 60L86 45L73 56L66 45Q53 58 45 82Z"/>`,
+  `<path d="M46 74C44 8 156 8 154 74Q140 38 100 38T46 74Z" opacity=".85"/>`,
+  `<path d="M46 80C28 70 34 46 48 44C44 22 68 14 78 22C86 6 114 6 122 20C136 10 160 24 152 44C168 50 170 72 154 80Q148 48 100 48T46 80Z"/>`,
+  `<path d="M46 80C36 2 164 2 154 80L166 150Q150 160 144 140L148 70Q112 66 90 42Q76 66 52 72L56 140Q50 160 34 150Z"/>`,
+  `<path d="M45 62C44 4 156 4 155 62Z" fill="${rp}"/><path d="M42 60Q100 44 182 66Q178 78 150 72Q100 58 42 72Z" fill="${rp}"/>`,''][t.h]||'';
+ const barba=[``,ln('M84 119Q100 111 116 119',hc,6)+ln('M89 138Q100 144 111 138',hc,8),`<path d="M47 98Q62 112 78 112Q100 104 122 112Q138 112 153 98Q150 150 100 152Q50 150 47 98ZM86 122Q100 136 114 122Z" fill="${hc}" fill-rule="evenodd"/>`,ln('M82 119Q100 109 118 119',hc,7)][t.b]||'';
+ const boca=[ln('M88 126Q101 133 114 123','#1c1411',4),`<path d="M84 122Q100 144 116 122Z" fill="#7f1d1d" ${K}/>`,ln('M88 127H112','#1c1411',4),`<ellipse cx="100" cy="128" rx="8" ry="10" fill="#7f1d1d" ${K}/>`][t.m]||'';
+ const gafas=t.r==2||t.r==3?`<g fill="none" ${K}><circle cx="76" cy="90" r="15"/><circle cx="124" cy="90" r="15"/><path d="M91 90H109"/></g>`:t.r>3?`<path d="M56 80H96L92 100Q76 108 62 100ZM104 80H144L138 100Q124 108 108 100ZM96 84H104" fill="#111" ${K}/>`:'';
+ const cadena=[1,3,5].includes(+t.r)?ln('M86 160Q92 196 100 204Q108 196 114 160','#f2c14e',4)+`<path d="M93 203H107V216L100 224L93 216Z" fill="#f7d77a" ${K}/>`:'';
+ return `<svg viewBox="0 0 200 290" width="100%" aria-hidden="true"><ellipse cx="100" cy="279" rx="62" ry="9" fill="#0006"/>
+ <path d="M76 222H124L121 264H104L100 232L96 264H79Z" fill="#19181e" ${K}/><path d="M79 262H97V276Q97 280 92 280H68Q66 266 79 262ZM103 262H121Q134 266 132 280H108Q103 280 103 276Z" fill="#34333b" ${K}/>
+ <path d="M80 156Q100 148 120 156L126 172L130 224H70L74 172Z" fill="${rp}" ${K}/><path d="M80 157Q63 164 60 212H73L81 176ZM120 157Q137 164 140 212H127L119 176Z" fill="${rp}" ${K}/>
+ <circle cx="66" cy="219" r="9" fill="${sk}" ${K}/><circle cx="134" cy="219" r="9" fill="${sk}" ${K}/><path d="M87 144H113V160H87Z" fill="${rp}" ${K}/>${cadena}
+ <circle cx="46" cy="94" r="13" fill="${sk}" ${K}/><circle cx="154" cy="94" r="13" fill="${sk}" ${K}/><path d="M47 62C47 24 153 24 153 62V100C153 135 128 150 100 152C72 150 47 135 47 100Z" fill="${sk}" ${K}/>
+ ${ln('M66 75Q76 69 87 74',hc,6)+ln('M113 74Q124 69 134 75',hc,6)}<g fill="#1c1411"><ellipse cx="76" cy="91" rx="8" ry="10"/><ellipse cx="124" cy="91" rx="8" ry="10"/></g><g fill="#fff"><circle cx="79" cy="87" r="3.2"/><circle cx="127" cy="87" r="3.2"/></g>
+ ${ln('M99 98Q94 112 103 112','#0004',3.5)}${barba}${boca}<g fill="${hc}" ${K}>${pelo}</g>${gafas}</svg>`}
+function muneco(c,on,i,f){const l=L.find(x=>x.i===c.lg)||{c:'#e53935',c2:'#b71c1c'};
+ return `<div class="cbz${on?'':' off'}" style="--c1:${l.c};--c2:${l.c2};--d:${-(i%9)*.31}s"><div class="cbz-fig">${svg(f||rasgos(c.k))}</div>${on?'':'<span class="cbz-q">?</span>'}<div class="cbz-base"><b>${esc(c.n)}</b></div></div>`}
 function grid(){const v=votados(),k=key(q);const l=lista().filter(c=>(!k||c.k.includes(k))&&(filtro==='all'||(filtro==='si')===v.has(c.k)));
  return l.map((c,i)=>muneco(c,v.has(c.k),i)).join('')||'<p class="mu">No hay cabezones con ese filtro.</p>'}
 function cabezonesV(){
@@ -30,35 +53,31 @@ function cabezonesV(){
  <div class="cbz-grid" id="cbzgrid">${S.myVotes?grid():'<p class="mu">Cargando tus votos…</p>'}</div>`}
 window.cbzF=k=>{filtro=k;R()};
 window.cbzQ=t=>{q=t;const g=document.getElementById('cbzgrid');if(g)g.innerHTML=grid()};
-/* ---- Panel: ajustar el encuadre ---- */
+/* ---- Panel: armar el muñeco ---- */
 function prev(){const c=lista().find(x=>x.k===adm.k);return c?`<div style="max-width:170px;margin:10px auto">${muneco(c,true,0,adm)}</div>`:''}
-function panel(){cargar();const l=lista(),r=(k,t,a,b,s)=>`<label class="mu" style="display:block">${t}<input type="range" style="width:100%" min="${a}" max="${b}" step="${s}" value="${adm[k]}" oninput="cbzA('${k}',this.value)"></label>`;
- return `<div class="card" style="margin-bottom:12px"><h3>🗿 Cabezones: encuadre</h3><select class="alq" onchange="cbzSel(this.value)"><option value="">Elige un MC…</option>${l.map(c=>`<option value="${c.k}"${c.k===adm.k?' selected':''}>${esc(c.n)}</option>`).join('')}</select>
- <div id="cbzprev">${prev()}</div>${adm.k?r('z','Zoom',1,4,.05)+r('x','Izquierda / derecha',0,100,1)+r('y','Arriba / abajo',0,100,1)+'<button class="btn" onclick="cbzSave()">Guardar encuadre</button>':''}<p class="mu">${admMsg}</p></div>`}
-window.cbzSel=k=>{adm={k,z:1.7,x:50,y:22,...CFG[k]};adm.k=k;admMsg='';R()};
+function panel(){cargar();const l=lista(),sel=k=>`<label class="mu" style="display:block">${OPT[k][0]}<select class="alq" onchange="cbzA('${k}',this.value)">${OPT[k][1].map((t,i)=>`<option value="${i}"${adm[k]===i?' selected':''}>${t}</option>`).join('')}</select></label>`,c=l.find(x=>x.k===adm.k);
+ return `<div class="card" style="margin-bottom:12px"><h3>🗿 Crear cabezones</h3><select class="alq" onchange="cbzSel(this.value)"><option value="">Elige un MC…</option>${l.map(c=>`<option value="${c.k}"${c.k===adm.k?' selected':''}>${esc(c.n)}${CFG[c.k]&&CFG[c.k].h!=null?' ✅':''}</option>`).join('')}</select>
+ ${c?`<p class="mu">Foto de referencia</p><img src="${c.img}" alt="" style="display:block;max-width:130px;margin:auto;border-radius:12px"><div id="cbzprev">${prev()}</div>${Object.keys(OPT).map(sel).join('')}<button class="btn" onclick="cbzSave()">Guardar muñeco</button>`:''}<p class="mu">${admMsg}</p></div>`}
+window.cbzSel=k=>{adm={...rasgos(k),k};admMsg='';R()};
 window.cbzA=(k,v)=>{adm[k]=+v;document.getElementById('cbzprev').innerHTML=prev()};
-window.cbzSave=async()=>{const p={z:adm.z,x:adm.x,y:adm.y};try{await FB.fm.setDoc(FB.fm.doc(FB.db,'config','cabezones'),{m:{[adm.k]:p}},{merge:true});CFG[adm.k]=p;admMsg='✅ Guardado'}catch(e){admMsg='❌ No se pudo guardar: revisa las reglas de Firestore (config/cabezones)'}R()};
+window.cbzSave=async()=>{const p={};Object.keys(DEF).forEach(k=>p[k]=adm[k]);try{await FB.fm.setDoc(FB.fm.doc(FB.db,'config','cabezones'),{m:{[adm.k]:p}},{merge:true});CFG[adm.k]=p;admMsg='✅ Guardado'}catch(e){admMsg='❌ No se pudo guardar: revisa las reglas de Firestore (config/cabezones)'}R()};
 if(typeof cartasAdminV==='function'){const a=cartasAdminV;cartasAdminV=function(){return panel()+a()}}
 /* ---- Apartado y botón junto al Álbum ---- */
 VIEW.cabezones=cabezonesV;
-const _n=navH;navH=function(){const h=_n(),b=`<button class="${S.v==='cabezones'?'on':''}" onclick="go('cabezones')" aria-label="Cabezones"><span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="7"/><path d="M9 22v-4a3 3 0 0 1 6 0v4M9.5 8h.01M14.5 8h.01M9.5 11.5q2.500 2 5 0"/></svg></span><span>Cabezones</span></button>`;
+const _n=navH;navH=function(){let h=_n();if(S.v==='cabezones')h=h.replace(/ class="on"/g,' class=""').replace(/ aria-current="page"/g,'');const b=`<button class="${S.v==='cabezones'?'on':''}" onclick="go('cabezones')" aria-label="Cabezones"><span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="7"/><path d="M9 22v-4a3 3 0 0 1 6 0v4M9.5 8h.01M14.5 8h.01M9.5 11.5q2.500 2 5 0"/></svg></span><span>Cabezones</span></button>`;
  const i=h.indexOf('aria-label="Álbum"'),j=i<0?-1:h.indexOf('</button>',i);return j<0?h+b:h.slice(0,j+9)+b+h.slice(j+9)};
 const st=document.createElement('style');st.textContent=`
 .cbz-hero{text-align:center;padding:18px 14px;border-radius:22px;margin-bottom:12px;color:#fff;background:radial-gradient(circle at 50% 0,#7c3aed,#1e1036 65%,#0b0714);box-shadow:0 0 30px rgba(124,58,237,.45)}
 .cbz-hero h1{margin:0;font:900 34px/1 Impact,sans-serif;letter-spacing:.08em;color:#fde047;text-shadow:0 3px 0 #92400e,0 0 22px #f59e0b}.cbz-hero p{margin:6px 0;opacity:.85}.cbz-hero b{font-size:30px}.cbz-hero small{font-size:15px;opacity:.7}
 .cbz-bar{height:10px;border-radius:9px;background:#0007;overflow:hidden;margin-top:6px}.cbz-bar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#fde047,#f472b6)}
 .cbz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;margin-top:12px}
-.cbz{position:relative;text-align:center;padding:10px 4px 6px;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% -10%,#fff5,transparent 55%),linear-gradient(170deg,var(--c1),#0c0a14 60%,var(--c2));border:1px solid #fff3;content-visibility:auto;contain-intrinsic-size:170px;min-width:0}
+.cbz{position:relative;text-align:center;padding:10px 4px 6px;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% -10%,#fff5,transparent 55%),linear-gradient(170deg,var(--c1),#0c0a14 60%,var(--c2));border:1px solid #fff3;content-visibility:auto;contain-intrinsic-size:190px;min-width:0}
 .cbz-fig{animation:cbzb 2.4s ease-in-out var(--d) infinite;transform-origin:50% 100%}
 @keyframes cbzb{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}50%{transform:translateY(-4px)}}
-.cbz-head{position:relative;z-index:2;width:86%;max-width:120px;aspect-ratio:1;margin:auto;border-radius:48% 48% 44% 44%;overflow:hidden;border:3px solid #fff;box-shadow:0 6px 14px #000a,0 0 16px var(--c1)}
-.cbz-head i{position:absolute;inset:0;background-size:cover}.cbz-head span{position:absolute;inset:0;display:grid;place-items:center;font:900 40px Impact,sans-serif;color:#fff}
-.cbz-body{position:relative;width:38%;height:34px;margin:-5px auto 0;border-radius:14px 14px 6px 6px;background:linear-gradient(180deg,var(--c1),#15121f);border:2px solid #0008}
-.cbz-body:after{content:'';position:absolute;left:32%;right:32%;top:3px;height:13px;border:2px solid #fbbf24;border-top:0;border-radius:0 0 20px 20px}
-.cbz-body em{position:absolute;top:6px;width:9px;height:27px;border-radius:8px;background:var(--c2)}.cbz-body em:first-child{left:-10px;transform:rotate(12deg)}.cbz-body em:last-child{right:-10px;transform:rotate(-12deg)}
-.cbz-legs{width:30%;height:17px;margin:auto;background:linear-gradient(90deg,#16131f 42%,transparent 42% 58%,#16131f 58%);border-bottom:5px solid #fff;border-radius:0 0 6px 6px}
+.cbz-q{position:absolute;inset:0;display:grid;place-items:center;font:900 44px Impact,sans-serif;color:#fff}
+.cbz-fig svg{display:block}
 .cbz-base{margin-top:6px;padding:5px 3px;border-radius:9px;background:linear-gradient(180deg,#fde68a,#b45309);color:#1c1003;font-size:11px;text-transform:uppercase;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.cbz-base b{font-weight:900}
-.cbz.off .cbz-head i{filter:brightness(0)}.cbz.off .cbz-fig{animation:none;filter:brightness(.45) grayscale(1)}.cbz.off .cbz-base{background:#333;color:#aaa}
+.cbz.off .cbz-fig{animation:none;filter:brightness(0);opacity:.55}.cbz.off .cbz-base{background:#333;color:#aaa}
 .cbz-ov{position:fixed;inset:0;z-index:250;background:#000c;display:grid;place-items:center;padding:24px}.cbz-msg{text-align:center;color:#fff;padding:26px;border-radius:22px;background:linear-gradient(160deg,#7c3aed,#1e1036);font-size:18px}`;
 document.head.appendChild(st);
 })();
