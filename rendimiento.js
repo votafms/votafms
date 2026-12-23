@@ -1,9 +1,11 @@
 /* Comunidad > Rendimiento: ranking general de usuarios */
 (function(){
-const W={v:10,st:5,o:8,a:4,l:15,c:100};/* c = monedas por cada punto */
+const W={v:10,st:5,o:8,a:4,l:15,c:20};/* c = monedas por cada punto */
+/* racha actual: si ya pasó más de un día sin entrar, está perdida */
+const racha=st=>st&&st.last&&dgap(st.last,dkey())<=1?+st.n||0:0;
 let list=null,busy=false,err=false;
 const stats=u=>{const r=u.rend||{},own=(u.shop&&Array.isArray(u.shop.own))?u.shop.own.length:0,st=u.st||{};
- const x={v:+r.v||0,c:+r.c||0,o:own+(+r.o||0),a:+r.a||0,l:+r.l||0,st:Math.max(+st.n||0,+st.best||0)};
+ const sh=u.shop||{},x={v:+r.v||0,c:r.e==null?+r.c||0:Math.max(0,+r.e+Math.max(0,+sh.bonus||0)-(+sh.spent||0)),o:own+(+r.o||0),a:+r.a||0,l:+r.l||0,st:racha(st)};
  x.t=x.v*W.v+x.st*W.st+x.o*W.o+x.a*W.a+x.l*W.l+Math.floor(x.c/W.c);return x};
 const F=[['t','🏅 MVP','pts'],['v','🎤 Votos','batallas'],['c','🪙 Monedas','monedas'],['o','👕 Ropa','objetos']];
 async function load(){if(busy)return;busy=true;err=false;
@@ -27,7 +29,7 @@ function rows(){
  return `<div class="rd-pod">${pod}</div>${all.slice(3,lim).map((r,i)=>row(r,i+3)).join('')}${all.length>lim?'<button class="btn s" style="display:block;margin:4px auto 10px" onclick="S.rendN=(S.rendN||50)+50;R()">Ver 50 más</button>':''}${mine>=lim?'<div class="mu" style="text-align:center">···</div>'+row(all[mine],mine):''}`}
 function view(){
  return `<h1 class="pg">Comunidad</h1>${comSeg('rend')}${isAdmin()?`<button class="btn s" style="margin:0 0 10px" onclick="rendAll()">🔄 Actualizar datos de todos</button>${adm?`<div class="mu" style="margin-bottom:10px">${esc(adm)}</div>`:''}`:''}${isAdmin()&&list?`<div class="mu" style="margin-bottom:10px">Con votos cargados: ${list.filter(r=>r.u.rend).length} de ${list.length}</div>`:''}<input placeholder="Buscar usuario" value="${esc(S.rendQ||'')}" oninput="rendFind(this.value)" style="margin-bottom:10px"><div id="rdl">${rows()}</div>
- <div class="rd-x"><b>¿Cómo se calcula el MVP?</b><div class="rd-g">${[['🎤','Batalla votada',W.v],['🏆','Logro',W.l],['👕','Objeto o atuendo',W.o],['🔥','Día de mejor racha',W.st],['🎴','Carta distinta',W.a],['🪙',W.c+' monedas',1]].map(g=>`<div><span>${g[0]}</span><b>+${g[2]}</b><small>${g[1]}</small></div>`).join('')}</div></div>`}
+ <div class="rd-x"><b>¿Cómo se calcula el MVP?</b><div class="rd-g">${[['🎤','Batalla votada',W.v],['🏆','Logro',W.l],['👕','Objeto o atuendo',W.o],['🔥','Día de racha actual',W.st],['🎴','Carta distinta',W.a],['🪙',W.c+' monedas',1]].map(g=>`<div><span>${g[0]}</span><b>+${g[2]}</b><small>${g[1]}</small></div>`).join('')}</div></div>`}
 /* Solo administrador: calcula y guarda los datos de todos (una lectura por cada voto guardado) */
 let adm='';
 window.rendAll=async function(){if(!isAdmin()||S.rendBusy)return;S.rendBusy=true;adm='Leyendo votos…';R();
@@ -37,7 +39,7 @@ window.rendAll=async function(){if(!isAdmin()||S.rendBusy)return;S.rendBusy=true
   for(let i=0;i<us.length;i+=20){await Promise.all(us.slice(i,i+20).map(async u=>{try{
     const vs=splitDups(by[u.uid]||[]).keep,sh=u.shop||{},st=u.st||{},best=Math.max(+st.n||0,+st.best||0);let t=0;
     S._blo=sh;S._abo=u.ab||{};try{coinPass(vs).forEach(x=>{t+=x.c})}catch(e){vs.forEach(v=>{t+=coinOf(v)})}finally{S._blo=null;S._abo=null}
-    const rend={v:vs.length,c:Math.max(0,t+Math.max(0,+sh.bonus||0)-(+sh.spent||0)),o:OUTFITS.filter(o=>!o.set&&best>=o.need).length,a:Object.keys(sh.alb||{}).length,l:+((u.rend||{}).l)||0};
+    const rend={v:vs.length,e:t,c:Math.max(0,t+Math.max(0,+sh.bonus||0)-(+sh.spent||0)),o:OUTFITS.filter(o=>!o.set&&best>=o.need).length,a:Object.keys(sh.alb||{}).length,l:+((u.rend||{}).l)||0};
     await B.updateUser(u.uid,{rend});done++}catch(e){bad++;console.error('rend',u.uid,e)}}));
    adm='Guardando '+Math.min(i+20,us.length)+' de '+us.length+'…';R()}
   adm='Listo: '+done+' usuarios'+(bad?' · '+bad+' no se pudieron guardar':'');usersCacheClear();list=null}
@@ -50,9 +52,11 @@ const v0=window.comunidadV;window.comunidadV=function(){return S.commTab==='rend
 if(typeof VIEW==='object'&&VIEW.comunidad)VIEW.comunidad=window.comunidadV;
 /* Cada usuario publica sus propios totales (como mucho cada 6 horas) */
 let pub0=false;async function publish(){if(pub0)return;pub0=true;try{if(!S.me||!S.myVotes||S.ach===null||document.hidden)return;
- const key='vf_rend_'+S.me.uid;let last=0;try{last=+localStorage.getItem(key)||0}catch(e){}if(Date.now()-last<216e5)return;
- const rend={v:S.myVotes.length,c:coinBal(),o:OUTFITS.filter(o=>!o.set&&fitOk(o)).length,a:Object.keys(albOwn()||{}).length,l:Object.keys(S.ach||{}).length};
- await B.updateUser(S.me.uid,{rend});try{localStorage.setItem(key,Date.now())}catch(e){}}catch(e){console.error('rend',e)}finally{pub0=false}}
+ const key='vf_rend2_'+S.me.uid;let p=[0,''];try{p=String(localStorage.getItem(key)||'0|').split('|')}catch(e){}
+ const rend={v:S.myVotes.length,e:coinsEarned()-Math.max(0,+shopS().bonus||0),c:coinBal(),o:OUTFITS.filter(o=>!o.set&&fitOk(o)).length,a:Object.keys(albOwn()||{}).length,l:Object.keys(S.ach||{}).length};
+ /* cada 6 horas, o a los 10 minutos si algo cambió */
+ const sig=JSON.stringify(rend),age=Date.now()-(+p[0]||0);if(age<6e5||(age<216e5&&sig===p[1]))return;
+ await B.updateUser(S.me.uid,{rend});try{localStorage.setItem(key,Date.now()+'|'+sig)}catch(e){}}catch(e){console.error('rend',e)}finally{pub0=false}}
 /* reintenta hasta que carguen tus datos; luego solo publica cada 6 horas */
 setTimeout(publish,8000);setInterval(publish,2e4);
 const css=document.createElement('style');css.textContent=`
