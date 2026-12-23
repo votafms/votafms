@@ -6,7 +6,7 @@ const key=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLow
 function lista(){const m=new Map();ALB.forEach(c=>{if(!c||!c.img)return;const k=key(c.n),o=m.get(k);const p=BASE[k]&&BASE[k].y;if(!o||(String(o.y)!==p&&(String(c.y)===p||String(c.y)>String(o.y))))m.set(k,c)});
  return [...m].map(([k,c])=>({k,n:c.n,lg:c.lg,img:c.img})).sort((a,b)=>a.n.localeCompare(b.n,'es'))}
 /* MCs de tus votos (en parejas cuenta cada uno) */
-function votados(){const s=new Set();(S.myVotes||[]).forEach(v=>[v.a,v.b].forEach(n=>{if(!n)return;s.add(key(n));String(n).split(/\s*(?:\/|&|\+|,)\s*/).forEach(p=>s.add(key(p)))}));return s}
+function votados(votos=S.myVotes){const s=new Set();(votos||[]).forEach(v=>[v.a,v.b].forEach(n=>{if(!n)return;s.add(key(n));String(n).split(/\s*(?:\/|&|\+|,)\s*/).forEach(p=>s.add(key(p)))}));return s}
 function cargar(){
  if(!loaded&&window.FB&&FB.db){loaded=true;FB.fm.getDoc(FB.fm.doc(FB.db,'config','cabezones')).then(d=>{CFG=(d.exists()&&d.data().m)||{};if(S.v==='cabezones'||(S.v==='admin'&&S.admTab==='cartas'))R()}).catch(()=>{loaded=false})}
  if(S.me&&!S.myVotes&&!votesBusy){votesBusy=true;cleanMine().then(v=>{S.myVotes=v;votesBusy=false;if(S.v==='cabezones'){R();aviso()}}).catch(()=>{votesBusy=false})}
@@ -132,6 +132,19 @@ window.cbzA=(k,v)=>{adm[k]=+v;document.getElementById('cbzprev').innerHTML=prev(
 window.cbzSave=async sig=>{const k=adm.k,p={};Object.keys(DEF).forEach(x=>p[x]=adm[x]);const next=sig?vecino(1):'';try{await guardar(k,p);CFG[k]=p;admMsg='✅ Guardado';if(next&&next!==k){adm={...rasgos(next),k:next};admMsg='✅ Guardado el anterior'}}catch(e){admMsg='❌ No se pudo guardar: revisa las reglas de Firestore (config/cabezones)'}R()};
 if(typeof cartasAdminV==='function'){const a=cartasAdminV;cartasAdminV=function(){return panel()+a()}}
 /* ---- Apartado y botón junto al Álbum ---- */
+/* ---- Animación al desbloquear cabezones nuevos al votar ---- */
+function celebrar(nuevos){const n=nuevos.length,el=document.createElement('div');el.className='cbz-ov cbz-win';
+ el.innerHTML=`<div class="cbz-msg"><b>🎉 ¡Desbloqueaste ${n===1?'un nuevo cabezón':n+' nuevos cabezones'}!</b><div class="cbz-row">${nuevos.map((c,i)=>`<div class="cbz-pop" style="animation-delay:${.25+i*.35}s">${muneco(c,true,i)}</div>`).join('')}</div><button class="btn">¡Genial!</button></div>`;
+ el.querySelector('button').onclick=()=>el.remove();document.body.appendChild(el)}
+const _add=B.addVote;
+B.addVote=async function(v){let antes=null;
+ try{if(S.me)antes=votados(await B.votesOfUser(S.me.uid))}catch(e){}
+ await _add.apply(this,arguments);
+ try{if(!antes)return;const ahora=votados([v]),nuevos=lista().filter(c=>ahora.has(c.k)&&!antes.has(c.k));if(!nuevos.length)return;
+  localStorage.setItem('cbz_visto_'+S.me.uid,'1');
+  if(S.myVotes&&!S.myVotes.some(x=>x.key===v.key&&x.ts===v.ts))S.myVotes=[v,...S.myVotes];
+  const abrir=()=>setTimeout(()=>celebrar(nuevos),600);
+  if(loaded)abrir();else FB.fm.getDoc(FB.fm.doc(FB.db,'config','cabezones')).then(d=>{CFG=(d.exists()&&d.data().m)||{};loaded=true}).catch(()=>{}).then(abrir)}catch(e){console.error(e)}};
 VIEW.cabezones=cabezonesV;
 const _n=navH;navH=function(){let h=_n();if(S.v==='cabezones')h=h.replace(/ class="on"/g,' class=""').replace(/ aria-current="page"/g,'');const b=`<button class="cbz-nav ${S.v==='cabezones'?'on':''}" onclick="go('cabezones')" aria-label="Cabezones"><span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="7"/><path d="M9 22v-4a3 3 0 0 1 6 0v4M9.5 8h.01M14.5 8h.01M9.5 11.5q2.500 2 5 0"/></svg></span><span class="nl">Cabezones</span></button>`;
  const i=h.indexOf('aria-label="Álbum"'),j=i<0?-1:h.indexOf('</button>',i);return j<0?h+b:h.slice(0,j+9)+b+h.slice(j+9)};
@@ -152,7 +165,11 @@ const st=document.createElement('style');st.textContent=`
 .cbz-fig svg{display:block}
 .cbz-base{margin-top:6px;padding:5px 3px;border-radius:9px;background:linear-gradient(180deg,#fde68a,#b45309);color:#1c1003;font-size:11px;text-transform:uppercase;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.cbz-base b{font-weight:900}
 .cbz.off .cbz-fig{animation:none;filter:brightness(0);opacity:.55}.cbz.off .cbz-base{background:#333;color:#aaa}
-.cbz-ov{position:fixed;inset:0;z-index:250;background:#000c;display:grid;place-items:center;padding:24px}.cbz-msg{text-align:center;color:#fff;padding:26px;border-radius:22px;background:linear-gradient(160deg,#7c3aed,#1e1036);font-size:18px}`;
+.cbz-ov{position:fixed;inset:0;z-index:250;background:#000c;display:grid;place-items:center;padding:24px}.cbz-msg{text-align:center;color:#fff;padding:26px;border-radius:22px;background:linear-gradient(160deg,#7c3aed,#1e1036);font-size:18px}
+.cbz-win{z-index:100001;overflow:auto}.cbz-win .cbz-msg{width:100%;max-width:360px;box-sizing:border-box;border:2px solid #fde047}
+.cbz-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:18px 0}
+.cbz-pop{width:130px;animation:cbzpop .7s cubic-bezier(.2,1.6,.4,1) both}.cbz-pop .cbz{content-visibility:visible}
+@keyframes cbzpop{from{opacity:0;transform:scale(0) rotate(-25deg)}to{opacity:1;transform:none}}`;
 document.head.appendChild(st);
 
 /* ---- Tutorial: te lleva a Cabezones y explica cómo funciona (una vez por usuario) ---- */
