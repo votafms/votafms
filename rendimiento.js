@@ -11,16 +11,18 @@ async function load(){if(busy)return;busy=true;err=false;
 function rows(){
  if(err)return '<div class="card mu">No se pudo cargar. <button class="btn s" onclick="rendRetry()">Reintentar</button></div>';
  if(!list){load();return '<div class="card mu">Cargando…</div>'}
- const k=S.rendF||'t',un=F.find(f=>f[0]===k)[2];
+ const k='t',un='pts',lim=S.rendN||50;
  const all=list.filter(r=>r.x[k]>0).sort((a,b)=>b.x[k]-a.x[k]);
- const row=(r,i)=>`<div class="rd-r${i<3?' p'+i:''}${S.me&&r.u.uid===S.me.uid?' me':''}"><b class="rd-n">${['🥇','🥈','🥉'][i]||i+1}</b><span class="rd-u">${esc(r.u.u||'?')}${i<3&&k==='t'?' <em>MVP</em>':''}</span><span class="rd-p"><b>${r.x[k].toLocaleString('es')}</b> ${un}</span></div>`;
- const mine=S.me?all.findIndex(r=>r.u.uid===S.me.uid):-1;
- return `<div class="card">${all.slice(0,50).map(row).join('')||'<div class="mu">Aún no hay datos.</div>'}${mine>=50?'<div class="mu" style="text-align:center">···</div>'+row(all[mine],mine):''}</div>`}
-function view(){const k=S.rendF||'t';
- return `<h1 class="pg">Comunidad</h1>${comSeg('rend')}<div class="rd-f">${F.map(f=>`<button class="${k===f[0]?'on':''}" onclick="S.rendF='${f[0]}';R()">${f[1]}</button>`).join('')}</div>${isAdmin()?`<button class="btn s" style="margin:0 0 10px" onclick="rendAll()">🔄 Actualizar datos de todos</button>${adm?`<div class="mu" style="margin-bottom:10px">${esc(adm)}</div>`:''}`:''}${rows()}
- <div class="card rd-x"><b>¿Cómo se calcula el MVP?</b><p>Suma lo que haces en la página:</p>
- <p>🎤 Batalla votada: ${W.v}<br>🔥 Día de tu mejor racha: ${W.st}<br>🏆 Logro: ${W.l}<br>👕 Objeto o atuendo: ${W.o}<br>🎴 Carta distinta: ${W.a}<br>🪙 Cada ${W.c} monedas: 1</p>
- <p class="mu">Los datos de cada usuario se actualizan cuando entra a la página.</p></div>`}
+ if(!all.length)return '<div class="card mu">Aún no hay datos.</div>';
+ const max=all[0].x[k],me=r=>S.me&&r.u.uid===S.me.uid,num=r=>r.x[k].toLocaleString('es');
+ const av=r=>{const n=String(r.u.u||'?');let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return `<i class="rd-av" style="background:linear-gradient(135deg,hsl(${h} 75% 55%),hsl(${(h+50)%360} 70% 38%))">${esc(n[0].toUpperCase())}</i>`};
+ const pod=[1,0,2].map(p=>{const r=all[p];return r?`<div class="rd-pd p${p}${me(r)?' me':''}">${p===0?'<span class="rd-cr">👑</span>':''}${av(r)}<span class="rd-nm">${esc(r.u.u||'?')}</span><b>${num(r)}</b><small>${un}</small><div class="rd-st">${p+1}</div></div>`:'<div></div>'}).join('');
+ const row=(r,i)=>`<div class="rd-r${me(r)?' me':''}"><b class="rd-n">${i+1}</b>${av(r)}<div class="rd-u"><span class="rd-nm">${esc(r.u.u||'?')}</span><div class="rd-bar"><i style="width:${Math.max(3,r.x[k]/max*100)}%"></i></div></div><span class="rd-p"><b>${num(r)}</b><small>${un}</small></span></div>`;
+ const mine=all.findIndex(me);
+ return `<div class="rd-pod">${pod}</div>${all.slice(3,lim).map((r,i)=>row(r,i+3)).join('')}${all.length>lim?'<button class="btn s" style="display:block;margin:4px auto 10px" onclick="S.rendN=(S.rendN||50)+50;R()">Ver 50 más</button>':''}${mine>=lim?'<div class="mu" style="text-align:center">···</div>'+row(all[mine],mine):''}`}
+function view(){
+ return `<h1 class="pg">Comunidad</h1>${comSeg('rend')}${isAdmin()?`<button class="btn s" style="margin:0 0 10px" onclick="rendAll()">🔄 Actualizar datos de todos</button>${adm?`<div class="mu" style="margin-bottom:10px">${esc(adm)}</div>`:''}`:''}${isAdmin()&&list?`<div class="mu" style="margin-bottom:10px">Con votos cargados: ${list.filter(r=>r.u.rend).length} de ${list.length}</div>`:''}${rows()}
+ <div class="rd-x"><b>¿Cómo se calcula el MVP?</b><div class="rd-g">${[['🎤','Batalla votada',W.v],['🏆','Logro',W.l],['👕','Objeto o atuendo',W.o],['🔥','Día de mejor racha',W.st],['🎴','Carta distinta',W.a],['🪙',W.c+' monedas',1]].map(g=>`<div><span>${g[0]}</span><b>+${g[2]}</b><small>${g[1]}</small></div>`).join('')}</div></div>`}
 /* Solo administrador: calcula y guarda los datos de todos (una lectura por cada voto guardado) */
 let adm='';
 window.rendAll=async function(){if(!isAdmin()||S.rendBusy)return;S.rendBusy=true;adm='Leyendo votos…';R();
@@ -38,19 +40,29 @@ window.rendAll=async function(){if(!isAdmin()||S.rendBusy)return;S.rendBusy=true
  S.rendBusy=false;R()};
 window.rendRetry=()=>{err=false;list=null;R()};
 window.comSeg=function(on){return `<div class="seg cm4" style="margin:0 0 14px;overflow-x:auto">${[['tablas','📊 Tablas'],['search','🔍 Buscar'],['rend','📈 Rendimiento']].map(([k,t])=>`<button class="${on===k?'on':''}" onclick="comTab('${k}')">${t}</button>`).join('')}</div>`};
-const tab0=window.comTab;window.comTab=k=>{if(k==='rend')list=null;tab0(k)};
+const tab0=window.comTab;window.comTab=k=>{if(k==='rend'){list=null;S.rendN=50}tab0(k)};
 const v0=window.comunidadV;window.comunidadV=function(){return S.commTab==='rend'?view():v0()};
 if(typeof VIEW==='object'&&VIEW.comunidad)VIEW.comunidad=window.comunidadV;
 /* Cada usuario publica sus propios totales (como mucho cada 6 horas) */
-async function publish(){try{if(!S.me||!S.myVotes||S.ach===null||document.hidden)return;
+let pub0=false;async function publish(){if(pub0)return;pub0=true;try{if(!S.me||!S.myVotes||S.ach===null||document.hidden)return;
  const key='vf_rend_'+S.me.uid;let last=0;try{last=+localStorage.getItem(key)||0}catch(e){}if(Date.now()-last<216e5)return;
  const rend={v:S.myVotes.length,c:coinBal(),o:OUTFITS.filter(o=>!o.set&&fitOk(o)).length,a:Object.keys(albOwn()||{}).length,l:Object.keys(S.ach||{}).length};
- await B.updateUser(S.me.uid,{rend});try{localStorage.setItem(key,Date.now())}catch(e){}}catch(e){console.error('rend',e)}}
-setTimeout(publish,15000);setInterval(publish,6e5);
+ await B.updateUser(S.me.uid,{rend});try{localStorage.setItem(key,Date.now())}catch(e){}}catch(e){console.error('rend',e)}finally{pub0=false}}
+/* reintenta hasta que carguen tus datos; luego solo publica cada 6 horas */
+setTimeout(publish,8000);setInterval(publish,2e4);
 const css=document.createElement('style');css.textContent=`
-.rd-f{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.rd-f button{flex:1;white-space:nowrap;padding:8px 10px;border-radius:12px;border:1px solid rgba(128,128,128,.35);background:none;color:inherit;font-weight:800;font-size:13px}
-.rd-f button.on{background:#FACC15;border-color:#FACC15;color:#111}
-.rd-r{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid rgba(128,128,128,.2)}.rd-r.p0{background:rgba(250,204,21,.18);border-radius:12px}.rd-r.p1,.rd-r.p2{background:rgba(148,163,184,.14);border-radius:12px}.rd-r.me{outline:2px solid #38BDF8;border-radius:12px}
-.rd-n{width:28px;text-align:center}.rd-u{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.rd-u em{font-style:normal;font-size:10px;font-weight:900;background:#FACC15;color:#111;border-radius:6px;padding:1px 5px}.rd-p{font-size:12px}
-.rd-x{margin-top:12px;font-size:13px}.rd-x p{margin:8px 0 0;line-height:1.7}`;document.head.appendChild(css);
+.rd-f{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px}
+.rd-f button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px;border-radius:16px;border:1px solid rgba(128,128,128,.28);background:rgba(128,128,128,.1);color:inherit;font-weight:800;font-size:12px}.rd-f span{font-size:21px}
+.rd-f button.on{background:linear-gradient(160deg,#FDE68A,#F59E0B);border-color:transparent;color:#1F1300;box-shadow:0 5px 16px rgba(245,158,11,.4)}
+.rd-pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;padding:20px 10px 0;margin-bottom:14px;border-radius:24px;background:radial-gradient(circle at 50% 0,#4C1D95,#111827 75%);color:#fff;overflow:hidden}
+.rd-pd{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;--m:#CBD5E1}.rd-pd.p0{--m:#FACC15}.rd-pd.p2{--m:#F59E6B}
+.rd-av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;font-size:17px}
+.rd-pd .rd-av{width:54px;height:54px;font-size:22px;border:3px solid var(--m);box-shadow:0 0 16px var(--m)}.rd-pd.p0 .rd-av{width:68px;height:68px;font-size:28px}
+.rd-cr{font-size:24px;margin-bottom:-8px;z-index:1}.rd-nm{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800;font-size:13px}
+.rd-pd b{font-size:18px;color:var(--m)}.rd-pd small{font-size:10px;opacity:.7}.rd-pd.me .rd-nm{color:#38BDF8}
+.rd-st{width:100%;margin-top:6px;height:38px;border-radius:12px 12px 0 0;display:grid;place-items:center;font-size:22px;font-weight:900;color:#1F2937;background:linear-gradient(var(--m),rgba(255,255,255,.25))}.rd-pd.p0 .rd-st{height:64px}.rd-pd.p2 .rd-st{height:26px}
+.rd-r{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:7px;border-radius:18px;background:rgba(128,128,128,.12);border:1px solid rgba(128,128,128,.2)}.rd-r.me{border:2px solid #38BDF8;background:rgba(56,189,248,.14)}
+.rd-n{width:24px;text-align:center;opacity:.65}.rd-u{flex:1;min-width:0}.rd-bar{height:5px;border-radius:5px;background:rgba(128,128,128,.25);margin-top:6px;overflow:hidden}.rd-bar i{display:block;height:100%;background:linear-gradient(90deg,#A855F7,#F59E0B)}
+.rd-p{text-align:right;min-width:52px}.rd-p b{display:block;font-size:15px}.rd-p small{display:block;font-size:10px;opacity:.65}
+.rd-x{margin-top:18px}.rd-g{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}.rd-g div{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 4px;border-radius:16px;background:rgba(128,128,128,.12)}.rd-g span{font-size:20px}.rd-g small{font-size:10.5px;opacity:.7}`;document.head.appendChild(css);
 })();
