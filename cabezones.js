@@ -12,14 +12,14 @@ function cargar(){
  if(S.me&&!S.myVotes&&!votesBusy){votesBusy=true;cleanMine().then(v=>{S.myVotes=v;votesBusy=false;if(S.v==='cabezones'){R();aviso()}}).catch(()=>{votesBusy=false})}
  else if(S.me&&S.myVotes)setTimeout(aviso,0)}
 /* Un solo aviso con los que ya tienes */
-function aviso(){try{const k='cbz_visto_'+S.me.uid;if(localStorage.getItem(k))return;const v=votados(),n=lista().filter(c=>v.has(c.k)).length;if(!n)return;localStorage.setItem(k,'1');
+function aviso(){try{if(window.cbzTouring)return;const k='cbz_visto_'+S.me.uid;if(localStorage.getItem(k))return;const v=votados(),n=lista().filter(c=>v.has(c.k)).length;if(!n)return;localStorage.setItem(k,'1');
  const el=document.createElement('div');el.className='cbz-ov';el.innerHTML=`<div class="cbz-msg"><b>🎉 ¡Tienes ${n} cabezón${n===1?'':'es'}!</b><p>Se desbloquearon con las batallas que ya votaste.</p><button class="btn">Ver mi colección</button></div>`;el.onclick=()=>el.remove();document.body.appendChild(el)}catch(e){}}
 /* Muñeco dibujado: cada rasgo se elige en el panel */
-const DEF={s:0,h:0,hc:1,b:0,r:0,c:0,m:0,gc:0,x:0};
+const DEF={s:0,h:0,hc:1,b:0,r:0,c:0,m:0,gc:0,x:0,f:0};
 const SKIN=['#f4c6a1','#fbdcc4','#d9a074','#b07650','#7a4d33'];
 const HC=['#1d1613','#6b4224','#a9713d','#e3bd63','#b5462c','#d9d9d9','#efe6c8','#f2b8a8'];
 const ROPA=['#232228','#e8e8ea','#b91c1c','#1d4ed8','#15803d','#6d28d9','#b45309','#facc15','#9ca3af'];
-const OPT={s:['Piel',['Clara','Muy clara','Morena','Tostada','Oscura']],h:['Peinado',['Corto en punta','Rapado','Rizado','Largo','Gorra','Calvo','Gorro','Degradado','Rizos largos','Recogido']],hc:['Color de pelo',['Negro','Castaño','Castaño claro','Rubio','Pelirrojo','Canoso','Platino','Rubio rosado']],b:['Barba',['Sin barba','Perilla','Barba completa','Bigote']],r:['Accesorio',['Ninguno','Cadena','Gafas','Gafas y cadena','Gafas de sol','Gafas de sol y cadena']],c:['Ropa',['Negra','Blanca','Roja','Azul','Verde','Morada','Naranja','Amarilla','Gris']],gc:['Color de gorra',['Como la ropa','Negra','Blanca','Roja','Azul','Verde','Morada','Naranja','Amarilla','Gris']],x:['Seña propia',['Ninguna','Máscara','Bandera','Medalla','Franja en la ropa','Pañuelo','Tatuajes','Trofeo','Tapabocas']],m:['Mueca',['Media sonrisa','Sonrisa abierta','Serio','Sorprendido']]};
+const OPT={f:['Diseño',['Masculino','Femenino']],s:['Piel',['Clara','Muy clara','Morena','Tostada','Oscura']],h:['Peinado',['Corto en punta','Rapado','Rizado','Largo','Gorra','Calvo','Gorro','Degradado','Rizos largos','Recogido']],hc:['Color de pelo',['Negro','Castaño','Castaño claro','Rubio','Pelirrojo','Canoso','Platino','Rubio rosado']],b:['Barba',['Sin barba','Perilla','Barba completa','Bigote']],r:['Accesorio',['Ninguno','Cadena','Gafas','Gafas y cadena','Gafas de sol','Gafas de sol y cadena']],c:['Ropa',['Negra','Blanca','Roja','Azul','Verde','Morada','Naranja','Amarilla','Gris']],gc:['Color de gorra',['Como la ropa','Negra','Blanca','Roja','Azul','Verde','Morada','Naranja','Amarilla','Gris']],x:['Seña propia',['Ninguna','Máscara','Bandera','Medalla','Franja en la ropa','Pañuelo','Tatuajes','Trofeo','Tapabocas']],m:['Mueca',['Media sonrisa','Sonrisa abierta','Serio','Sorprendido']]};
 const BASE={
 gazir:{y:'2021-2022',hc:0,h:7,x:2},bnet:{y:'2020',h:7,hc:2,b:1,r:1,x:7},chuty:{y:'2024',h:7,hc:1,b:2,c:0,x:7},
 aczino:{y:'2019',s:2,h:4,gc:2,c:1,x:4},wos:{y:'2018',h:7,hc:2,m:1},toylokazo:{y:'2021-2022',c:8,x:1},
@@ -29,13 +29,13 @@ nitro:{y:'2021-2022',s:2,h:7,hc:0,b:1,m:2},loboestepario:{y:'2023',s:2,h:9,hc:1,
 replik:{y:'2018',h:1,hc:1,c:1,m:1},stuart:{y:'2020',h:7,hc:6,x:7,m:2},dani:{y:'2018',h:7,hc:7,c:7},
 walls:{y:'2018',h:4,gc:1,hc:1,m:1},trueno:{y:'2019',h:2,hc:0,x:3},ricto:{y:'2020',s:2,h:6,gc:9,hc:0,b:2,c:1,m:1},
 rapder:{y:'2020',s:2,h:7,b:1,c:8,x:7},larrix:{y:'2023',h:7,hc:1,c:1,x:7},letra:{y:'2023',s:2,h:4,gc:1,c:0,x:7},skill:{y:'2023',s:2,h:2,hc:0,c:0,m:1},sweetpain:{y:'2020',s:2,h:7,hc:0,b:2,c:0,x:4},
-marithea:{y:'2023',s:4,h:6,gc:1,c:3,m:1},nekroos:{y:'2021-2022',s:2,h:7,hc:0,c:8,m:1},mnak:{y:'2021-2022',s:2,h:6,gc:1,b:2,r:1,c:7},cacha:{y:'2023',s:2,h:0,hc:7,r:1,c:0,x:6},mp:{y:'2023',s:2,h:4,gc:1,c:0,x:4},
+marithea:{y:'2023',f:1,s:4,h:8,hc:0,c:5,m:1},nekroos:{y:'2021-2022',s:2,h:7,hc:0,c:8,m:1},mnak:{y:'2021-2022',s:2,h:6,gc:1,b:2,r:1,c:7},cacha:{y:'2023',s:2,h:0,hc:7,r:1,c:0,x:6},mp:{y:'2023',s:2,h:4,gc:1,c:0,x:4},
 dybbuk:{y:'2024',h:7,hc:1,b:2,c:0,x:6},skiper:{y:'2021-2022',s:2,h:7,hc:0,c:5,m:3},chang:{y:'2023',s:2,h:3,hc:0,r:3,c:1,x:4},mks:{y:'2019',h:7,hc:0,r:1,c:1,m:1},jonybeltran:{y:'2023',s:2,h:1,hc:0,b:1,c:0,x:6},
 zasko:{y:'2019',h:4,gc:1,hc:1,b:2,r:1,c:1,x:3},skone:{y:'2017',s:1,h:0,hc:4,c:2,m:2},filosofo:{y:'2021-2022',s:2,h:6,gc:2,hc:3,b:1,c:1,x:6},lokillo:{y:'2021-2022',s:2,h:7,hc:0,b:2,c:7},vijaykesh:{y:'2021-2022',h:3,hc:0,c:3,m:1},
 acertijo:{y:'2019',h:7,hc:1,c:3,x:7},rc:{y:'2020',s:2,h:7,hc:0,r:2,c:0,m:1},metalinguistica:{y:'2023',s:2,h:2,hc:0,c:1,x:4},pepegrillo:{y:'2020',s:3,h:6,gc:2,b:2,r:5,c:1},reverse:{y:'2023',s:2,h:2,hc:0,c:3,x:4},
 basek:{y:'2021-2022',s:2,h:4,gc:1,hc:0,b:2,c:1,m:2},sub:{y:'2019',h:0,hc:2,r:1,c:5,x:6},drose:{y:'2019',s:2,h:7,hc:0,c:0,m:2},klan:{y:'2020',s:2,h:4,gc:1,b:1,r:1,c:0,x:5},dtoke:{y:'2023',h:4,gc:2,hc:1,b:2,c:1,x:6},
 joqqer:{y:'2021-2022',s:2,h:4,gc:6,hc:0,b:2,c:0,m:2},blon:{y:'2018',s:2,h:2,hc:1,b:1,c:1},nacho:{y:'2020',s:2,h:7,hc:0,c:0},stick:{y:'2020',s:2,h:1,b:2,c:6,x:4},jessepungaz:{y:'2023',h:8,hc:0,r:5,c:1},
-anubis:{y:'2023',h:4,gc:1,c:0,m:1},kian:{y:'2021-2022',s:2,h:7,hc:0,c:1,m:1},jota:{y:'2020',s:2,h:6,gc:2,b:1,c:1,x:4},rodamiento:{y:'2023',s:3,h:2,hc:0,r:2,c:2},sarasocas:{y:'2021-2022',h:3,hc:1,c:0,m:1},
+anubis:{y:'2023',h:4,gc:1,c:0,m:1},kian:{y:'2021-2022',s:2,h:7,hc:0,c:1,m:1},jota:{y:'2020',s:2,h:6,gc:2,b:1,c:1,x:4},rodamiento:{y:'2023',s:3,h:2,hc:0,r:2,c:2},sarasocas:{y:'2021-2022',f:1,h:3,hc:1,c:2,m:1},
 alek:{y:'2024',s:3,h:2,hc:0,c:0},dominic:{y:'2023',s:2,h:6,gc:2,c:4,m:3},errece:{y:'2017',h:4,gc:1,b:1,c:0},kaiser:{y:'2019',s:2,h:1,b:1,c:7,x:4},ctz:{y:'2023',h:0,hc:0,c:0,m:1},
 carpediem:{y:'2021-2022',h:4,gc:4,c:1,x:7},puppy:{y:'2023',s:4,h:1,c:1,m:2},dante:{y:'2021-2022',s:2,h:4,gc:4,b:2,c:7},arkano:{y:'2017',h:7,hc:2,c:8,m:1},tata:{y:'2021-2022',h:6,gc:4,hc:0,b:2,c:0,x:6},
 exodolirical:{y:'2023',s:3,h:2,hc:0,c:3,x:4},blackcode:{y:'2023',s:2,h:6,gc:2,b:1,r:1,c:2,x:4},invert:{y:'2017',h:4,gc:3,r:1,c:0,m:1},bta:{y:'2019',h:7,hc:3,c:6,x:4},jackadrenalina:{y:'2019',h:7,hc:0,c:0,m:2},
@@ -52,7 +52,7 @@ bone:{y:'2020',s:2,h:7,hc:0,b:1,c:0,x:6},choque:{y:'2020',s:2,h:4,gc:1,r:1,c:0},
 switch:{y:'2023',s:2,h:7,hc:1,c:1},satim:{y:'2023',s:2,h:6,gc:1,c:0,m:1},nasho:{y:'2023',s:2,h:7,hc:0,c:1,x:6},jairwong:{y:'2023',s:3,h:7,hc:0,r:1,c:1},gavyria:{y:'2021-2022',s:2,h:2,hc:0,r:2,c:2},
 nko:{y:'2021-2022',s:2,h:9,hc:0,b:2,r:1,c:0},rbn:{y:'2023',s:2,h:4,gc:2,c:5,x:6},jesuslc:{y:'2023',h:7,hc:1,b:2,m:2,c:0},michu:{y:'2024',h:7,hc:1,b:1,c:0,x:4},lobolopez:{y:'2023',s:2,h:4,gc:1,r:2,c:0,m:2},
 ghost:{y:'2021-2022',s:2,h:4,gc:2,c:0,m:2},pieropistas:{y:'2023',s:2,h:4,gc:2,r:4,c:2},racso:{y:'2023',h:4,gc:3,r:1,c:5}};
-const rasgos=k=>({...DEF,...BASE[k],...CFG[k]});
+const rasgos=k=>{const b=BASE[k],c=CFG[k];return{...DEF,...b,...(b&&b.f&&c&&c.f==null?{}:c)}};
 function svg(t){const sk=SKIN[t.s]||SKIN[0],hc=HC[t.hc]||HC[0],rp=ROPA[t.c]||ROPA[0],gc=ROPA[t.gc-1]||rp,K='stroke="#1c1411" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"',ln=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
  const pelo=[`<path d="M45 82C40 32 68 18 86 17Q104 2 128 15C158 20 161 52 155 82L144 55L132 47L122 58L111 45L99 60L86 45L73 56L66 45Q53 58 45 82Z"/>`,
   `<path d="M46 74C44 8 156 8 154 74Q140 38 100 38T46 74Z" opacity=".85"/>`,
@@ -75,14 +75,21 @@ function svg(t){const sk=SKIN[t.s]||SKIN[0],hc=HC[t.hc]||HC[0],rp=ROPA[t.c]||ROP
  6:ln('M64 190l8 6M63 202l9 3M130 192l8-5M129 204l9-2M88 146l6 8M112 146l-6 8','#2f5d62',3.5),
  7:`<path d="M134 176H184Q182 210 165 214V232H176V242H142V232H153V214Q136 210 134 176Z" fill="#d8dee6" ${K}/><circle cx="134" cy="219" r="9" fill="${sk}" ${K}/>`,
  8:`<path d="M66 112Q100 100 134 112L128 142Q100 154 72 142Z" fill="#111" ${K}/>${ln('M66 112L48 96M134 112L152 96','#111',3)}`})[t.x]||'';
+ const F=+t.f===1;
+ const melena=F&&(t.h==3||t.h==8)?`<path d="M48 60C20 90 40 130 26 190Q48 210 74 192L100 150L126 192Q152 210 174 190C160 130 180 90 152 60Z" fill="${hc}" ${K}/>`:'';
+ const cara=F?'M49 62C49 24 151 24 151 62V98C150 126 122 150 100 152C78 150 50 126 49 98Z':'M47 62C47 24 153 24 153 62V100C153 135 128 150 100 152C72 150 47 135 47 100Z';
+ const cejas=F?ln('M65 74Q76 66 88 72',hc,3.5)+ln('M112 72Q124 66 135 74',hc,3.5):ln('M66 75Q76 69 87 74',hc,6)+ln('M113 74Q124 69 134 75',hc,6);
+ const fem=F?ln('M68 86L59 80M70 82L65 74M132 86L141 80M130 82L135 74','#1c1411',3.5)+`<g fill="#f43f5e" opacity=".35"><ellipse cx="65" cy="110" rx="11" ry="7"/><ellipse cx="135" cy="110" rx="11" ry="7"/></g><path d="M86 125Q93 118 100 123Q107 118 114 125Q100 140 86 125Z" fill="#d6336c" ${K}/>`:'';
+ const aros=F?'<g fill="none" stroke="#f2c14e" stroke-width="4"><circle cx="43" cy="115" r="9"/><circle cx="157" cy="115" r="9"/></g>':'';
  return `<svg viewBox="0 0 200 290" width="100%" aria-hidden="true"><ellipse cx="100" cy="279" rx="62" ry="9" fill="#0006"/>
  ${t.x==2?`<path d="M74 160Q30 190 26 262Q100 244 174 262Q170 190 126 160Z" fill="#38bdf8" ${K}/>${ln('M46 214H74M126 214H158M48 186V246','#fde047',7)}`:''}
+ ${melena}
  <path d="M76 222H124L121 264H104L100 232L96 264H79Z" fill="#19181e" ${K}/><path d="M79 262H97V276Q97 280 92 280H68Q66 266 79 262ZM103 262H121Q134 266 132 280H108Q103 280 103 276Z" fill="#34333b" ${K}/>
- <path d="M80 156Q100 148 120 156L126 172L130 224H70L74 172Z" fill="${rp}" ${K}/><path d="M80 157Q63 164 60 212H73L81 176ZM120 157Q137 164 140 212H127L119 176Z" fill="${rp}" ${K}/>
+ <path d="${F?'M80 156Q100 148 120 156L126 172Q108 194 132 226H68Q92 194 74 172Z':'M80 156Q100 148 120 156L126 172L130 224H70L74 172Z'}" fill="${rp}" ${K}/><path d="M80 157Q63 164 60 212H73L81 176ZM120 157Q137 164 140 212H127L119 176Z" fill="${rp}" ${K}/>
  <circle cx="66" cy="219" r="9" fill="${sk}" ${K}/><circle cx="134" cy="219" r="9" fill="${sk}" ${K}/><path d="M87 144H113V160H87Z" fill="${rp}" ${K}/>${cadena}
- <circle cx="46" cy="94" r="13" fill="${sk}" ${K}/><circle cx="154" cy="94" r="13" fill="${sk}" ${K}/><path d="M47 62C47 24 153 24 153 62V100C153 135 128 150 100 152C72 150 47 135 47 100Z" fill="${sk}" ${K}/>
- ${ln('M66 75Q76 69 87 74',hc,6)+ln('M113 74Q124 69 134 75',hc,6)}<g fill="#1c1411"><ellipse cx="76" cy="91" rx="8" ry="10"/><ellipse cx="124" cy="91" rx="8" ry="10"/></g><g fill="#fff"><circle cx="79" cy="87" r="3.2"/><circle cx="127" cy="87" r="3.2"/></g>
- ${ln('M99 98Q94 112 103 112','#0004',3.5)}${barba}${boca}<g fill="${hc}" ${K}>${pelo}</g>${gafas}${extra}</svg>`}
+ <circle cx="46" cy="94" r="13" fill="${sk}" ${K}/><circle cx="154" cy="94" r="13" fill="${sk}" ${K}/><path d="${cara}" fill="${sk}" ${K}/>
+ ${cejas}<g fill="#1c1411"><ellipse cx="76" cy="91" rx="8" ry="10"/><ellipse cx="124" cy="91" rx="8" ry="10"/></g><g fill="#fff"><circle cx="79" cy="87" r="3.2"/><circle cx="127" cy="87" r="3.2"/></g>
+ ${ln('M99 98Q94 112 103 112','#0004',3.5)}${F?'':barba+boca}${fem}<g fill="${hc}" ${K}>${pelo}</g>${aros}${gafas}${extra}</svg>`}
 function muneco(c,on,i,f){const l=L.find(x=>x.i===c.lg)||{c:'#e53935',c2:'#b71c1c'};
  return `<div class="cbz${on?'':' off'}" style="--c1:${l.c};--c2:${l.c2};--d:${-(i%9)*.31}s"><div class="cbz-fig">${svg(f||rasgos(c.k))}</div>${on?'':'<span class="cbz-q">?</span>'}<div class="cbz-base"><b>${esc(c.n)}</b></div></div>`}
 function grid(){const v=votados(),k=key(q);const l=lista().filter(c=>(!k||c.k.includes(k))&&(filtro==='all'||(filtro==='si')===v.has(c.k)));
@@ -91,7 +98,7 @@ function cabezonesV(){
  if(!S.me)return `<div class="hero"><span class="kicker">Cabezones</span><h1>Tu vitrina de MCs</h1><p>Crea una cuenta y vota batallas para coleccionarlos.</p></div>`;
  cargar();const all=lista(),v=votados(),n=all.filter(c=>v.has(c.k)).length,pc=all.length?Math.round(n*100/all.length):0;
  const chip=(k,t)=>`<button class="${filtro===k?'on':''}" onclick="cbzF('${k}')">${t}</button>`;
- return `<div class="cbz-hero"><h1>CABEZONES</h1><p>Vota una batalla de un MC y es tuyo.</p><b>${n}<small>/${all.length}</small></b><div class="cbz-bar"><i style="width:${pc}%"></i></div></div>
+ return `<div class="cbz-hero"><h1>CABEZONES</h1><p>Vota una batalla de un MC y es tuyo.</p><button class="cbz-help" onclick="cbzTour()">¿Cómo funciona?</button><br><b>${n}<small>/${all.length}</small></b><div class="cbz-bar"><i style="width:${pc}%"></i></div></div>
  <div class="alch">${chip('all','Todos')}${chip('si','Los míos')}${chip('no','Me faltan')}</div>
  <input class="alq" placeholder="Buscar MC…" value="${esc(q)}" oninput="cbzQ(this.value)">
  <div class="cbz-grid" id="cbzgrid">${S.myVotes?grid():'<p class="mu">Cargando tus votos…</p>'}</div>`}
@@ -108,9 +115,14 @@ window.cbzSave=async()=>{const p={};Object.keys(DEF).forEach(k=>p[k]=adm[k]);try
 if(typeof cartasAdminV==='function'){const a=cartasAdminV;cartasAdminV=function(){return panel()+a()}}
 /* ---- Apartado y botón junto al Álbum ---- */
 VIEW.cabezones=cabezonesV;
-const _n=navH;navH=function(){let h=_n();if(S.v==='cabezones')h=h.replace(/ class="on"/g,' class=""').replace(/ aria-current="page"/g,'');const b=`<button class="${S.v==='cabezones'?'on':''}" onclick="go('cabezones')" aria-label="Cabezones"><span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="7"/><path d="M9 22v-4a3 3 0 0 1 6 0v4M9.5 8h.01M14.5 8h.01M9.5 11.5q2.500 2 5 0"/></svg></span><span>Cabezones</span></button>`;
+const _n=navH;navH=function(){let h=_n();if(S.v==='cabezones')h=h.replace(/ class="on"/g,' class=""').replace(/ aria-current="page"/g,'');const b=`<button class="cbz-nav ${S.v==='cabezones'?'on':''}" onclick="go('cabezones')" aria-label="Cabezones"><span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="7"/><path d="M9 22v-4a3 3 0 0 1 6 0v4M9.5 8h.01M14.5 8h.01M9.5 11.5q2.500 2 5 0"/></svg></span><span class="nl">Cabezones</span></button>`;
  const i=h.indexOf('aria-label="Álbum"'),j=i<0?-1:h.indexOf('</button>',i);return j<0?h+b:h.slice(0,j+9)+b+h.slice(j+9)};
 const st=document.createElement('style');st.textContent=`
+@media (max-width:1099px){.nav{overflow:visible!important}.nav button.cbz-nav{position:absolute!important;right:4px;bottom:calc(100% + 12px);flex:none!important;width:auto!important;max-width:none!important;height:46px!important;padding:0 16px 0 12px!important;display:flex!important;flex-direction:row!important;gap:7px!important;border-radius:999px!important;border:2px solid #fde047!important;background:linear-gradient(135deg,#7c3aed,#3b1678)!important;color:#fff!important;box-shadow:0 6px 18px #0008!important}.nav button.cbz-nav .ni{width:22px!important;height:22px!important;background:none!important;box-shadow:none!important;color:#fde047!important}.nav button.cbz-nav .nl{display:inline!important;font:800 13px/1 system-ui,sans-serif!important;color:#fff!important}#app{padding-bottom:150px}}
+.cbz-help{margin:0 0 6px;padding:6px 14px;border-radius:99px;border:1px solid #fff6;background:#0004;color:#fff;font:700 12px system-ui;cursor:pointer}
+#cbztut{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:100000;max-width:420px;margin:auto;padding:16px;border-radius:18px;background:#1e1036;color:#fff;border:2px solid #fde047;box-shadow:0 10px 40px #000}#cbztut p{margin:8px 0 12px;font-size:14px;line-height:1.45}#cbztut button{width:100%;padding:12px;border:0;border-radius:12px;background:#fde047;color:#1c1003;font:800 15px system-ui;cursor:pointer}#cbztut .sk{background:none;color:#cbbcf0;font-size:12px;padding:8px 0 0}
+.cbz-hl{outline:4px solid #fde047!important;outline-offset:3px}
+
 .cbz-hero{text-align:center;padding:18px 14px;border-radius:22px;margin-bottom:12px;color:#fff;background:radial-gradient(circle at 50% 0,#7c3aed,#1e1036 65%,#0b0714);box-shadow:0 0 30px rgba(124,58,237,.45)}
 .cbz-hero h1{margin:0;font:900 34px/1 Impact,sans-serif;letter-spacing:.08em;color:#fde047;text-shadow:0 3px 0 #92400e,0 0 22px #f59e0b}.cbz-hero p{margin:6px 0;opacity:.85}.cbz-hero b{font-size:30px}.cbz-hero small{font-size:15px;opacity:.7}
 .cbz-bar{height:10px;border-radius:9px;background:#0007;overflow:hidden;margin-top:6px}.cbz-bar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#fde047,#f472b6)}
@@ -124,4 +136,27 @@ const st=document.createElement('style');st.textContent=`
 .cbz.off .cbz-fig{animation:none;filter:brightness(0);opacity:.55}.cbz.off .cbz-base{background:#333;color:#aaa}
 .cbz-ov{position:fixed;inset:0;z-index:250;background:#000c;display:grid;place-items:center;padding:24px}.cbz-msg{text-align:center;color:#fff;padding:26px;border-radius:22px;background:linear-gradient(160deg,#7c3aed,#1e1036);font-size:18px}`;
 document.head.appendChild(st);
+
+/* ---- Tutorial: te lleva a Cabezones y explica cómo funciona (una vez por usuario) ---- */
+(function(){const K=()=>'cbzTut1_'+(S.me?S.me.uid:'');let st=-1,box=null,seen=0;
+const T=[['🗿 Nuevo: Cabezones','Cada MC ahora tiene su muñeco para coleccionar. Toca el botón morado «Cabezones», o el de aquí abajo.','Llévame'],
+['🏆 Tu vitrina','Aquí están todos los MCs. El contador de arriba te dice cuántos tienes. Las siluetas negras con «?» te faltan.','Siguiente'],
+['🔓 Cómo se consiguen','Vota una batalla de un MC y su cabezón es tuyo. Es gratis. En parejas, te llevas los dos.','Siguiente'],
+['🔎 Encuéntralos','Usa «Los míos» o «Me faltan», o busca un MC por su nombre.','¡Entendido!']];
+const clear=()=>{if(box)box.remove();box=null;document.querySelectorAll('.cbz-hl').forEach(x=>x.classList.remove('cbz-hl'))};
+function end(){st=-1;window.cbzTouring=false;clear();try{localStorage.setItem(K(),'1')}catch(e){}}
+function show(){clear();const t=T[st];box=document.createElement('div');box.id='cbztut';box.setAttribute('role','dialog');
+ box.innerHTML=`<b>${t[0]}</b><p>${t[1]}</p><button data-n>${t[2]}</button>${st<3?'<button data-s class="sk">Saltar</button>':''}`;
+ box.onclick=e=>{if(e.target.closest('[data-s]'))return end();if(!e.target.closest('[data-n]'))return;if(st===0)go('cabezones');else if(st===3)end();else{st++;show()}};
+ document.body.appendChild(box);const h=document.querySelector(['.cbz-nav','.cbz-hero','.cbz-grid','.alch'][st]);if(h){h.classList.add('cbz-hl');if(st)h.scrollIntoView({behavior:'smooth',block:st===2?'start':'center'})}}
+window.cbzTour=()=>{st=1;window.cbzTouring=true;show()};
+const _g=go;go=function(v){_g.apply(this,arguments);if(st===0&&S.v==='cabezones'){st=1;setTimeout(show,350)}};
+/* Espera a que no haya otro tutorial ni ventana abierta */
+setInterval(()=>{if(!S.me){seen=0;if(box){clear();st=-1;window.cbzTouring=false}return}
+ const busy=['msgov','lgov','alov','tutbox','clbox','clforce','cldup'].some(i=>document.getElementById(i))||document.querySelector('.cbz-ov');
+ if(box){box.style.display=busy||(st>0&&S.v!=='cabezones')?'none':'';const h=st===0&&document.querySelector('.cbz-nav');if(h)h.classList.add('cbz-hl');return}
+ if(!S._lgSeen||busy||S.v!=='home'){seen=0;return}if(!seen){seen=Date.now();return}
+ let done=1;try{done=localStorage.getItem(K())}catch(e){}
+ if(st<0&&!done&&Date.now()-seen>4000){st=0;window.cbzTouring=true;show()}},1000);
+})();
 })();
