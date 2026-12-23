@@ -41,7 +41,7 @@ window.streakH=function(){
  if(tab==='ropa')body=stkFitH(n);
  else if(tab==='llama')body=`<div class="card">${stkTiersH(n)}</div>`;
  else body=`<div class="card">${EV.map((x,k)=>`<div class="masc-ev${k===i?' on':''}${k>i?' lk':''}"><i>${k>i?'🔒':x.ic}</i><b>${x.n}</b><span>${k===i?'Actual':k<i?'✓':x.d+' días'}</span></div>`).join('')}</div>
-  ${stkShowH()}<div class="card stk-sw"><div style="flex:1"><b>Mensajes de la mascota</b></div><button class="sw${LS.get('vf_masc_off')?'':' on'}" role="switch" aria-label="Mensajes de la mascota" onclick="mascMsgToggle()"><i></i></button></div>`;
+  ${stkShowH()}<div class="card stk-sw"><div style="flex:1"><b>Mensajes de la mascota</b></div><button class="sw${LS.get('vf_masc_off')?'':' on'}" role="switch" aria-label="Mensajes de la mascota" onclick="mascMsgToggle()"><i></i></button></div><div class="card stk-sw"><div style="flex:1"><b>Voz de la mascota</b></div><button class="sw${LS.get('vf_masc_mute')?'':' on'}" role="switch" aria-label="Voz de la mascota" onclick="mascVoiceToggle()"><i></i></button></div>`;
  return `<div class="masc" style="--f1:${f[0]};--f2:${f[1]}">
   <div class="card masc-top"><div class="masc-say">${m.t}</div><div class="masc-stage" onclick="stkHop(this)">${stkSvg(n,n>0,S.me.fit)}</div>
   <div class="masc-row"><span>🔥 <b>${n}</b> ${n===1?'día':'días'}</span><span>${m.e} ${m.n}</span><span>Mejor: ${st.best||n}</span></div>
@@ -51,13 +51,26 @@ window.mascMsgToggle=()=>{LS.set('vf_masc_off',LS.get('vf_masc_off')?'':'1');R()
 
 /* ---------- Mensajes según lo que haces ---------- */
 const MSG={
- apuestas:'Apuesta con cabeza, ¿eh? 🎲',search:'¿A quién buscamos?',luck:'¡Que caiga algo bueno! 🍀',libre:'Batalla libre, reglas claras.',res:'A ver cómo quedó… 🥁',user:'¿Cotilleando perfiles? 🤭',home:'¡Volviste! ¿Qué votamos hoy?',lg:'A ver esa tabla… 👀',vote:'¡Tiempo! Puntúa sin miedo.',perfil:'Te ves bien por aquí.',album:'¿Nos falta alguna carta?',baul:'¡Cuántas cosas guardadas!',tienda:'Mira, mira… ¿me compras algo?',clanes:'¡El clan unido!',duos:'Dos cabezas riman mejor.',duel:'¡Duelo! Que se note tu criterio.',comunidad:'A saludar a la gente.',pase:'¿Cuánto falta para el próximo premio?',
- saveVote:'¡Voto guardado! Buen oído.',shopBuy:'¡Compra nueva! Gracias por el detalle.',shopEq:'Ese estilo nos queda.',stkToggleFit:'¿Qué tal me queda? 😎',setDiseno:'Planilla nueva, mismo flow.',setPl:'Cambiaste de planilla. ¡Me gusta!',msClaim:'¡Misión cumplida! 💰',lgClaim:'Recompensa del día cobrada 🎁',openChat:'Salúdalo de mi parte.',openAuth:'Entra y no te pierdas nada.',
- fit:'Modo pasarela activado 🕺',llama:'Mi llama crece contigo 🔥',evo:'¡Algún día seré Leyenda!',largo:'Llevas un buen rato. ¡Toma agua!',vuelta:'¡Te estaba esperando!',noche:'Es tarde… una batalla más y a dormir.',tres:'¡Tercer voto de hoy! Imparable.',otro:'Aquí sigo contigo.'};
-let last=0,timer;
-function say(k){try{if(!S.me||!MSG[k]||LS.get('vf_masc_off')||Date.now()-last<20000)return;last=Date.now();
- let el=document.getElementById('mascPop');if(!el){el=document.createElement('button');el.id='mascPop';el.onclick=()=>el.classList.remove('on');document.body.appendChild(el)}
- el.textContent=mood().e+' '+MSG[k];el.classList.add('on');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('on'),3500)}catch(e){}}
+ home:'¡Holaaa! ¿Qué votamos hoy?',lg:'¡Uy, mira esa tabla!',vote:'',perfil:'¡Guau, qué perfil tan pro!',user:'¡Ojito! ¿A quién espiamos?',search:'¡Yo te ayudo a buscar!',comunidad:'¡Cuánta gente! ¡Hola a todos!',album:'¡Cartaaas! ¿Cuál nos falta?',baul:'¡Mi cofre de tesoros!',tienda:'¿Me compras algo? ¡Porfiii!',clanes:'¡Equipo, equipo, equipo!',duos:'¡Tú y yo somos el mejor dúo!',pase:'¡Quiero el siguiente premio!',apuestas:'¡Uy, con cuidadito con las monedas!',luck:'¡Que salga el bueno, que salga!',res:'¡A ver quién ganó!',otro:'¡Aquí estoy contigo!',
+ saveVote:'¡Bieeen! ¡Voto guardado!',tres:'¡Tres votos! ¡Eres una máquina!',shopBuy:'¡Síii, cosas nuevas! ¡Gracias!',shopEq:'¡Qué estilazo!',stkToggleFit:'¿Me queda bien? ¡Dime que sí!',setDiseno:'¡Planilla nueva, qué bonita!',setPl:'¡Cambiaste de planilla!',msClaim:'¡Misión cumplida, jefe!',lgClaim:'¡Regalito del día! ¡Yupi!',openChat:'¡Dile que le mando saludos!',openAuth:'¡Entra, que te espero!',
+ fit:'¡Hora del desfile!',llama:'¡Mira cómo brilla mi llama!',evo:'¡Un día seré leyenda, ya verás!',largo:'¡Oye, toma agüita!',vuelta:'¡Volviste! ¡Te extrañé!',noche:'Es muy tarde… ¡qué sueño!'};
+/* En pantallas de votación (o con un video abierto) no habla ni aparece */
+const voting=()=>['vote','libre','duel','mle'].includes(S.v)||!!document.querySelector('iframe[src*="youtu"]');
+let last=0,timer,ac;
+const synth=window.speechSynthesis;
+function chirp(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const t=ac.currentTime;
+ [880,1175,1568].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),at=t+i*.08;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.12,at+.02);g.gain.exponentialRampToValueAtTime(.0001,at+.12);o.connect(g);g.connect(ac.destination);o.start(at);o.stop(at+.13)})}catch(e){}}
+function speak(t){try{if(!synth||LS.get('vf_masc_mute'))return;chirp();synth.cancel();
+ const u=new SpeechSynthesisUtterance(t),es=synth.getVoices().filter(v=>/^es/i.test(v.lang));
+ u.voice=es.find(v=>/es[-_](US|419|MX|DO)/i.test(v.lang))||es[0]||null;u.lang=u.voice?u.voice.lang:'es-US';u.pitch=1.8;u.rate=1.08;
+ setTimeout(()=>{if(!voting())synth.speak(u)},260)}catch(e){}}
+function hush(){const el=document.getElementById('mascPop');if(el)el.classList.remove('on');try{synth&&synth.cancel()}catch(e){}}
+function say(k){try{if(voting()){hush();return}if(!S.me||!MSG[k]||LS.get('vf_masc_off')||Date.now()-last<12000)return;last=Date.now();
+ let el=document.getElementById('mascPop');if(!el){el=document.createElement('button');el.id='mascPop';el.onclick=hush;document.body.appendChild(el)}
+ el.innerHTML=`<span class="mp-pet">${stkSvg((S.me.st&&S.me.st.n)||0,true,S.me.fit)}</span><span class="mp-say">${esc(MSG[k])}</span>`;
+ el.classList.add('on');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('on'),4000);speak(MSG[k])}catch(e){}}
+setInterval(()=>{if(voting())hush()},1000);
+window.mascVoiceToggle=()=>{const m=LS.get('vf_masc_mute');LS.set('vf_masc_mute',m?'':'1');if(!m)hush();else{last=0;speak('¡Ya puedo hablar!')}R()};
 function after(name,fn){const o=window[name];if(typeof o!=='function')return;window[name]=function(...a){const r=o.apply(this,a);try{fn(a)}catch(e){}return r}}
 after('go',a=>say(MSG[a[0]]?a[0]:'otro'));
 ['shopBuy','shopEq','stkToggleFit','setDiseno','setPl','msClaim','lgClaim','openChat','openAuth'].forEach(k=>after(k,()=>{last=0;say(k)}));
@@ -74,7 +87,10 @@ const css=document.createElement('style');css.textContent=`
 .masc-tabs button.on{background:var(--f1);border-color:var(--f1);color:#111}
 .masc-ev{display:flex;align-items:center;gap:10px;padding:9px 6px;border-radius:12px}.masc-ev i{font-style:normal;font-size:22px}.masc-ev b{flex:1}.masc-ev span{font-size:12px}
 .masc-ev.on{outline:2px solid var(--f1)}.masc-ev.lk{opacity:.5}
-#mascPop{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9999;margin:auto;max-width:340px;padding:10px 14px;border-radius:16px;border:2px solid #FB923C;background:#111827;color:#fff;font-weight:700;font-size:13.5px;opacity:0;pointer-events:none;transform:translateY(8px);transition:.25s}
-#mascPop.on{opacity:1;pointer-events:auto;transform:none}`;document.head.appendChild(css);
+#mascPop{position:fixed;left:10px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;align-items:flex-end;gap:6px;max-width:calc(100% - 20px);background:none;border:0;padding:0;opacity:0;pointer-events:none;transform:translateX(-30px) scale(.7);transform-origin:left bottom;transition:.3s cubic-bezier(.3,1.6,.5,1)}
+#mascPop.on{opacity:1;pointer-events:auto;transform:none}.mp-pet{width:78px;flex:none}.mp-pet svg{width:100%;height:auto;display:block}#mascPop.on .mp-pet{animation:mpHop .5s 3}
+.mp-say{position:relative;margin-bottom:34px;background:#fff;color:#111827;border:3px solid #FB923C;border-radius:20px;padding:10px 14px;font-weight:900;font-size:14px;text-align:left;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.mp-say::before{content:'';position:absolute;left:-10px;bottom:10px;border:7px solid transparent;border-right-color:#FB923C;border-left:0}
+@keyframes mpHop{50%{transform:translateY(-10px)}}`;document.head.appendChild(css);
 try{R()}catch(e){}
 })();
