@@ -8,7 +8,7 @@ function lista(){const m=new Map();ALB.forEach(c=>{if(!c||!c.img)return;const k=
 /* MCs de tus votos (en parejas cuenta cada uno) */
 function votados(){const s=new Set();(S.myVotes||[]).forEach(v=>[v.a,v.b].forEach(n=>{if(!n)return;s.add(key(n));String(n).split(/\s*(?:\/|&|\+|,)\s*/).forEach(p=>s.add(key(p)))}));return s}
 function cargar(){
- if(!loaded&&window.FB&&FB.db){loaded=true;FB.fm.getDoc(FB.fm.doc(FB.db,'config','cabezones')).then(d=>{CFG=(d.exists()&&d.data().m)||{};if(S.v==='cabezones')R()}).catch(()=>{loaded=false})}
+ if(!loaded&&window.FB&&FB.db){loaded=true;FB.fm.getDoc(FB.fm.doc(FB.db,'config','cabezones')).then(d=>{CFG=(d.exists()&&d.data().m)||{};if(S.v==='cabezones'||(S.v==='admin'&&S.admTab==='cartas'))R()}).catch(()=>{loaded=false})}
  if(S.me&&!S.myVotes&&!votesBusy){votesBusy=true;cleanMine().then(v=>{S.myVotes=v;votesBusy=false;if(S.v==='cabezones'){R();aviso()}}).catch(()=>{votesBusy=false})}
  else if(S.me&&S.myVotes)setTimeout(aviso,0)}
 /* Un solo aviso con los que ya tienes */
@@ -106,12 +106,27 @@ window.cbzF=k=>{filtro=k;R()};
 window.cbzQ=t=>{q=t;const g=document.getElementById('cbzgrid');if(g)g.innerHTML=grid()};
 /* ---- Panel: armar el muñeco ---- */
 function prev(){const c=lista().find(x=>x.k===adm.k);return c?`<div style="max-width:170px;margin:10px auto">${muneco(c,true,0,adm)}</div>`:''}
-function panel(){cargar();const l=lista(),sel=k=>`<label class="mu" style="display:block">${OPT[k][0]}<select class="alq" onchange="cbzA('${k}',this.value)">${OPT[k][1].map((t,i)=>`<option value="${i}"${adm[k]===i?' selected':''}>${t}</option>`).join('')}</select></label>`,c=l.find(x=>x.k===adm.k);
- return `<div class="card" style="margin-bottom:12px"><h3>🗿 Crear cabezones</h3><select class="alq" onchange="cbzSel(this.value)"><option value="">Elige un MC…</option>${l.map(c=>`<option value="${c.k}"${c.k===adm.k?' selected':''}>${esc(c.n)}${CFG[c.k]&&CFG[c.k].h!=null?' ✅':''}</option>`).join('')}</select>
- ${c?`<p class="mu">Foto de referencia</p><img src="${c.img}" alt="" style="display:block;max-width:130px;margin:auto;border-radius:12px"><div id="cbzprev">${prev()}</div>${Object.keys(OPT).map(sel).join('')}<button class="btn" onclick="cbzSave()">Guardar muñeco</button>`:''}<p class="mu">${admMsg}</p></div>`}
+let aq='',pend=false;
+const hecho=k=>!!(CFG[k]&&CFG[k].h!=null);
+const filtrados=()=>{const q=key(aq);return lista().filter(c=>(!q||c.k.includes(q))&&(!pend||!hecho(c.k)))};
+function opciones(){const f=filtrados(),act=adm.k&&!f.some(c=>c.k===adm.k)&&lista().find(c=>c.k===adm.k);
+ return `<option value="">Elige un MC… (${f.length})</option>`+(act?[act,...f]:f).map(c=>`<option value="${c.k}"${c.k===adm.k?' selected':''}>${esc(c.n)}${hecho(c.k)?' ✅':''}</option>`).join('')}
+/* MC anterior (-1) o siguiente (1) dentro del filtro, por orden alfabético */
+function vecino(d){const f=filtrados();if(!f.length)return '';const all=lista().map(c=>c.k),i=all.indexOf(adm.k),o=d>0?f:[...f].reverse();const n=o.find(c=>i<0||(all.indexOf(c.k)-i)*d>0)||o[0];return n.k}
+function panel(){cargar();const l=lista(),sel=k=>`<label class="mu" style="display:block">${OPT[k][0]}<select class="alq" onchange="cbzA('${k}',this.value)">${OPT[k][1].map((t,i)=>`<option value="${i}"${adm[k]===i?' selected':''}>${t}</option>`).join('')}</select></label>`,c=l.find(x=>x.k===adm.k),n=l.filter(x=>hecho(x.k)).length;
+ return `<div class="card" style="margin-bottom:12px"><h3>🗿 Crear cabezones</h3><p class="mu">Revisados: ${n} de ${l.length}</p>
+ <input class="alq" placeholder="Buscar MC…" value="${esc(aq)}" oninput="cbzAQ(this.value)"><label class="mu" style="display:block;margin:6px 0"><input type="checkbox"${pend?' checked':''} onchange="cbzPend(this.checked)"> Solo sin revisar</label>
+ <select class="alq" id="cbzsel" onchange="cbzSel(this.value)">${opciones()}</select>
+ <div style="display:flex;gap:8px;margin:8px 0"><button class="btn" onclick="cbzIr(-1)">Anterior</button><button class="btn" onclick="cbzIr(1)">Siguiente</button></div>
+ ${c?`<p class="mu">Foto de referencia</p><img src="${c.img}" alt="" style="display:block;max-width:130px;margin:auto;border-radius:12px"><div id="cbzprev">${prev()}</div>${Object.keys(OPT).map(sel).join('')}<button class="btn" onclick="cbzSave()">Guardar muñeco</button> <button class="btn" onclick="cbzSave(1)">Guardar y siguiente</button>${CFG[c.k]?' <button class="btn" onclick="cbzReset()">Restaurar original</button>':''}`:''}<p class="mu">${admMsg}</p></div>`}
+window.cbzAQ=t=>{aq=t;const e=document.getElementById('cbzsel');if(e)e.innerHTML=opciones()};
+window.cbzPend=v=>{pend=v;R()};
+window.cbzIr=d=>{const k=vecino(d);if(k)cbzSel(k)};
+const guardar=(k,p)=>FB.fm.setDoc(FB.fm.doc(FB.db,'config','cabezones'),{m:{[k]:p}},{merge:true});
+window.cbzReset=async()=>{const k=adm.k;if(!confirm('¿Volver al diseño original? Se borran tus cambios de este muñeco.'))return;try{await guardar(k,null);delete CFG[k];adm={...rasgos(k),k};admMsg='✅ Restaurado'}catch(e){admMsg='❌ No se pudo restaurar'}R()};
 window.cbzSel=k=>{adm={...rasgos(k),k};admMsg='';R()};
 window.cbzA=(k,v)=>{adm[k]=+v;document.getElementById('cbzprev').innerHTML=prev()};
-window.cbzSave=async()=>{const p={};Object.keys(DEF).forEach(k=>p[k]=adm[k]);try{await FB.fm.setDoc(FB.fm.doc(FB.db,'config','cabezones'),{m:{[adm.k]:p}},{merge:true});CFG[adm.k]=p;admMsg='✅ Guardado'}catch(e){admMsg='❌ No se pudo guardar: revisa las reglas de Firestore (config/cabezones)'}R()};
+window.cbzSave=async sig=>{const k=adm.k,p={};Object.keys(DEF).forEach(x=>p[x]=adm[x]);const next=sig?vecino(1):'';try{await guardar(k,p);CFG[k]=p;admMsg='✅ Guardado';if(next&&next!==k){adm={...rasgos(next),k:next};admMsg='✅ Guardado el anterior'}}catch(e){admMsg='❌ No se pudo guardar: revisa las reglas de Firestore (config/cabezones)'}R()};
 if(typeof cartasAdminV==='function'){const a=cartasAdminV;cartasAdminV=function(){return panel()+a()}}
 /* ---- Apartado y botón junto al Álbum ---- */
 VIEW.cabezones=cabezonesV;
