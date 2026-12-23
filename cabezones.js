@@ -19,7 +19,7 @@ const DEF={s:0,h:0,hc:1,b:0,r:0,c:0,m:0,gc:0,x:0};
 const SKIN=['#f4c6a1','#fbdcc4','#d9a074','#b07650','#7a4d33'];
 const HC=['#1d1613','#6b4224','#a9713d','#e3bd63','#b5462c','#d9d9d9','#efe6c8','#f2b8a8'];
 const ROPA=['#232228','#e8e8ea','#b91c1c','#1d4ed8','#15803d','#6d28d9','#b45309','#facc15','#9ca3af'];
-const OPT={s:['Piel',['Clara','Muy clara','Morena','Tostada','Oscura']],h:['Peinado',['Corto en punta','Rapado','Rizado','Largo','Gorra','Calvo','Gorro','Degradado','Rizos largos','Recogido']],hc:['Color de pelo',['Negro','Castaño','Castaño claro','Rubio','Pelirrojo','Canoso','Platino','Rubio rosado']],b:['Barba',['Sin barba','Perilla','Barba completa','Bigote']],r:['Accesorio',['Ninguno','Cadena','Gafas','Gafas y cadena','Gafas de sol','Gafas de sol y cadena']],c:['Ropa',['Negra','Blanca','Roja','Azul','Verde','Morada','Naranja','Amarilla','Gris']],gc:['Color de gorra',['Como la ropa','Negra','Blanca','Roja','Azul','Verde','Morada','Naranja','Amarilla','Gris']],x:['Seña propia',['Ninguna','Máscara','Bandera','Medalla','Franja en la ropa','Pañuelo','Tatuajes','Trofeo']],m:['Mueca',['Media sonrisa','Sonrisa abierta','Serio','Sorprendido']]};
+const OPT={s:['Piel',['Clara','Muy clara','Morena','Tostada','Oscura']],h:['Peinado',['Corto en punta','Rapado','Rizado','Largo','Gorra','Calvo','Gorro','Degradado','Rizos largos','Recogido']],hc:['Color de pelo',['Negro','Castaño','Castaño claro','Rubio','Pelirrojo','Canoso','Platino','Rubio rosado']],b:['Barba',['Sin barba','Perilla','Barba completa','Bigote']],r:['Accesorio',['Ninguno','Cadena','Gafas','Gafas y cadena','Gafas de sol','Gafas de sol y cadena']],c:['Ropa',['Negra','Blanca','Roja','Azul','Verde','Morada','Naranja','Amarilla','Gris']],gc:['Color de gorra',['Como la ropa','Negra','Blanca','Roja','Azul','Verde','Morada','Naranja','Amarilla','Gris']],x:['Seña propia',['Ninguna','Máscara','Bandera','Medalla','Franja en la ropa','Pañuelo','Tatuajes','Trofeo','Tapabocas']],m:['Mueca',['Media sonrisa','Sonrisa abierta','Serio','Sorprendido']]};
 const BASE={
 gazir:{y:'2021-2022',hc:0,h:7,x:2},bnet:{y:'2020',h:7,hc:2,b:1,r:1,x:7},chuty:{y:'2024',h:7,hc:1,b:2,c:0,x:7},
 aczino:{y:'2019',s:2,h:4,gc:2,c:1,x:4},wos:{y:'2018',h:7,hc:2,m:1},toylokazo:{y:'2021-2022',c:8,x:1},
@@ -27,7 +27,31 @@ mecha:{y:'2024',h:6,gc:1,c:1,x:5},papo:{y:'2021-2022',h:7,hc:1,b:2,r:1},vallest:
 elmenor:{y:'2024',h:7,hc:0,c:2,x:6,m:3},teorema:{y:'2019',s:2,h:2,hc:0,r:3,m:1},jaze:{y:'2020',h:8,hc:0,c:1,m:2},
 nitro:{y:'2021-2022',s:2,h:7,hc:0,b:1,m:2},loboestepario:{y:'2023',s:2,h:9,hc:1,b:2,r:1,c:8,x:6},
 replik:{y:'2018',h:1,hc:1,c:1,m:1},stuart:{y:'2020',h:7,hc:6,x:7,m:2},dani:{y:'2018',h:7,hc:7,c:7},
-walls:{y:'2018',h:4,gc:1,hc:1,m:1},trueno:{y:'2019',h:2,hc:0,x:3},ricto:{y:'2020',s:2,h:6,gc:9,hc:0,b:2,c:1,m:1}};
+walls:{y:'2018',h:4,gc:1,hc:1,m:1},trueno:{y:'2019',h:2,hc:0,x:3},ricto:{y:'2020',s:2,h:6,gc:9,hc:0,b:2,c:1,m:1},
+rapder:{y:'2020',s:2,h:7,b:1,c:8,x:7},larrix:{y:'2023',h:7,hc:1,c:1,x:7},letra:{y:'2023',s:2,h:4,gc:1,c:0,x:7},skill:{y:'2023',s:2,h:2,hc:0,c:0,m:1},sweetpain:{y:'2020',s:2,h:7,hc:0,b:2,c:0,x:4},
+marithea:{y:'2023',s:4,h:6,gc:1,c:3,m:1},nekroos:{y:'2021-2022',s:2,h:7,hc:0,c:8,m:1},mnak:{y:'2021-2022',s:2,h:6,gc:1,b:2,r:1,c:7},cacha:{y:'2023',s:2,h:0,hc:7,r:1,c:0,x:6},mp:{y:'2023',s:2,h:4,gc:1,c:0,x:4},
+dybbuk:{y:'2024',h:7,hc:1,b:2,c:0,x:6},skiper:{y:'2021-2022',s:2,h:7,hc:0,c:5,m:3},chang:{y:'2023',s:2,h:3,hc:0,r:3,c:1,x:4},mks:{y:'2019',h:7,hc:0,r:1,c:1,m:1},jonybeltran:{y:'2023',s:2,h:1,hc:0,b:1,c:0,x:6},
+zasko:{y:'2019',h:4,gc:1,hc:1,b:2,r:1,c:1,x:3},skone:{y:'2017',s:1,h:0,hc:4,c:2,m:2},filosofo:{y:'2021-2022',s:2,h:6,gc:2,hc:3,b:1,c:1,x:6},lokillo:{y:'2021-2022',s:2,h:7,hc:0,b:2,c:7},vijaykesh:{y:'2021-2022',h:3,hc:0,c:3,m:1},
+acertijo:{y:'2019',h:7,hc:1,c:3,x:7},rc:{y:'2020',s:2,h:7,hc:0,r:2,c:0,m:1},metalinguistica:{y:'2023',s:2,h:2,hc:0,c:1,x:4},pepegrillo:{y:'2020',s:3,h:6,gc:2,b:2,r:5,c:1},reverse:{y:'2023',s:2,h:2,hc:0,c:3,x:4},
+basek:{y:'2021-2022',s:2,h:4,gc:1,hc:0,b:2,c:1,m:2},sub:{y:'2019',h:0,hc:2,r:1,c:5,x:6},drose:{y:'2019',s:2,h:7,hc:0,c:0,m:2},klan:{y:'2020',s:2,h:4,gc:1,b:1,r:1,c:0,x:5},dtoke:{y:'2023',h:4,gc:2,hc:1,b:2,c:1,x:6},
+joqqer:{y:'2021-2022',s:2,h:4,gc:6,hc:0,b:2,c:0,m:2},blon:{y:'2018',s:2,h:2,hc:1,b:1,c:1},nacho:{y:'2020',s:2,h:7,hc:0,c:0},stick:{y:'2020',s:2,h:1,b:2,c:6,x:4},jessepungaz:{y:'2023',h:8,hc:0,r:5,c:1},
+anubis:{y:'2023',h:4,gc:1,c:0,m:1},kian:{y:'2021-2022',s:2,h:7,hc:0,c:1,m:1},jota:{y:'2020',s:2,h:6,gc:2,b:1,c:1,x:4},rodamiento:{y:'2023',s:3,h:2,hc:0,r:2,c:2},sarasocas:{y:'2021-2022',h:3,hc:1,c:0,m:1},
+alek:{y:'2024',s:3,h:2,hc:0,c:0},dominic:{y:'2023',s:2,h:6,gc:2,c:4,m:3},errece:{y:'2017',h:4,gc:1,b:1,c:0},kaiser:{y:'2019',s:2,h:1,b:1,c:7,x:4},ctz:{y:'2023',h:0,hc:0,c:0,m:1},
+carpediem:{y:'2021-2022',h:4,gc:4,c:1,x:7},puppy:{y:'2023',s:4,h:1,c:1,m:2},dante:{y:'2021-2022',s:2,h:4,gc:4,b:2,c:7},arkano:{y:'2017',h:7,hc:2,c:8,m:1},tata:{y:'2021-2022',h:6,gc:4,hc:0,b:2,c:0,x:6},
+exodolirical:{y:'2023',s:3,h:2,hc:0,c:3,x:4},blackcode:{y:'2023',s:2,h:6,gc:2,b:1,r:1,c:2,x:4},invert:{y:'2017',h:4,gc:3,r:1,c:0,m:1},bta:{y:'2019',h:7,hc:3,c:6,x:4},jackadrenalina:{y:'2019',h:7,hc:0,c:0,m:2},
+tirpa:{y:'2020',s:2,h:7,hc:0,b:2,c:3},yoiker:{y:'2020',s:2,h:9,hc:0,b:2,c:1,x:6},strike:{y:'2020',s:2,h:1,c:4,m:1},snk:{y:'2023',s:2,h:4,gc:1,c:0},tomcrowley:{y:'2021-2022',h:7,hc:2,b:2,c:8},
+bigkillah:{y:'2021-2022',s:2,h:4,gc:1,b:2,c:8},le33:{y:'2023',s:1,h:7,hc:0,c:0,m:2},coloso:{y:'2023',s:2,h:7,hc:0,b:2,c:8},zaina:{y:'2021-2022',h:7,hc:2,c:8},diegomc:{y:'2023',s:2,h:7,hc:0,c:6},
+sawielekipo:{y:'2021-2022',h:7,hc:1,b:2,r:4,c:0},zaki:{y:'2023',s:2,h:6,gc:2,c:1},airon:{y:'2023',s:3,h:4,gc:1,b:1,r:1,c:0,x:6},zticma:{y:'2021-2022',s:2,h:7,hc:0,r:1,c:3,m:1},newera:{y:'2020',h:7,hc:6,c:0},
+katra:{y:'2021-2022',s:2,h:6,gc:2,b:2,r:5,c:0},gsony:{y:'2023',s:2,h:4,gc:1,c:8,x:6},mrego:{y:'2021-2022',s:2,h:7,hc:0,b:2,r:4,c:1},lancerlirical:{y:'2021-2022',s:2,h:4,gc:1,b:2,c:0,x:6},aricarrillo:{y:'2023',s:3,h:6,gc:6,c:1},
+force:{y:'2019',h:7,hc:5,c:0,m:2},wolf:{y:'2020',s:2,h:7,hc:0,c:3,x:4},jokker:{y:'2020',s:2,h:4,gc:1,c:8,x:4},naista:{y:'2021-2022',s:2,h:7,hc:6,b:2,c:8,m:2},yartzi:{y:'2023',s:3,h:1,r:5,c:0},
+aldahir:{y:'2023',s:3,h:4,gc:2,c:8,x:6},kenzingle:{y:'2023',s:2,h:4,gc:5,b:1,c:8},hander:{y:'2021-2022',s:2,h:4,gc:1,b:1,c:1},mounts:{y:'2023',h:7,hc:1,r:2,c:1},kmbra:{y:'2024',s:2,h:6,gc:1,b:2,c:0},
+potencia:{y:'2019',s:2,h:4,gc:1,r:3,c:0,m:2},stigma:{y:'2019',s:2,h:7,hc:0,c:0},garza:{y:'2020',s:2,h:4,gc:1,c:0},litzen:{y:'2020',s:2,h:7,hc:0,c:1,m:2},mito:{y:'2023',s:2,h:7,hc:0,c:1,x:4},
+dac:{y:'2023',s:1,h:7,hc:0,c:3,m:2},nasircatriel:{y:'2024',s:2,h:4,gc:9,c:6},ritmodelia:{y:'2023',s:2,h:5,b:1,r:4,c:8},jno:{y:'2021-2022',s:2,h:4,gc:1,b:2,r:2,c:0},erreka:{y:'2021-2022',s:2,h:4,gc:2,b:2,c:2},
+eleven:{y:'2021-2022',s:2,h:7,hc:0,b:1,c:0,x:6},majestic:{y:'2023',s:2,h:7,hc:0,c:1,m:1},mcklopedia:{y:'2019',h:2,hc:0,c:0,m:1},khan:{y:'2020',h:4,gc:1,c:8,x:8},esezeta:{y:'2020',s:2,h:2,hc:0,c:1},
+bone:{y:'2020',s:2,h:7,hc:0,b:1,c:0,x:6},choque:{y:'2020',s:2,h:4,gc:1,r:1,c:0},ramset:{y:'2020',s:2,h:7,hc:0,c:1,x:4},jaff:{y:'2023',s:2,h:1,c:7,r:1},barto:{y:'2024',s:2,h:4,gc:1,b:1,c:8},
+switch:{y:'2023',s:2,h:7,hc:1,c:1},satim:{y:'2023',s:2,h:6,gc:1,c:0,m:1},nasho:{y:'2023',s:2,h:7,hc:0,c:1,x:6},jairwong:{y:'2023',s:3,h:7,hc:0,r:1,c:1},gavyria:{y:'2021-2022',s:2,h:2,hc:0,r:2,c:2},
+nko:{y:'2021-2022',s:2,h:9,hc:0,b:2,r:1,c:0},rbn:{y:'2023',s:2,h:4,gc:2,c:5,x:6},jesuslc:{y:'2023',h:7,hc:1,b:2,m:2,c:0},michu:{y:'2024',h:7,hc:1,b:1,c:0,x:4},lobolopez:{y:'2023',s:2,h:4,gc:1,r:2,c:0,m:2},
+ghost:{y:'2021-2022',s:2,h:4,gc:2,c:0,m:2},pieropistas:{y:'2023',s:2,h:4,gc:2,r:4,c:2},racso:{y:'2023',h:4,gc:3,r:1,c:5}};
 const rasgos=k=>({...DEF,...BASE[k],...CFG[k]});
 function svg(t){const sk=SKIN[t.s]||SKIN[0],hc=HC[t.hc]||HC[0],rp=ROPA[t.c]||ROPA[0],gc=ROPA[t.gc-1]||rp,K='stroke="#1c1411" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"',ln=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
  const pelo=[`<path d="M45 82C40 32 68 18 86 17Q104 2 128 15C158 20 161 52 155 82L144 55L132 47L122 58L111 45L99 60L86 45L73 56L66 45Q53 58 45 82Z"/>`,
@@ -49,7 +73,8 @@ function svg(t){const sk=SKIN[t.s]||SKIN[0],hc=HC[t.hc]||HC[0],rp=ROPA[t.c]||ROP
  4:ln('M76 170L100 196L124 170','#7c3aed',11),
  5:`<path d="M82 148Q100 164 118 148L122 162L110 170L114 212H102L98 170L78 162Z" fill="#d9a441" ${K}/>`,
  6:ln('M64 190l8 6M63 202l9 3M130 192l8-5M129 204l9-2M88 146l6 8M112 146l-6 8','#2f5d62',3.5),
- 7:`<path d="M134 176H184Q182 210 165 214V232H176V242H142V232H153V214Q136 210 134 176Z" fill="#d8dee6" ${K}/><circle cx="134" cy="219" r="9" fill="${sk}" ${K}/>`})[t.x]||'';
+ 7:`<path d="M134 176H184Q182 210 165 214V232H176V242H142V232H153V214Q136 210 134 176Z" fill="#d8dee6" ${K}/><circle cx="134" cy="219" r="9" fill="${sk}" ${K}/>`,
+ 8:`<path d="M66 112Q100 100 134 112L128 142Q100 154 72 142Z" fill="#111" ${K}/>${ln('M66 112L48 96M134 112L152 96','#111',3)}`})[t.x]||'';
  return `<svg viewBox="0 0 200 290" width="100%" aria-hidden="true"><ellipse cx="100" cy="279" rx="62" ry="9" fill="#0006"/>
  ${t.x==2?`<path d="M74 160Q30 190 26 262Q100 244 174 262Q170 190 126 160Z" fill="#38bdf8" ${K}/>${ln('M46 214H74M126 214H158M48 186V246','#fde047',7)}`:''}
  <path d="M76 222H124L121 264H104L100 232L96 264H79Z" fill="#19181e" ${K}/><path d="M79 262H97V276Q97 280 92 280H68Q66 266 79 262ZM103 262H121Q134 266 132 280H108Q103 280 103 276Z" fill="#34333b" ${K}/>
