@@ -10,7 +10,8 @@
  const CATS=[
   ['cont','📅','Contenido',['cal','vid','plan','cartas']],
   ['eco','💰','Economía',['coins','eco','sorteo','pase','lim','hist']],
-  ['com','👥','Comunidad',['col','com','msg','ban']],
+  ['com','👥','Comunidad',['col','com','msg','ban','enc']],
+  ['are','⚔️','Arena',['arena','arenam','clan']],
   ['sys','⚙️','Sistema',['mnt','avi','ver']]
  ];
  const lab=t=>{const m=String(t).match(/^([^\p{L}\p{N}]+)\s*(.*)$/u);return m?[m[1].trim(),m[2]]:['',String(t)]};
@@ -74,8 +75,12 @@
   return r}}
 
  /* ---------- el panel ---------- */
- const _prev=adminV;
- adminV=function(){
+ /* Se conecta cuando ya cargó todo: así conserva las pestañas que otros archivos añaden a VIEW.admin */
+ const montar=()=>{
+ if(!ADM_TABS.some(x=>x[0]==='enc'))ADM_TABS.push(['enc','📊 Encuestas']);
+ if(!ADM_TABS.some(x=>x[0]==='arena'))ADM_TABS.push(['arena','🃏 Arena (cartas)']);
+ const _prev=VIEW.admin||adminV;
+ VIEW.admin=function(){
   const real=S.admTab,mine=real==='hist';
   if(mine)S.admTab='cal';
   let h;try{h=_prev.apply(this,arguments)}finally{S.admTab=real}
@@ -85,5 +90,6 @@
   if(bi<0)return h;
   const tab=ADM_TABS.some(x=>x[0]===real)?real:'cal';
   return kids.slice(0,bi).map(k=>k.outerHTML).join('')+nav(tab)+(mine?histV():kids.slice(bi+1).map(k=>k.outerHTML).join(''))};
- try{VIEW.admin=adminV}catch(e){}
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',montar);else montar();
 })();
