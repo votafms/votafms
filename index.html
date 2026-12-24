@@ -133,7 +133,7 @@ html.perf-lo *:not(:is(.frw,.plv,.pl-card,[class*="spin"],[class*="load"]),:is(.
  window.__perfScan=later;
 })();
 </script>
-<script src="app.js?v=20261231"></script><script>
+<script src="app.js?v=20261232"></script><script>
 /* Animación de entrada al cambiar de pantalla (solo visual) */
 (function(){var last=null,tm=null;function mark(){var v=document.body.getAttribute('data-v');if(v===last)return;var first=last===null;last=v;var b=document.body;b.classList.remove('vt');void b.offsetWidth;b.classList.add('vt');clearTimeout(tm);tm=setTimeout(function(){b.classList.remove('vt')},first?1500:1400)}
 try{new MutationObserver(mark).observe(document.body,{attributes:true,attributeFilter:['data-v']})}catch(e){}})();

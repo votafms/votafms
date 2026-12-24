@@ -1273,10 +1273,28 @@ async function setPl(id){if(!S.me)return;
  if(id){const i=PL_D.findIndex(x=>x.id===id);if(i<0)return;if(!plOk(PL_D[i],i)){S.plSheet=false;shopTab('pack');return}}
  const prev=S.me.pl||'';S.me={...S.me,pl:id};S.plSheet=false;R();
  try{await B.updateUser(S.me.uid,{pl:id})}catch(e){S.me={...S.me,pl:prev};R();try{achFail('No se pudo guardar el diseño.')}catch(_){}}}
+/* Planilla antigua: todas las columnas caben sin desplazarse. Si hay poco ancho, el nombre pasa arriba de sus casillas */
+(function(){const st=document.createElement('style');st.textContent=`
+.pl-scroll{container-type:inline-size}
+.pl-scroll .pblock{min-width:0!important;width:100%}
+.pl-scroll .pgrid{min-width:0!important}
+.pl-scroll .pgrid>*{min-width:0!important}
+@container (max-width:640px){
+ .pl-scroll .pgrid{grid-template-columns:repeat(var(--n),minmax(0,1fr)) var(--ptw)!important;--ptw:44px;column-gap:4px!important;row-gap:4px!important}
+ .pl-scroll .pgrid>span:first-child:not(.pname){display:none}
+ .pl-scroll .pgrid>.pname{grid-column:1/-1;text-align:left}
+ .pl-scroll .pgrid>.ph{font-size:10px!important;letter-spacing:0!important;text-align:center;white-space:nowrap}
+ .pl-scroll .cell,.pl-scroll .tot{padding:0!important;font-size:16px!important}
+}
+@container (max-width:360px){
+ .pl-scroll .pgrid{--ptw:34px;column-gap:3px!important}
+ .pl-scroll .pgrid>.ph{font-size:8.5px!important}
+ .pl-scroll .cell,.pl-scroll .tot{font-size:14px!important;border-radius:8px!important}
+}`;document.head.appendChild(st)})();
 function roundV(){
  const st=stepsList(),i=curStep(),cur=st[i]||st[0],rd=S.rounds[S.ri],part=rd.p[S.pi],n=st.length;
  const vals=part.c+3;let off=0;for(let k=0;k<S.pi;k++)off+=rd.p[k].c+3;
- const grid=`grid-template-columns:108px repeat(${vals},minmax(42px,1fr)) 54px`;
+ const grid=`--n:${vals};grid-template-columns:var(--pnm,108px) repeat(${vals},minmax(0,1fr)) var(--ptw,54px)`;
  const head=`<div class="pgrid" style="${grid}"><span></span>${Array.from({length:part.c},(_,j)=>`<span class="ph">${j+1}</span>`).join('')}<span class="ph">Téc.</span><span class="ph">Flow</span><span class="ph">P.Esc</span><span class="ph">Tot.</span></div>`;
  const order=((i+(S.first||0))%2===0)?[0,1]:[1,0];
  const hrK=S.ri+'_'+S.pi,hr=!!(S.hideRd&&S.hideRd[hrK]),hrN=part.t||rd.n;
@@ -4503,7 +4521,7 @@ function rspTap(m,j){const k=rspKey();S.rsp=S.rsp||{};const cur=rspGet(k,m);cur[
   const row=rows[1];if(!row)return h;
   const tot=row.querySelector('.tot');
   if(tot&&tot.textContent.trim()!=='·'){const base=sum(S.sc[S.ri][m].slice(rspOff(),rspOff()+vals));tot.textContent=fmt(base+n)}
-  const grid=`grid-template-columns:108px repeat(${vals},minmax(42px,1fr)) 54px`;
+  const grid=`--n:${vals};grid-template-columns:var(--pnm,108px) repeat(${vals},minmax(0,1fr)) var(--ptw,54px)`;
   const ln=document.createElement('div');ln.className='pgrid rspl';ln.setAttribute('style',grid);
   ln.innerHTML=`<span class="rspt">Respuestas</span>${Array.from({length:vals},(_,j)=>j<RSP_N?`<span class="rspw"><button class="rspc${on[j]?' on':''}" onclick="rspTap(${m},${j})" aria-label="Respuesta ${j+1}${on[j]?' marcada':''}">${on[j]?'✅':''}</button></span>`:'<span></span>').join('')}<span class="rspn">${n?'+'+n:''}</span>`;
   row.insertAdjacentElement('afterend',ln);
