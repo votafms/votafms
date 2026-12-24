@@ -73,7 +73,7 @@ setInterval(()=>{try{const k=curKey(),c=document.getElementById('cntm');
  if(!k||!CL.my||!me()){if(c)c.remove();return}
  if(!document.hidden){const m=vmap(),n=Date.now();Object.keys(m).forEach(x=>{if(n-m[x].ts>864e5)delete m[x]});m[k]={s:(m[k]?m[k].s:0)+1,ts:n};vsave(m)}
  const s=secs(k),ok=s>=NEED;let el=c;if(!el){el=document.createElement('div');el.id='cntm';document.body.appendChild(el)}
- el.className=ok?'ok':'';el.textContent=ok?'✅ Este voto cuenta para tu clan':'⏱ Clan '+mmss(s)+' / '+mmss(NEED)}catch(x){}},1000);
+ el.className=ok?'ok':'';el.textContent=ok?'👥 ✅':'👥 '+mmss(NEED-s)}catch(x){}},1000);
 {const _a=B.addVote;B.addVote=async function(v){let k=null,ok=false,s=0;try{if(v){k=tkey(v.l,v.free,v.temp,v.a,v.b);s=secs(k);ok=s>=NEED}}catch(x){}
  const r=await _a.apply(this,arguments);
  try{if(ok)point();else if(CL.my&&CL.cfg.on)toast('Voto guardado, pero no sumó al clan: faltaron '+mmss(Math.max(0,NEED-s))+' de los '+nmn()+' min en la votación.')}catch(x){}
@@ -114,6 +114,7 @@ const css=document.createElement('style');css.textContent=`
 .cn-search{width:100%}
 .clcard{--cc:#F97316;position:relative;overflow:hidden;display:flex;gap:14px;align-items:center;width:100%;margin:10px 0;padding:14px 16px;border-radius:20px;text-align:left;font:inherit;color:#fff;cursor:pointer;border:1px solid color-mix(in srgb,var(--cc) 60%,transparent);background:linear-gradient(120deg,color-mix(in srgb,var(--cc) 55%,#0d0d18),#0d0d18 85%);box-shadow:0 10px 28px -14px var(--cc)}.clcard b{font-size:18px;display:block}.clcard small{opacity:.85;display:block;margin-top:2px}
 #cntm{position:fixed;z-index:45;right:10px;top:calc(env(safe-area-inset-top,0px) + 62px);padding:7px 12px;border-radius:99px;font:800 12px inherit;font-family:inherit;color:#fff;background:rgba(13,13,24,.88);border:1.5px solid #F97316;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);pointer-events:none}#cntm.ok{border-color:#22C55E}body.vfs-on #cntm{display:none}
+#cntm{top:auto!important;right:auto!important;left:8px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 110px)!important;padding:3px 8px!important;font-size:11px!important;opacity:.75;pointer-events:none;box-shadow:none!important}@media(min-width:900px){#cntm{bottom:36px!important}}
 `;document.head.appendChild(css);
 const cc=c=>COLS[c]||COLS[0];
 const ring=c=>{const l=lvl(c.pts||0),n=TH[l]||null,p=c.pts||0;return {l,n,p,pr:n?Math.max(0,Math.min(100,(p-TH[l-1])/(n-TH[l-1])*100)):100}};

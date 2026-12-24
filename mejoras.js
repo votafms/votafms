@@ -47,3 +47,13 @@ async function cdSaleBuy(id){const c=saleList().find(x=>x.id===id);if(!c||!S.me|
  let seen=0;setInterval(()=>{const busy=document.getElementById('msgov')||document.getElementById('lgov')||document.getElementById('alov');if(box)box.style.display=busy?'none':'';if(!S.me||!S._lgSeen){seen=0;return}if(!seen){seen=Date.now();return}if(st===0&&!done()&&S.v!=='vote'&&!box&&!busy&&Date.now()-seen>1000){st=0;show()}},1500);
  const _show=show;st=0;
 })();
+
+/* Flechas: al hacer clic en el video, el foco vuelve a la página para que las teclas sigan en la planilla (solo PC, en la votación) */
+(function(){
+ function volver(){setTimeout(function(){try{
+  var f=document.activeElement;
+  if(!f||f.id!=='vpf'||document.fullscreenElement||S.v!=='vote'||!isPC())return;
+  f.blur();window.focus();
+ }catch(e){}},150)}
+ window.addEventListener('blur',volver);
+})();
