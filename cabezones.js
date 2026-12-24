@@ -147,7 +147,7 @@ function metas(k){const N=Math.min(totales(k)||20,20);let p=0;return BASE_N.map(
 function votosDe(k,l=S.myVotes){return new Set((l||[]).filter(v=>v.mz!==0&&votados([v]).has(k)).map(v=>bkey(v))).size}
 const nivel=(k,l)=>{const n=votosDe(k,l);return metas(k).filter(m=>n>=m).length};
 /* marco, banner y título: se registran en la app para que los demás también los vean */
-let reg=false;
+const reg=new Set();let enganchado=false,hoja=null;
 /* burbuja, reacciones y vitrina en las pantallas de la app */
 const mzId=v=>/^mz_[a-z0-9]+$/.test(v||'')?v:'';
 function reacciones(){const c=RX&&S.myVotes&&nivel(RX)>=2&&lista().find(x=>x.k===RX),n=c?c.n.replace(/[<>&"'\\]/g,''):'';return c?['🔥 '+n,'👑 '+n,'😮 ¡Uff!','🎤 ¡Barras!']:[]}
@@ -161,11 +161,12 @@ function enganchar(){
  const vit=(html,id)=>html.replace('nxvit vit_oro','nxvit '+id);
  if(typeof profileHead==='function'){const o=profileHead;profileHead=function(u,isMe,uid){const id=!isMe&&mzId(u&&u.shop&&u.shop.vit);return id?vit(o.call(this,{...u,shop:{...u.shop,vit:'vit_oro'}},isMe,uid),id):o.apply(this,arguments)}}
  if(window.nxVitMe){const o=window.nxVitMe;window.nxVitMe=()=>{const x=S.me&&S.me.shop,id=mzId(x&&x.vit);if(!id)return o();const v=x.vit;x.vit='vit_oro';try{return vit(o(),id)}finally{x.vit=v}}}}
-function registrar(){if(reg||!window.FB)return;reg=true;let css='@keyframes mzaro{50%{box-shadow:0 0 0 3px var(--a),0 0 0 6px #fde047,0 0 18px 6px var(--a)}}';
- lista().forEach(c=>{const id='mz_'+c.k,l=L.find(x=>x.i===c.lg)||{},a=ROPA[rasgos(c.k).c]||'#1d4ed8',b=l.c||'#6d28d9';
-  FRAME_IDS.push(id);TITLES[id]={t:'Maestro de '+c.n};TT_TIER[id]='leg';
-  css+=`.cb.mzb.${id}{background:linear-gradient(135deg,${a},#0b1026 60%,${b})!important;color:#fff!important;border:2px solid #fde047!important;border-radius:18px 4px 18px 4px!important;box-shadow:0 0 12px ${a}!important}.cb.mzb.${id}::before{content:"⭐ "}.cb.mzb.${id} *{color:#fff!important}.nxvit.${id}{border:3px solid #fde047;background:linear-gradient(160deg,${a},#0b1026 60%,${b});box-shadow:0 0 20px ${a}}.fr-${id},.frw-${id}>.av{--a:${a};box-shadow:0 0 0 3px #fde047,0 0 0 6px var(--a),0 0 12px 4px var(--a);animation:mzaro 2.4s ease-in-out infinite}.bn-${id}{background:radial-gradient(circle at 85% 20%,#fde04788,transparent 35%),repeating-linear-gradient(115deg,transparent 0 22px,#ffffff14 22px 26px),linear-gradient(135deg,${a},#0b1026 55%,${b})!important}.bn-${id}::after{content:${JSON.stringify(c.n.toUpperCase().replace(/[<>]/g,''))};position:absolute;right:12px;bottom:6px;font-weight:900;font-size:28px;color:#ffffff55;pointer-events:none}`});
- const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+function registrar(){if(!window.FB)return;const nuevos=lista().filter(c=>!reg.has(c.k));if(!nuevos.length)return;let css=hoja?'':'@keyframes mzaro{50%{box-shadow:0 0 0 3px var(--a),0 0 0 6px #fde047,0 0 18px 6px var(--a)}}';
+ nuevos.forEach(c=>{reg.add(c.k);const id='mz_'+c.k,l=L.find(x=>x.i===c.lg)||{},a=ROPA[rasgos(c.k).c]||'#1d4ed8',b=l.c||'#6d28d9';
+  FRAME_IDS.push(id);TITLES[id]={t:'Maestro de '+c.n,ic:'🏅'};TT_TIER[id]='leg';
+  css+=`.frw.frw-${id}{padding:7px;background:conic-gradient(from var(--fa,0deg),${a},#fde047,${b},#fff,${a});animation:frSpin 3s linear infinite;box-shadow:0 0 22px ${a}}.frw.frw-${id}>.av{outline:2px solid #0b1026}.cb.mzb.${id}{background:linear-gradient(135deg,${a},#0b1026 60%,${b})!important;color:#fff!important;border:2px solid #fde047!important;border-radius:18px 4px 18px 4px!important;box-shadow:0 0 12px ${a}!important}.cb.mzb.${id}::before{content:"⭐ "}.cb.mzb.${id} *{color:#fff!important}.nxvit.${id}{border:3px solid #fde047;background:linear-gradient(160deg,${a},#0b1026 60%,${b});box-shadow:0 0 20px ${a}}.fr-${id},.frw-${id}>.av{--a:${a};box-shadow:0 0 0 3px #fde047,0 0 0 6px var(--a),0 0 12px 4px var(--a);animation:mzaro 2.4s ease-in-out infinite}.bn-${id}{background:radial-gradient(circle at 85% 20%,#fde04788,transparent 35%),repeating-linear-gradient(115deg,transparent 0 22px,#ffffff14 22px 26px),linear-gradient(135deg,${a},#0b1026 55%,${b})!important}.bn-${id}::after{content:${JSON.stringify(c.n.toUpperCase().replace(/[<>]/g,''))};position:absolute;right:12px;bottom:6px;font-weight:900;font-size:28px;color:#ffffff55;pointer-events:none}`});
+ if(!hoja){hoja=document.createElement('style');document.head.appendChild(hoja)}hoja.appendChild(document.createTextNode(css));
+ if(enganchado)return;enganchado=true;
  enganchar();
  if(typeof bnOf==='function'){const o=bnOf;bnOf=u=>{const x=u&&u.shop;return x&&x.v>=2&&String(x.bn).startsWith('mz_')?'bn-'+x.bn:o(u)}}}
 /* si bajas de nivel, se quita */
@@ -173,8 +174,8 @@ function revisar(){const x=S.me&&S.me.shop;if(!x||!S.myVotes)return;const q={};[
 const ref=()=>FB.fm.doc(FB.db,'users',S.me.uid);
 let sync='';
 async function mzGuardar(extra){try{await FB.fm.setDoc(ref(),extra,{merge:true})}catch(e){console.error(e)}}
-async function cargarPerfil(){if(!S.me||perfil===S.me.uid||!window.FB||!FB.db)return;const u=perfil=S.me.uid;KEEP=[];TIT=SK=PL=TB=RX='';sync='';
- try{const d=await FB.fm.getDoc(ref()),x=d.exists()?d.data():{};KEEP=x.cbz||[];TIT=x.cbzT||'';SK=x.cbzS||'';PL=x.cbzP||'';TB=x.cbzTb||'';RX=x.cbzR||'';sync=u;if(S.v==='cabezones')R()}catch(e){perfil=''}}
+async function cargarPerfil(){if(!S.me||perfil===S.me.uid||!window.FB||!FB.db)return;const u=perfil=S.me.uid;KEEP=[];CL=[];TIT=SK=PL=TB=RX='';sync='';
+ try{const d=await FB.fm.getDoc(ref()),x=d.exists()?d.data():{};KEEP=x.cbz||[];CL=x.cbzC||[];TIT=x.cbzT||'';SK=x.cbzS||'';PL=x.cbzP||'';TB=x.cbzTb||'';RX=x.cbzR||'';sync=u;if(S.v==='cabezones')R()}catch(e){perfil=''}}
 function conservar(){if(!S.me||sync!==S.me.uid||!S.myVotes)return;const t=[...votados()];if(t.length>KEEP.length){KEEP=t;mzGuardar({cbz:t})}}
 /* tiempo en la batalla */
 const tk=b=>'cbz_t_'+S.me.uid+'_'+par(b.a,b.b);
@@ -202,20 +203,43 @@ function pintar(){if(!S.me){if(estilo)estilo.textContent='';return}let css='';
  if(q)css+=['.pk button','.cell','.nxk'].map(x=>R0+x).join()+`{border-radius:14px!important;border:2px solid #fde047!important;background:linear-gradient(160deg,${q.a},#0b1026 70%,${q.b})!important;color:#fff!important;text-shadow:0 1px 3px #000;box-shadow:0 4px 0 #0008,inset 0 0 10px ${q.a}!important}${R0}.cell *{color:inherit!important}${R0}.cell.sel,${R0}.pk button.on{background:linear-gradient(160deg,#fde047,#f59e0b)!important;color:#111!important;text-shadow:none;outline:3px solid #fff!important}`;
  if(p)css+=`${R0}.pl-card{border:3px solid ${p.a}!important;border-radius:22px!important;background:repeating-linear-gradient(115deg,transparent 0 26px,#ffffff0a 26px 30px),linear-gradient(180deg,${p.a}55,#0b1026 45%,${p.b}44)!important;box-shadow:0 0 0 2px #fde047,0 0 24px ${p.a}!important;color:#fff!important;--tx:#fff;--mu:#cbd5e1}${R0}.pl-card .pl-head{border-bottom:2px solid #fde047!important}${R0}.pl-card .pl-kicker{color:#fde047!important}${R0}.pl-card .pl-title::after{content:" · ${p.n}";color:#fde047}`;
  if(!estilo){estilo=document.createElement('style');document.head.appendChild(estilo)}if(estilo.textContent!==css)estilo.textContent=css}
-function usar(i,k){const c=lista().find(x=>x.k===k);if(!c)return false;
- if(i===1||i===6){const otra=(i===1?RX:TB)===k;if(i===1)RX=otra?'':k;else TB=otra?'':k;mzGuardar({cbzR:RX,cbzTb:TB});pintar();mzAviso(otra?'Quitado':i===1?'Ya salen en el chat y en duelos':'Se verá en las tablas de liga');return !otra}
- if(i===4||i===5){const otra=(i===4?SK:PL)===k;if(i===4)SK=otra?'':k;else PL=otra?'':k;mzGuardar({cbzS:SK,cbzP:PL});pintar();mzAviso(otra?'Diseño quitado':'Se verá al votar una batalla');return !otra}
- if(i===8){try{localStorage.setItem('cbz_fx_'+S.me.uid,k)}catch(e){}return true}
- const f={0:'bub',2:'frame',3:'bn',7:'vit',9:'title'}[i];if(!(S.me.shop&&S.me.shop.v>=2)){mzAviso('Abre la Tienda una vez y vuelve a tocar «Usar»');return false}
- registrar();if(f==='title'){TIT='Maestro de '+c.n;mzGuardar({cbzT:TIT})}shopSave({...S.me.shop,[f]:'mz_'+k});return true}
+const RAR=[['Común','#9ca3af'],['Rara','#38bdf8'],['Épica','#c084fc'],['Legendaria','#fbbf24']];
+const rar=i=>RAR[[0,0,1,1,1,2,2,2,3,3][i]];
+const tag=i=>`<em class="mz-rar" style="--rr:${rar(i)[1]}">${rar(i)[0]}</em>`;
+const CAMPO={0:'bub',2:'frame',3:'bn',7:'vit',9:'title'};
+let CL=[];
+const reclamado=(k,i)=>CL.includes(k+':'+i);
+const fx=()=>{try{return localStorage.getItem('cbz_fx_'+S.me.uid)}catch(e){return ''}};
+const enUso=(i,k)=>i===1?RX===k:i===6?TB===k:i===4?SK===k:i===5?PL===k:i===8?fx()===k:((S.me.shop||{})[CAMPO[i]]===('mz_'+k));
+async function reclamar(k,niveles){if(!S.me||sync!==S.me.uid){mzAviso('Espera un momento y vuelve a tocar');return false}
+ const ids=niveles.filter(i=>!reclamado(k,i)).map(i=>k+':'+i);if(!ids.length)return true;
+ try{await FB.fm.setDoc(ref(),{cbzC:FB.fm.arrayUnion(...ids)},{merge:true});CL=[...CL,...ids];mzAviso('🎁 Enviado a tu baúl');return true}catch(e){console.error(e);mzAviso('No se pudo reclamar. Revisa tu conexión');return false}}
+async function usar(i,k){const c=lista().find(x=>x.k===k);if(!c)return false;const q=enUso(i,k);
+ if(i===1||i===6){if(i===1)RX=q?'':k;else TB=q?'':k;await mzGuardar({cbzR:RX,cbzTb:TB});pintar()}
+ else if(i===4||i===5){if(i===4)SK=q?'':k;else PL=q?'':k;await mzGuardar({cbzS:SK,cbzP:PL});pintar()}
+ else if(i===8){try{localStorage.setItem('cbz_fx_'+S.me.uid,q?'':k)}catch(e){return false}}
+ else{if(!(S.me.shop&&S.me.shop.v>=2)){mzAviso('Abre la Tienda una vez y vuelve a tocar «Usar»');return false}
+  registrar();if(!await shopSave({...S.me.shop,[CAMPO[i]]:q?'':'mz_'+k},'No se pudo poner la recompensa.'))return false;
+  if(i===9){TIT=q?'':'Maestro de '+c.n;mzGuardar({cbzT:TIT})}}
+ mzAviso(q?'Quitado':'✓ Puesto · se ve en '+DONDE[i].toLowerCase());return true}
+/* aviso llamativo arriba al subir de maestría; se muestran de uno en uno */
+const cola=[];
+function avisoTop(k,i){cola.push([k,i]);if(cola.length===1)sigAviso()}
+function sigAviso(){const [k,i]=cola[0]||[],c=lista().find(x=>x.k===k);if(!c)return;
+ const e=document.createElement('button');e.className='mz-top-aviso';e.style.setProperty('--rr',rar(i)[1]);
+ e.innerHTML=`<i>${PREMIO[i][0]}</i><span><b>¡Desbloqueaste la maestría ${RANGOS[i][0]} de ${esc(c.n)}!</b>Recompensa: ${PREMIO[i][1]} ${tag(i)}<small>Toca aquí para reclamarla</small></span>`;
+ const fin=()=>{clearTimeout(t);e.remove();cola.shift();sigAviso()},t=setTimeout(fin,6000);
+ e.onclick=()=>{document.querySelectorAll('.mz-pr,.mz-full').forEach(x=>x.remove());fin();ficha(k)};document.body.appendChild(e)}
 /* apertura del cofre al ganar una recompensa */
 function premio(k,i){const c=lista().find(x=>x.k===k);if(!c)return;const [ic,n]=PREMIO[i],el=document.createElement('div');el.className='cbz-ov cbz-win mz-pr';
- el.innerHTML=`<div class="mz-rayos"></div><div class="cbz-msg"><div class="mz-cofre"><i></i><u></u><span>${ic}</span></div><small>RECOMPENSA DE MAESTRÍA · NIVEL ${i+1}</small><b>${i===9?'Maestro de '+esc(c.n):n+' '+esc(c.n)}</b><div style="width:110px;margin:8px auto">${muneco(c,true,0)}</div><p>Guardado en tu baúl</p><button class="btn" data-u>Usar ahora</button> <button class="btn" data-x>Seguir</button></div>`;
- el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('u'in b.dataset){if(usar(i,k))el.remove()}else el.remove()};document.body.appendChild(el)}
-window.mzBaul=()=>{if(!S.me)return;const items=[];lista().filter(c=>votados().has(c.k)).forEach(c=>{const lv=nivel(c.k);[9,8,7,6,5,4,3,2,1,0].forEach(i=>{if(i<lv)items.push({c,i})})});
- const el=document.createElement('div');el.className='cbz-ov cbz-win';
- el.innerHTML=`<div class="cbz-msg"><b>🎁 Tu baúl (${items.length})</b><ul class="cbz-lv">${items.map(({c,i})=>`<li class="ok"><i>${PREMIO[i][0]}</i><span>${PREMIO[i][1]}<small>${esc(c.n)}</small></span><button class="btn" data-u="${i}" data-m="${c.k}">Usar</button></li>`).join('')||'<p>Aún está vacío. Sube la maestría de un MC para llenarlo.</p>'}</ul><button class="btn" data-x>Cerrar</button></div>`;
- el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u){if(usar(+b.dataset.u,b.dataset.m))b.textContent='En uso'}else{el.remove();R()}};document.body.appendChild(el)};
+ el.innerHTML=`<div class="mz-rayos"></div><div class="cbz-msg"><div class="mz-cofre"><i></i><u></u><span>${ic}</span></div><small>RECOMPENSA DE MAESTRÍA · NIVEL ${i+1}</small><b>${i===9?'Maestro de '+esc(c.n):n+' '+esc(c.n)}</b><br>${tag(i)}<div style="width:110px;margin:8px auto">${muneco(c,true,0)}</div><button class="btn" data-u>Reclamar</button> <button class="btn" data-x>Seguir</button></div>`;
+ el.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if('u'in b.dataset){if(await reclamar(k,[i]))el.remove()}else el.remove()};document.body.appendChild(el)}
+window.mzBaul=()=>{if(!S.me)return;registrar();document.querySelectorAll('.mz-baul').forEach(x=>x.remove());
+ const el=document.createElement('div');el.className='cbz-ov cbz-win mz-baul';
+ const pintarBaul=()=>{const items=[];lista().forEach(c=>{for(let i=9;i>=0;i--)if(reclamado(c.k,i))items.push({c,i})});items.sort((a,b)=>b.i-a.i);
+  el.innerHTML=`<div class="cbz-msg"><b>🎁 Tu baúl (${items.length})</b><ul class="cbz-lv">${items.map(({c,i})=>`<li class="ok" style="border-color:${rar(i)[1]}"><i>${PREMIO[i][0]}</i><span>${PREMIO[i][1]} ${tag(i)}<small>${esc(c.n)}</small></span><button class="btn" data-u="${i}" data-m="${c.k}">${enUso(i,c.k)?'Quitar':'Usar'}</button></li>`).join('')||'<p>Aún está vacío. Reclama recompensas en la maestría de un MC.</p>'}</ul><button class="btn" data-x>Cerrar</button></div>`};
+ el.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u){b.disabled=true;await usar(+b.dataset.u,b.dataset.m);const y=el.scrollTop;pintarBaul();el.scrollTop=y}else{el.remove();if(!document.querySelector('.mz-full'))R()}};
+ pintarBaul();document.body.appendChild(el)};
 const RANGOS=[['Oyente','#9ca3af'],['Seguidor','#a3e635'],['Fan','#34d399'],['Fiel','#22d3ee'],['Conocedor','#60a5fa'],['Experto','#a78bfa'],['Veterano','#f472b6'],['Élite','#fb923c'],['Maestro','#f87171'],['Leyenda','#fde047']];
 const DONDE=['Tus mensajes en el chat','Duelos y chat con amigos','Alrededor de tu foto de perfil','La cabecera de tu perfil','Los botones para puntuar','Tu hoja de votación','Las tablas de liga','Las cartas que enseñas en tu perfil','Cada vez que envías un voto','Junto a tu nombre'];
 /* emblema propio de cada rango */
@@ -236,25 +260,30 @@ function emblema(i,t){if(i<0)i=0;const c=RANGOS[i][1],id='mzg'+i+'_'+t;
  return `<svg width="${t}" height="${t}" viewBox="-20 -4 140 114" style="filter:drop-shadow(0 0 ${i>=4?7:3}px ${c})"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="${c}"/><stop offset="1" stop-color="#17132b"/></linearGradient></defs>${alas}<path d="${forma}" fill="url(#${id})" stroke="${c}" stroke-width="5"/><path d="${forma}" fill="none" stroke="#fff9" stroke-width="2" transform="translate(7 7) scale(.86)"/><g fill="#fff">${ICO[i]}</g>${gemas}</svg>`}
 function vista(i,c){const n=esc(c.n),m=`<div class="mz-m">${muneco(c,true,0)}</div>`,yo=esc((S.me&&S.me.u)||'Tú');
  return [`<div class="mz-bub">¡Menuda barra! 🔥</div>${m}`,`${m}<div class="mz-chips"><b>🔥 Fuego</b><b>😮 Uff</b><b>👑 Rey</b></div>`,
- `<div class="mz-aro">${m}</div>`,`<div class="mz-ban"><span>${n.toUpperCase()}</span><em>${yo}</em></div>`,
+ avFr(S.me,'lg','mz_'+c.k),`<div class="mz-ban"><span>${n.toUpperCase()}</span><em>${yo}</em></div>`,
  `<div class="mz-keys">${[0,1,2,3,4].map(x=>`<b${x===3?' class="on"':''}>${x}</b>`).join('')}</div>`,
  `<div class="mz-hoja"><b>Planilla ${n}</b>${['Easy','Hard','Temáticas'].map(x=>`<p>${x}<span>3 · 2</span></p>`).join('')}</div>`,
  `<div class="mz-hoja"><b>Tabla · ${n}</b>${[1,2,3].map(x=>`<p>${x}. MC ${x}<span>${12-x*3}</span></p>`).join('')}</div>`,
  `${m}${m}${m}`,`<div class="mz-salta">${m}</div><b class="mz-env">¡VOTO ENVIADO!</b>`,`<div class="mz-tit">🏅 Maestro de ${n}<small>${yo}</small></div>`][i]}
-function ficha(k){const c=lista().find(x=>x.k===k);if(!c)return;const tengo=votados().has(k),n=votosDe(k),m=metas(k),N=totales(k),lv=m.filter(x=>n>=x).length,sig=m[lv];
+function ficha(k){registrar();const c=lista().find(x=>x.k===k);if(!c)return;const tengo=votados().has(k),n=votosDe(k),m=metas(k),N=totales(k),lv=m.filter(x=>n>=x).length,sig=m[lv];
  const l=L.find(x=>x.i===c.lg)||{},a=ROPA[rasgos(c.k).c]||'#1d4ed8',r=RANGOS[lv-1]||['Sin rango','#6b7280'];
  const pct=sig?Math.min(100,n*100/sig):100;
  const carta=(t,i)=>{const ok=i<lv,listo=true,cerrado=N&&N<10&&m[i]>N;
   return `<article class="mz-card${ok?' ok':''}" style="--r:${RANGOS[i][1]}"><header>${emblema(i,42)}<b>Nivel ${i+1} · ${RANGOS[i][0]}</b><span>${ok?'✓ Conseguido':'🔒 '+(cerrado?'Faltan batallas':m[i]+(m[i]===1?' batalla':' batallas'))}</span></header>
-  <div class="mz-prev">${vista(i,c)}</div><h3>${NIV[i]}</h3><p>Se ve en: ${DONDE[i].toLowerCase()}</p>${!listo?'<button class="mz-b" disabled>Próximamente</button>':ok?`<button class="mz-b" data-u="${i}">Usar</button>`:`<button class="mz-b" disabled>${cerrado?'Se abre al añadir batallas':'Te faltan '+(m[i]-n)}</button>`}</article>`};
+  <div class="mz-prev">${vista(i,c)}</div><h3>${NIV[i]}</h3>${tag(i)}<p>Se ve en: ${DONDE[i].toLowerCase()}</p>${!listo?'<button class="mz-b" disabled>Próximamente</button>':ok?(reclamado(k,i)?`<button class="mz-b mz-ya" data-baul>✓ En tu baúl</button>`:`<button class="mz-b" data-c="${i}">Reclamar</button>`):`<button class="mz-b" disabled>${cerrado?'Se abre al añadir batallas':'Te faltan '+(m[i]-n)}</button>`}</article>`};
  const el=document.createElement('div');el.className='mz-full';el.style.cssText=`--a:${a};--b:${l.c||'#6d28d9'}`;
  el.innerHTML=`<div class="mz-in"><button class="mz-x" data-x>✕ Volver</button>
  <section class="mz-top"><div class="mz-hero">${muneco(c,tengo,0)}</div><small>MAESTRÍA DE ${esc(c.n.toUpperCase())}</small><div class="mz-emb">${emblema(lv-1,130)}</div><h2 style="color:${r[1]}">${r[0]}</h2><p>Nivel ${lv} de 10</p>
  <div class="mz-bar"><i style="width:${pct}%"></i></div><p>${sig?`${n} de ${sig} batallas · faltan ${sig-n} para ser <b>${RANGOS[lv][0]}</b>`:'¡Maestría completa!'}</p>
  <div class="mz-stats"><div><b>${n}</b>votadas</div><div><b>${N||'–'}</b>existen</div><div><b>${lv}</b>premios</div></div></section>
+ ${[...Array(lv).keys()].filter(i=>!reclamado(k,i)).length>1?`<button class="mz-b" data-all style="margin-top:12px">Reclamar todo</button>`:''}
  <div class="mz-ruta">${RANGOS.map((x,i)=>`<div class="${i<lv?'hecho':''}" style="--r:${x[1]}">${emblema(i,66)}${x[0]}<small>${m[i]}</small></div>`).join('')}</div>
  ${NIV.map(carta).join('')}</div>`;
- el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u){if(usar(+b.dataset.u,k))b.textContent='✓ En uso';else if(/^[1456]$/.test(b.dataset.u))b.textContent='Usar'}else if('x'in b.dataset){el.remove();R()}};
+ el.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if('x'in b.dataset){el.remove();R();return}
+  if('baul'in b.dataset){mzBaul();return}
+  const todo='all'in b.dataset;if(!todo&&!b.dataset.c)return;b.disabled=true;
+  if(await reclamar(k,todo?[...Array(lv).keys()]:[+b.dataset.c])){const y=el.scrollTop;el.remove();ficha(k);document.querySelector('.mz-full').scrollTop=y}else b.disabled=false};
  document.body.appendChild(el)}
 document.addEventListener&&document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#cbzgrid [data-k]');if(t&&S.me)ficha(t.dataset.k)});
 function preparar(v){const t=seg({a:v.a,b:v.b});return t>=MIN?1:0}
@@ -268,7 +297,7 @@ async function alGuardar(orig,args,v,nuevo){if(!S.me)return orig.apply(B,args);
   S.myVotes=(await B.votesOfUser(S.me.uid)).slice();
   const nuevos=lista().filter(x=>ks.includes(x.k)&&!antes.has(x.k));
   if(nuevos.length){localStorage.setItem('cbz_visto_'+S.me.uid,'1');setTimeout(()=>celebrar(nuevos),600)}
-  ks.forEach((k,i)=>{const x=lista().find(y=>y.k===k),n=nivel(k);if(x&&n>lv[i]){mzAviso('⭐ '+x.n+': maestría nivel '+n);for(let p=lv[i];p<n;p++)if(PREMIO[p])setTimeout(()=>premio(k,p),700)}});
+  ks.forEach((k,i)=>{const x=lista().find(y=>y.k===k),n=nivel(k);if(x&&n>lv[i]){for(let p=lv[i];p<n;p++)avisoTop(k,p);for(let p=lv[i];p<n;p++)if(PREMIO[p])setTimeout(()=>premio(k,p),700)}});
   conservar();envio()}catch(e){console.error(e)}}
 const _add=B.addVote,_up=B.updateVote;
 B.addVote=function(v){return alGuardar(_add,[v],v,true)};
@@ -332,6 +361,11 @@ const st=document.createElement('style');st.textContent=`
 .cbz-fx{position:fixed;inset:0;z-index:100000;pointer-events:none;display:flex;align-items:center;justify-content:center;text-align:center;color:#fde047;font-size:24px}.cbz-fx>div{width:200px;animation:cbzpop .7s both}
 .cbz-lv{list-style:none;padding:0;text-align:left}.cbz-lv li{display:flex;gap:10px;align-items:center;padding:8px;margin:6px 0;border-radius:14px;border:1px solid #8884;opacity:.55}.cbz-lv li.ok{opacity:1;border-color:#fde047}.cbz-lv i{width:26px;text-align:center;font-style:normal;font-weight:800}.cbz-lv span{flex:1}.cbz-lv small{display:block;opacity:.7}
 #cbzgrid [data-k]{cursor:pointer}
+.mz-rar{display:inline-block;font:800 10px/1 system-ui;text-transform:uppercase;padding:4px 8px;margin:2px 0;border-radius:99px;background:var(--rr);color:#111}
+.mz-ya{background:#ffffff22;color:#fff}
+.mz-top-aviso{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:100005;max-width:440px;margin:auto;display:flex;gap:12px;align-items:center;text-align:left;padding:14px;border-radius:18px;border:3px solid var(--rr);background:linear-gradient(135deg,#3b1678,#12091f);color:#fff;font:13px/1.35 system-ui;box-shadow:0 0 28px var(--rr);animation:mzbaja .5s cubic-bezier(.2,1.5,.4,1) both;cursor:pointer}
+.mz-top-aviso i{font-style:normal;font-size:34px}.mz-top-aviso b{display:block;font-size:15px;color:#fde047}.mz-top-aviso small{display:block;opacity:.75}
+@keyframes mzbaja{from{transform:translateY(-140%)}}
 .cbz-win{z-index:100001;overflow:auto}.cbz-win .cbz-msg{width:100%;max-width:360px;box-sizing:border-box;border:2px solid #fde047}
 .cbz-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:18px 0}
 .cbz-pop{width:130px;animation:cbzpop .7s cubic-bezier(.2,1.6,.4,1) both}.cbz-pop .cbz{content-visibility:visible}
