@@ -791,7 +791,32 @@ function aKey(e){
  if(k==='ArrowUp'){e.preventDefault();aGo(aVert(c,-1));return}
 }
 document.addEventListener('keydown',aKey);
-function kbHint(){if(!isPC())return '';const c=S.selA;return `<div class="kbhint">⌨ ${c&&KBUF==='1'?'Escribe 0 para poner 10, o Enter para dejar 1.':c?'Escribe el número: se queda en la casilla hasta que tú te muevas.':'Selecciona una casilla y escribe el número con tu teclado.'} <span>Flechas, Tab o Enter para moverte · Retroceso para borrar${S.hf?' · Coma, punto o espacio = medio punto':''}${c?` · <a href="#" onclick="event.preventDefault();aOpenSheet()">Abrir selector</a>`:''}</span></div>`}
+/* ===== Flechas ← → = video (±5 s) · Shift + ← → = mover casilla ===== */
+(function(){
+ let T=null,ST=-1,EL=null,GOT=false;
+ const vid=()=>{const f=document.getElementById('vpf');return S.v==='vote'&&f&&f.getClientRects().length&&getComputedStyle(f.parentElement).display!=='none'?f:null};
+ const send=(f,m)=>{try{f.contentWindow.postMessage(JSON.stringify(m),'*')}catch(e){}};
+ const listen=()=>{const f=vid();if(!f)return;if(f!==EL||f.src!==f._src){EL=f;f._src=f.src;T=null;ST=-1;GOT=false}if(!GOT)send(f,{event:'listening',id:1,channel:'widget'})};
+ setInterval(listen,700);
+ window.addEventListener('message',e=>{if(!EL||e.source!==EL.contentWindow)return;let m;try{m=JSON.parse(e.data)}catch(x){return}const i=m&&m.info;if(!i||typeof i!=='object')return;GOT=true;
+  if(typeof i.currentTime==='number')T=i.currentTime;if(typeof i.playerState==='number')ST=i.playerState});
+ window.addEventListener('keydown',e=>{
+  if((e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey)return;
+  const t=e.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return;
+  if(S.auth||S.fb||S.delAsk||S.friendsOpen||S.inboxOpen||S.cfgOpen)return;
+  const f=vid();if(!f)return;
+  e.preventDefault();e.stopImmediatePropagation();listen();
+  if(T==null)return;
+  let base=T;if((ST===-1||ST===5)&&!T){const m=f.src.match(/[?&]start=(\d+)/);if(m)base=+m[1]}
+  T=Math.max(0,base+(e.key==='ArrowRight'?5:-5));
+  send(f,{event:'command',func:'seekTo',args:[T,true]});
+ },true);
+ /* Tras hacer clic en el video, devuelve el teclado a la página para que los números sigan puntuando */
+ const back=()=>{const a=document.activeElement;if(a&&a.id==='vpf'&&!(document.fullscreenElement===a)){a.blur();window.focus()}};
+ window.addEventListener('blur',()=>setTimeout(back,600));
+ document.addEventListener('mouseover',back);
+})();
+function kbHint(){if(!isPC())return '';const c=S.selA;return `<div class="kbhint">⌨ ${c&&KBUF==='1'?'Escribe 0 para poner 10, o Enter para dejar 1.':c?'Escribe el número: se queda en la casilla hasta que tú te muevas.':'Selecciona una casilla y escribe el número con tu teclado.'} <span>← → adelantan el video (Shift + ← → cambia de casilla) · Tab, Enter o ↑ ↓ para moverte · Retroceso para borrar${S.hf?' · Coma, punto o espacio = medio punto':''}${c?` · <a href="#" onclick="event.preventDefault();aOpenSheet()">Abrir selector</a>`:''}</span></div>`}
 function votarReplicaA(){if(S.rep==='voted')return;S.rounds.push(REPA);S.sc.push([[null],[null]]);S.rep='voted';S.ri=S.rounds.length-1;S.selA=null;R()}
 function quitarReplicaA(){const k=S.rounds.findIndex(r=>r.rep);if(k>=0){S.rounds.splice(k,1);S.sc.splice(k,1)}S.rep=null;S.selA=null;S.sheet=null;S.ri=0;R()}
 function actRowsV(v){const nm=Array.isArray(v.al)?v.al:null,n=nm?nm.length:Math.min(ACT.length,v.sc[0].a.length),rows=[];for(let i=0;i<n;i++)rows.push({r:(nm&&nm[i])||(ACT[i]&&ACT[i].k)||('Ronda '+(i+1)),ta:v.sc[0].a[i],tb:v.sc[0].b[i]});if(v.sc[1])rows.push({r:'Réplica',ta:sum(v.sc[1].a),tb:sum(v.sc[1].b)});return rows}
@@ -1314,7 +1339,7 @@ function bGo(c){if(!c)return;KBUF='';clearTimeout(KT);S.selB={ri:c.ri,m:c.m,idx:
 function bOpenSheet(){const c=bCur();if(!c)return;const cur=S.sc[S.ri][c.m][c.idx];S.sheet={m:c.m,idx:c.idx,max:maxAt(c.idx),str:cur==null?'':fmtKey(cur)};S.selB=null;KLAST=null;S.kpe='';R()}
 function bHintH(){if(!isPC()||S.fmt==='actual')return '';const c=bCur(),r=bRange();const mx=c?maxAt(c.idx):(r&&r.part.max)||4;
  const _rd=S.rounds[S.ri],_pt=_rd&&_rd.p&&_rd.p[S.pi],_an=_pt?altN(_rd,_pt):0;
- return `<div class="kbhint">${_an?`<button class="altb${altOn()?' on':''}" onclick="altToggle()" title="Al pasar a la siguiente casilla salta al otro competidor (cada ${_an>1?_an+' casillas':'casilla'})">⇄ Alternar${altOn()?' ✓':''}</button>`:''}⌨ ${c?`Escribe de 0 a ${mx} · coma, punto o espacio = medio punto`:'Selecciona una casilla y escribe el número con tu teclado.'} <span>Flechas, Tab o Enter para moverte · Retroceso para borrar${c?` · <a href="#" onclick="event.preventDefault();bOpenSheet()">Abrir selector</a>`:''}</span></div>`}
+ return `<div class="kbhint">${_an?`<button class="altb${altOn()?' on':''}" onclick="altToggle()" title="Al pasar a la siguiente casilla salta al otro competidor (cada ${_an>1?_an+' casillas':'casilla'})">⇄ Alternar${altOn()?' ✓':''}</button>`:''}⌨ ${c?`Escribe de 0 a ${mx} · coma, punto o espacio = medio punto`:'Selecciona una casilla y escribe el número con tu teclado.'} <span>← → adelantan el video (Shift + ← → cambia de casilla) · Tab, Enter o ↑ ↓ para moverte · Retroceso para borrar${c?` · <a href="#" onclick="event.preventDefault();bOpenSheet()">Abrir selector</a>`:''}</span></div>`}
 function bKey(e){
  if(S.difKb||S.sheet||S.difSheet||S.plSheet)return;
  if(e.ctrlKey||e.metaKey||e.altKey)return;
