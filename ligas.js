@@ -105,7 +105,32 @@ function arrange(){
   [...box.rest.querySelectorAll('.sec')].find(h=>/Más batallas/i.test(h.textContent)).after(nxf)}
  app.appendChild(root);
 }
-const run=()=>{try{arrange()}catch(e){console.error('ligas.js',e)}};
+/* La tarjeta de «Más batallas» va pasando por las batallas del calendario */
+const CADA=4000;
+let turno=0;
+function cruces(){
+ const hoy=new Date();hoy.setHours(0,0,0,0);
+ const ev=CAL.filter(e=>e.k==='next').sort((a,b)=>(a.dt||'9999').localeCompare(b.dt||'9999'));
+ const fut=ev.filter(e=>!e.dt||new Date(e.dt+'T12:00:00')>=hoy);
+ return (fut.length?fut:ev).flatMap(e=>(e.b||[]).map(x=>{try{const b=batOf(e,x);return b.a&&b.b?{e,vs:b.a+' vs '+b.b}:null}catch(_){return null}}).filter(Boolean));
+}
+function pinta(anima){
+ const c=document.querySelector('#lgx .nxf'), l=cruces();
+ if(!c||!l.length)return;
+ const {e,vs}=l[turno%l.length], f=e.dt?mesCorto(e.dt):null;
+ const d=e.dt?Math.round((new Date(e.dt+'T12:00:00')-new Date().setHours(12,0,0,0))/864e5):-1;
+ const t=c.querySelectorAll('.nxf-t');if(t.length<2)return;
+ let b=c.querySelector(':scope>b');if(!b){b=document.createElement('b');t[1].before(b)}
+ t[0].children[0].textContent=e.n;
+ t[0].children[1].textContent=d<0?'':d===0?'Hoy':d===1?'Mañana':'Faltan '+d+' días';
+ b.textContent=vs;
+ t[1].children[0].textContent=(f?f.d+' '+f.m+' · ':'')+(e.s||e.d||'');
+ c.setAttribute('onclick',"openLg('"+e.i+"')");
+ if(anima&&b.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)
+  [t[0],b,t[1].children[0]].forEach(n=>n.animate([{opacity:0,transform:'translateX(18px)'},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out'}));
+}
+setInterval(()=>{if(document.hidden||!document.querySelector('#lgx .nxf'))return;turno++;try{pinta(true)}catch(e){console.error('ligas.js',e)}},CADA);
+const run=()=>{try{arrange();pinta(false)}catch(e){console.error('ligas.js',e)}};
 const r0=R;R=function(){const r=r0.apply(this,arguments);run();return r};
 new MutationObserver(run).observe(document.getElementById('app'),{childList:true});
 run();
