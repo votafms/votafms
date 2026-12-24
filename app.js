@@ -795,9 +795,16 @@ document.addEventListener('keydown',aKey);
 (function(){
  let T=null,ST=-1,EL=null,GOT=false,VM=false;
  const chip=document.createElement('button');chip.type='button';chip.tabIndex=-1;
- chip.style.cssText='position:fixed;left:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:1250;display:none;border:2px solid #fff;border-radius:999px;padding:9px 14px;font:800 13px system-ui;color:#fff;cursor:pointer';
- document.body.appendChild(chip);
- const paint=()=>{const on=isPC()&&!!vid();chip.style.display=on?'':'none';if(!on){VM=false;return}chip.textContent=VM?'⌨ Flechas ← →: VIDEO':'⌨ Flechas ← →: PLANILLA';chip.style.background=VM?'#dc2626':'#1f2937'};
+ chip.title='Elige qué mueven las flechas izquierda y derecha. J y L siempre mueven el video.';
+ const CSS='display:flex;align-items:center;justify-content:center;gap:6px;width:fit-content;margin:6px 0 6px auto;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:5px 11px;font:700 12px system-ui;color:#fff;cursor:pointer;';
+ /* El botón va debajo del video (en pantalla completa, arriba a la izquierda), nunca encima de los controles */
+ const paint=()=>{const f=isPC()&&vid();if(!f){if(chip.isConnected)chip.remove();VM=false;return}
+  const slot=document.getElementById('wcslot'),anchor=slot||f.parentElement,full=anchor.classList.contains('vfs')||f.parentElement.classList.contains('vfs');
+  if(full){if(chip.parentNode!==document.body)document.body.appendChild(chip)}else if(anchor.nextSibling!==chip)anchor.after(chip);
+  const css=CSS+(full?'position:fixed;left:10px;top:10px;z-index:1250;margin:0;':'')+'background:'+(VM?'#dc2626':'#1f2937');
+  if(chip.dataset.css!==css){chip.dataset.css=css;chip.style.cssText=css}
+  const txt='⌨ ← → mueven: '+(VM?'EL VIDEO':'LA PLANILLA')+' · cambiar';if(chip.textContent!==txt)chip.textContent=txt};
+ new MutationObserver(()=>paint()).observe(document.getElementById('app')||document.body,{childList:true,subtree:true});
  const mode=v=>{VM=v;paint()};
  chip.addEventListener('mousedown',e=>e.preventDefault());
  chip.addEventListener('click',()=>{mode(!VM);chip.blur()});
@@ -1290,16 +1297,23 @@ async function setPl(id){if(!S.me)return;
  .pl-scroll .pgrid{--ptw:34px;column-gap:3px!important}
  .pl-scroll .pgrid>.ph{font-size:8.5px!important}
  .pl-scroll .cell,.pl-scroll .tot{font-size:14px!important;border-radius:8px!important}
-}`;document.head.appendChild(st)})();
+}
+.pl-scroll .pgrid.pwrap{grid-template-columns:repeat(var(--n),minmax(0,1fr))!important;column-gap:6px!important;row-gap:6px!important}
+.pl-scroll .pgrid.pwrap>.pname,.pl-scroll .pgrid.pwrap>.rspt{grid-column:1/-1;text-align:left}
+.pl-scroll .pgrid.pwrap>.rspn{grid-column:-2/-1}
+.pl-scroll .pwrap>.cell{position:relative;height:50px!important;padding-top:12px!important}
+.pl-scroll .cell>.clab{position:absolute;top:3px;left:0;right:0;font-size:9px;font-weight:700;line-height:1;opacity:.65;pointer-events:none}
+.pl-scroll .pwrap>.tot{height:50px!important}`;document.head.appendChild(st)})();
 function roundV(){
  const st=stepsList(),i=curStep(),cur=st[i]||st[0],rd=S.rounds[S.ri],part=rd.p[S.pi],n=st.length;
  const vals=part.c+3;let off=0;for(let k=0;k<S.pi;k++)off+=rd.p[k].c+3;
- const grid=`--n:${vals};grid-template-columns:var(--pnm,108px) repeat(${vals},minmax(0,1fr)) var(--ptw,54px)`;
- const head=`<div class="pgrid" style="${grid}"><span></span>${Array.from({length:part.c},(_,j)=>`<span class="ph">${j+1}</span>`).join('')}<span class="ph">Téc.</span><span class="ph">Flow</span><span class="ph">P.Esc</span><span class="ph">Tot.</span></div>`;
+ const wrap=part.c>6,cols=Math.max(4,Math.ceil(part.c/2));
+ const grid=wrap?`--n:${cols}`:`--n:${vals};grid-template-columns:var(--pnm,108px) repeat(${vals},minmax(0,1fr)) var(--ptw,54px)`;
+ const head=wrap?'':`<div class="pgrid" style="${grid}"><span></span>${Array.from({length:part.c},(_,j)=>`<span class="ph">${j+1}</span>`).join('')}<span class="ph">Téc.</span><span class="ph">Flow</span><span class="ph">P.Esc</span><span class="ph">Tot.</span></div>`;
  const order=((i+(S.first||0))%2===0)?[0,1]:[1,0];
  const hrK=S.ri+'_'+S.pi,hr=!!(S.hideRd&&S.hideRd[hrK]),hrN=part.t||rd.n;
  const rows=order.map(m=>{const ps=sum(S.sc[S.ri][m].slice(off,off+vals));
-  return `<div class="pgrid" style="${grid};margin-top:6px"><span class="pname" style="color:${m?'var(--ac2)':'var(--ac)'}">${esc(wcPn(m))}</span>${Array.from({length:vals},(_,j)=>{const idx=off+j,v=S.sc[S.ri][m][idx];return `<button class="cell ${j>=part.c?'crit ':''}${v==null?'empty':'set'}${m?' b':''}${(v===3||v===3.5)?' v3':v===4?' v4':''}${bSel(m,idx)?' sel':''}" onclick="pick(${m},${idx})">${v==null?'–':fmt(v)}</button>`}).join('')}<div class="tot">${hr?'·':fmt(ps)}</div></div>`}).join('');
+  return `<div class="pgrid${wrap?' pwrap':''}" style="${grid};margin-top:6px"><span class="pname" style="color:${m?'var(--ac2)':'var(--ac)'}">${esc(wcPn(m))}</span>${Array.from({length:vals},(_,j)=>{const idx=off+j,v=S.sc[S.ri][m][idx];return `<button class="cell ${j>=part.c?'crit ':''}${v==null?'empty':'set'}${m?' b':''}${(v===3||v===3.5)?' v3':v===4?' v4':''}${bSel(m,idx)?' sel':''}" onclick="pick(${m},${idx})" ${wrap&&j===part.c?'style="grid-column-start:1"':''}>${wrap?`<small class="clab">${j<part.c?j+1:['Téc.','Flow','P.Esc'][j-part.c]}</small>`:''}${v==null?'–':fmt(v)}</button>`}).join('')}<div class="tot" ${wrap?`style="grid-column:4/-1"`:''}>${hr?'·':fmt(ps)}</div></div>`}).join('');
  const bar=`<div class="stepbar">${st.map((x,k)=>`<button class="sbtn ${k===i?'on':k<i?'done':''}" onclick="goStep(${k})"><span class="sdot">${k+1}</span><span class="slab">${esc(x.lab)}</span></button>`).join('')}</div>`;
  const foot=S.hideTot?`<div class="pl-foot"><span class="pl-lab" style="grid-column:1/4">TOTALES OCULTOS</span></div>`:`<div class="pl-foot"><span class="pl-lab">${cur.rep?'RÉPLICA':'TOTAL'}</span><div class="pl-tot" style="color:var(--ac)">${fmt(cur.rep?repTotM(0):mainTot(0))}<small>${esc(S.bt.a)}</small></div><div class="pl-tot" style="color:var(--ac2)">${fmt(cur.rep?repTotM(1):mainTot(1))}<small>${esc(S.bt.b)}</small></div></div>`;
  return `${bar}
@@ -4521,9 +4535,9 @@ function rspTap(m,j){const k=rspKey();S.rsp=S.rsp||{};const cur=rspGet(k,m);cur[
   const row=rows[1];if(!row)return h;
   const tot=row.querySelector('.tot');
   if(tot&&tot.textContent.trim()!=='·'){const base=sum(S.sc[S.ri][m].slice(rspOff(),rspOff()+vals));tot.textContent=fmt(base+n)}
-  const grid=`--n:${vals};grid-template-columns:var(--pnm,108px) repeat(${vals},minmax(0,1fr)) var(--ptw,54px)`;
-  const ln=document.createElement('div');ln.className='pgrid rspl';ln.setAttribute('style',grid);
-  ln.innerHTML=`<span class="rspt">Respuestas</span>${Array.from({length:vals},(_,j)=>j<RSP_N?`<span class="rspw"><button class="rspc${on[j]?' on':''}" onclick="rspTap(${m},${j})" aria-label="Respuesta ${j+1}${on[j]?' marcada':''}">${on[j]?'✅':''}</button></span>`:'<span></span>').join('')}<span class="rspn">${n?'+'+n:''}</span>`;
+  const wrap=part.c>6,grid=wrap?`--n:${Math.max(4,Math.ceil(part.c/2))}`:`--n:${vals};grid-template-columns:var(--pnm,108px) repeat(${vals},minmax(0,1fr)) var(--ptw,54px)`;
+  const ln=document.createElement('div');ln.className='pgrid rspl'+(wrap?' pwrap':'');ln.setAttribute('style',grid);
+  ln.innerHTML=`<span class="rspt">Respuestas</span>${Array.from({length:vals},(_,j)=>j<RSP_N?`<span class="rspw"><button class="rspc${on[j]?' on':''}" onclick="rspTap(${m},${j})" aria-label="Respuesta ${j+1}${on[j]?' marcada':''}">${on[j]?'✅':wrap?j+1:''}</button></span>`:wrap?'':'<span></span>').join('')}<span class="rspn">${n?'+'+n:''}</span>`;
   row.insertAdjacentElement('afterend',ln);
   return tp.innerHTML}catch(e){return h}}}
 function rspOff(){let off=0;const rd=S.rounds[S.ri];for(let q=0;q<S.pi;q++)off+=rd.p[q].c+3;return off}
@@ -4677,3 +4691,8 @@ function collapseSecs(){
  })}
 const _Rcs=R;R=function(){const r=_Rcs.apply(this,arguments);try{collapseSecs()}catch(e){}try{window.__perfScan&&window.__perfScan()}catch(e){}return r};
 
+
+/* Casillas proporcionadas en rondas con muchas columnas (ya no salen estiradas) */
+(function(){const st=document.createElement('style');st.textContent=`
+.pl-scroll .pgrid:not(.pwrap)>.cell{box-sizing:border-box;width:100%!important;height:auto!important;min-height:0!important;max-height:52px!important;aspect-ratio:4/5!important;align-self:center;padding:0!important;border-radius:8px!important}
+.pl-scroll .pgrid:not(.pwrap)>.tot{min-height:0!important;height:auto!important;align-self:center;padding:8px 0!important}`;document.head.appendChild(st)})();
