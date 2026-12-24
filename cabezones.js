@@ -99,7 +99,7 @@ function cabezonesV(){
  if(!S.me)return `<div class="hero"><span class="kicker">Cabezones</span><h1>Tu vitrina de MCs</h1><p>Crea una cuenta y vota batallas para coleccionarlos.</p></div>`;
  cargar();const all=lista(),v=votados(),n=all.filter(c=>v.has(c.k)).length,pc=all.length?Math.round(n*100/all.length):0;
  const chip=(k,t)=>`<button class="${filtro===k?'on':''}" onclick="cbzF('${k}')">${t}</button>`;
- return `<div class="cbz-hero"><h1>CABEZONES</h1><p>Vota una batalla de un MC (5 min mínimo) y es tuyo. Tócalo para ver su maestría.</p>${TIT?`<p>🏅 ${esc(TIT)}</p>`:''}<button class="cbz-help" onclick="cbzTour()">¿Cómo funciona?</button><br><b>${n}<small>/${all.length}</small></b><div class="cbz-bar"><i style="width:${pc}%"></i></div></div>
+ return `<div class="cbz-hero"><h1>CABEZONES</h1><p>Vota una batalla de un MC (5 min mínimo) y es tuyo. Tócalo para ver su maestría.</p>${TIT?`<p>🏅 ${esc(TIT)}</p>`:''}<button class="cbz-help" onclick="cbzTour()">¿Cómo funciona?</button> <button class="cbz-help" onclick="mzBaul()">🎁 Mi baúl</button><br><b>${n}<small>/${all.length}</small></b><div class="cbz-bar"><i style="width:${pc}%"></i></div></div>
  <div class="alch">${chip('all','Todos')}${chip('si','Los míos')}${chip('no','Me faltan')}</div>
  <input class="alq" placeholder="Buscar MC…" value="${esc(q)}" oninput="cbzQ(this.value)">
  <div class="cbz-grid" id="cbzgrid">${S.myVotes?grid():'<p class="mu">Cargando tus votos…</p>'}</div>`}
@@ -141,25 +141,40 @@ function celebrar(nuevos){const n=nuevos.length,el=document.createElement('div')
 const MIN=300,BASE_N=[1,2,3,4,5,7,9,12,16,20];
 const NIV=['Burbuja de chat','Reacciones','Marco','Banner','Controles','Planilla','Tabla','Vitrina','Animación de envío','Título'];
 const par=(a,b)=>[key(a),key(b)].sort().join('|');
-function totales(k){const s=new Set();try{for(const x in SEASON_JOR)SEASON_JOR[x].forEach(j=>j.b.forEach(b=>{if(votados([{a:b[0],b:b[1]}]).has(k))s.add(x+'|'+par(b[0],b[1]))}))}catch(e){}return s.size}
+let TOT=null;
+function totales(k){if(!TOT){TOT={};try{const v=new Set();for(const x in SEASON_JOR)SEASON_JOR[x].forEach(j=>j.b.forEach(b=>{const id=x+'|'+par(b[0],b[1]);if(v.has(id))return;v.add(id);votados([{a:b[0],b:b[1]}]).forEach(m=>TOT[m]=(TOT[m]||0)+1)}))}catch(e){TOT=null;return 0}}return TOT[k]||0}
 function metas(k){const N=Math.min(totales(k)||20,20);let p=0;return BASE_N.map(b=>p=Math.max(p+1,Math.ceil(N*b/20)))}
 function votosDe(k,l=S.myVotes){return new Set((l||[]).filter(v=>v.mz!==0&&votados([v]).has(k)).map(v=>bkey(v))).size}
 const nivel=(k,l)=>{const n=votosDe(k,l);return metas(k).filter(m=>n>=m).length};
 /* marco, banner y título: se registran en la app para que los demás también los vean */
 let reg=false;
+/* burbuja, reacciones y vitrina en las pantallas de la app */
+const mzId=v=>/^mz_[a-z0-9]+$/.test(v||'')?v:'';
+function reacciones(){const c=RX&&S.myVotes&&nivel(RX)>=2&&lista().find(x=>x.k===RX),n=c?c.n.replace(/[<>&"'\\]/g,''):'';return c?['🔥 '+n,'👑 '+n,'😮 ¡Uff!','🎤 ¡Barras!']:[]}
+function enganchar(){
+ if(typeof chatMsgsH==='function'){const o=chatMsgsH;chatMsgsH=function(){const h=o.apply(this,arguments),c=S.chat;if(!c)return h;
+  if(c.mzb===undefined){c.mzb='';B.getUser(c.uid).then(u=>{c.mzb=mzId(u&&u.shop&&u.shop.bub);if(c.mzb&&S.chat===c)chatPaint(true)}).catch(()=>{})}
+  const yo=mzId(S.me&&S.me.shop&&S.me.shop.bub);return h.replace(/class="cb (u|m)/g,(m,w)=>{const b=w==='u'?yo:c.mzb;return b?m+' mzb '+b:m})}}
+ const botones=(box,enviar)=>{const l=reacciones(),sig=l.join();if(!box||box.dataset.mz===sig)return;box.dataset.mz=sig;box.querySelectorAll('.mzr').forEach(b=>b.remove());l.forEach(t=>{const b=document.createElement('button');b.className='nxr mzr';b.textContent=t;b.onclick=()=>enviar(t);box.appendChild(b)})};
+ if(typeof duChatEl==='function'){const o=duChatEl;duChatEl=function(){const el=o.apply(this,arguments);botones(el.querySelector('#durxt'),t=>duReact(t));return el}}
+ setInterval(()=>{const i=document.getElementById('cin');if(!i||!window.nxSend)return;let box=document.getElementById('mzqr');if(!box){box=document.createElement('div');box.id='mzqr';box.className='nxqr';const bar=i.closest('.iabar')||i.parentNode;bar.parentNode.insertBefore(box,bar)}botones(box,t=>window.nxSend(t))},700);
+ const vit=(html,id)=>html.replace('nxvit vit_oro','nxvit '+id);
+ if(typeof profileHead==='function'){const o=profileHead;profileHead=function(u,isMe,uid){const id=!isMe&&mzId(u&&u.shop&&u.shop.vit);return id?vit(o.call(this,{...u,shop:{...u.shop,vit:'vit_oro'}},isMe,uid),id):o.apply(this,arguments)}}
+ if(window.nxVitMe){const o=window.nxVitMe;window.nxVitMe=()=>{const x=S.me&&S.me.shop,id=mzId(x&&x.vit);if(!id)return o();const v=x.vit;x.vit='vit_oro';try{return vit(o(),id)}finally{x.vit=v}}}}
 function registrar(){if(reg||!window.FB)return;reg=true;let css='@keyframes mzaro{50%{box-shadow:0 0 0 3px var(--a),0 0 0 6px #fde047,0 0 18px 6px var(--a)}}';
  lista().forEach(c=>{const id='mz_'+c.k,l=L.find(x=>x.i===c.lg)||{},a=ROPA[rasgos(c.k).c]||'#1d4ed8',b=l.c||'#6d28d9';
   FRAME_IDS.push(id);TITLES[id]={t:'Maestro de '+c.n};TT_TIER[id]='leg';
-  css+=`.fr-${id},.frw-${id}>.av{--a:${a};box-shadow:0 0 0 3px #fde047,0 0 0 6px var(--a),0 0 12px 4px var(--a);animation:mzaro 2.4s ease-in-out infinite}.bn-${id}{background:radial-gradient(circle at 85% 20%,#fde04788,transparent 35%),repeating-linear-gradient(115deg,transparent 0 22px,#ffffff14 22px 26px),linear-gradient(135deg,${a},#0b1026 55%,${b})!important}.bn-${id}::after{content:${JSON.stringify(c.n.toUpperCase().replace(/[<>]/g,''))};position:absolute;right:12px;bottom:6px;font-weight:900;font-size:28px;color:#ffffff55;pointer-events:none}`});
+  css+=`.cb.mzb.${id}{background:linear-gradient(135deg,${a},#0b1026 60%,${b})!important;color:#fff!important;border:2px solid #fde047!important;border-radius:18px 4px 18px 4px!important;box-shadow:0 0 12px ${a}!important}.cb.mzb.${id}::before{content:"⭐ "}.cb.mzb.${id} *{color:#fff!important}.nxvit.${id}{border:3px solid #fde047;background:linear-gradient(160deg,${a},#0b1026 60%,${b});box-shadow:0 0 20px ${a}}.fr-${id},.frw-${id}>.av{--a:${a};box-shadow:0 0 0 3px #fde047,0 0 0 6px var(--a),0 0 12px 4px var(--a);animation:mzaro 2.4s ease-in-out infinite}.bn-${id}{background:radial-gradient(circle at 85% 20%,#fde04788,transparent 35%),repeating-linear-gradient(115deg,transparent 0 22px,#ffffff14 22px 26px),linear-gradient(135deg,${a},#0b1026 55%,${b})!important}.bn-${id}::after{content:${JSON.stringify(c.n.toUpperCase().replace(/[<>]/g,''))};position:absolute;right:12px;bottom:6px;font-weight:900;font-size:28px;color:#ffffff55;pointer-events:none}`});
  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+ enganchar();
  if(typeof bnOf==='function'){const o=bnOf;bnOf=u=>{const x=u&&u.shop;return x&&x.v>=2&&String(x.bn).startsWith('mz_')?'bn-'+x.bn:o(u)}}}
 /* si bajas de nivel, se quita */
-function revisar(){const x=S.me&&S.me.shop;if(!x||!S.myVotes)return;const q={};[['frame',3],['bn',4],['title',10]].forEach(([f,n])=>{const id=String(x[f]||'');if(id.startsWith('mz_')&&nivel(id.slice(3))<n)q[f]=''});if(Object.keys(q).length)shopSave({...x,...q})}
+function revisar(){const x=S.me&&S.me.shop;if(!x||!S.myVotes)return;const q={};[['bub',1],['frame',3],['bn',4],['vit',8],['title',10]].forEach(([f,n])=>{const id=String(x[f]||'');if(id.startsWith('mz_')&&nivel(id.slice(3))<n)q[f]=''});if(Object.keys(q).length)shopSave({...x,...q})}
 const ref=()=>FB.fm.doc(FB.db,'users',S.me.uid);
 let sync='';
 async function mzGuardar(extra){try{await FB.fm.setDoc(ref(),extra,{merge:true})}catch(e){console.error(e)}}
-async function cargarPerfil(){if(!S.me||perfil===S.me.uid||!window.FB||!FB.db)return;const u=perfil=S.me.uid;KEEP=[];TIT='';sync='';
- try{const d=await FB.fm.getDoc(ref()),x=d.exists()?d.data():{};KEEP=x.cbz||[];TIT=x.cbzT||'';sync=u;if(S.v==='cabezones')R()}catch(e){perfil=''}}
+async function cargarPerfil(){if(!S.me||perfil===S.me.uid||!window.FB||!FB.db)return;const u=perfil=S.me.uid;KEEP=[];TIT=SK=PL=TB=RX='';sync='';
+ try{const d=await FB.fm.getDoc(ref()),x=d.exists()?d.data():{};KEEP=x.cbz||[];TIT=x.cbzT||'';SK=x.cbzS||'';PL=x.cbzP||'';TB=x.cbzTb||'';RX=x.cbzR||'';sync=u;if(S.v==='cabezones')R()}catch(e){perfil=''}}
 function conservar(){if(!S.me||sync!==S.me.uid||!S.myVotes)return;const t=[...votados()];if(t.length>KEEP.length){KEEP=t;mzGuardar({cbz:t})}}
 /* tiempo en la batalla */
 const tk=b=>'cbz_t_'+S.me.uid+'_'+par(b.a,b.b);
@@ -167,7 +182,7 @@ const seg=b=>{try{return +localStorage.getItem(tk(b))||0}catch(e){return 0}};
 const mmss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 let chipEl=null;
 let vuelta=0;
-setInterval(()=>{registrar();cargarPerfil();conservar();if(++vuelta%10===0)revisar();
+setInterval(()=>{registrar();cargarPerfil();conservar();pintar();if(++vuelta%10===0)revisar();
  const ver=S.me&&S.v==='vote'&&S.bt&&S.bt.a&&document.visibilityState!=='hidden';
  if(!ver){if(chipEl){chipEl.remove();chipEl=null}return}
  const t=seg(S.bt)+1;try{localStorage.setItem(tk(S.bt),t)}catch(e){}
@@ -176,15 +191,54 @@ setInterval(()=>{registrar();cargarPerfil();conservar();if(++vuelta%10===0)revis
 function mzAviso(t){const e=document.createElement('div');e.className='cbz-time';e.style.bottom='130px';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),5000)}
 function envio(){let k='';try{k=localStorage.getItem('cbz_fx_'+S.me.uid)}catch(e){}const c=k&&lista().find(x=>x.k===k);if(!c||nivel(k)<9)return;
  const e=document.createElement('div');e.className='cbz-fx';e.innerHTML=`<div>${muneco(c,true,0)}<b>¡VOTO ENVIADO!</b></div>`;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
-function ficha(k){const c=lista().find(x=>x.k===k);if(!c)return;const tengo=votados().has(k),n=votosDe(k),m=metas(k),N=totales(k),lv=m.filter(x=>n>=x).length,sig=m[lv];
+const PREMIO={0:['💬','Burbuja'],1:['🔥','Reacciones'],6:['📊','Tabla'],7:['🏆','Vitrina'],2:['🖼️','Marco'],3:['🚩','Banner'],4:['🎛️','Controles'],5:['📋','Planilla'],8:['🎆','Animación de envío'],9:['🏅','Título']};
+let SK='',PL='',TB='',RX='',estilo=null;
+/* controles y planilla con los colores del MC */
+function pintar(){if(!S.me){if(estilo)estilo.textContent='';return}let css='';
+ const col=k=>{const c=lista().find(x=>x.k===k),l=c&&L.find(x=>x.i===c.lg)||{};return c&&{n:c.n.replace(/["\\<>]/g,''),a:ROPA[rasgos(k).c]||'#1d4ed8',b:l.c||'#6d28d9'}};
+ const q=SK&&S.myVotes&&nivel(SK)>=5&&col(SK),p=PL&&S.myVotes&&nivel(PL)>=6&&col(PL),R0='html:root body ';
+ const t=TB&&S.myVotes&&nivel(TB)>=7&&col(TB);
+ if(t)css+=`${R0}.std,${R0}.stbl i{background-color:${t.a}33!important;border-bottom:2px solid ${t.a}!important}${R0}.sth,${R0}.stbl i.h{background-color:${t.a}88!important;color:#fff!important;border-bottom:2px solid #fde047!important}${R0}.stbl{outline:3px solid ${t.a};outline-offset:3px;border-radius:10px;box-shadow:0 0 22px ${t.a}}`;
+ if(q)css+=['.pk button','.cell','.nxk'].map(x=>R0+x).join()+`{border-radius:14px!important;border:2px solid #fde047!important;background:linear-gradient(160deg,${q.a},#0b1026 70%,${q.b})!important;color:#fff!important;text-shadow:0 1px 3px #000;box-shadow:0 4px 0 #0008,inset 0 0 10px ${q.a}!important}${R0}.cell *{color:inherit!important}${R0}.cell.sel,${R0}.pk button.on{background:linear-gradient(160deg,#fde047,#f59e0b)!important;color:#111!important;text-shadow:none;outline:3px solid #fff!important}`;
+ if(p)css+=`${R0}.pl-card{border:3px solid ${p.a}!important;border-radius:22px!important;background:repeating-linear-gradient(115deg,transparent 0 26px,#ffffff0a 26px 30px),linear-gradient(180deg,${p.a}55,#0b1026 45%,${p.b}44)!important;box-shadow:0 0 0 2px #fde047,0 0 24px ${p.a}!important;color:#fff!important;--tx:#fff;--mu:#cbd5e1}${R0}.pl-card .pl-head{border-bottom:2px solid #fde047!important}${R0}.pl-card .pl-kicker{color:#fde047!important}${R0}.pl-card .pl-title::after{content:" · ${p.n}";color:#fde047}`;
+ if(!estilo){estilo=document.createElement('style');document.head.appendChild(estilo)}if(estilo.textContent!==css)estilo.textContent=css}
+function usar(i,k){const c=lista().find(x=>x.k===k);if(!c)return false;
+ if(i===1||i===6){const otra=(i===1?RX:TB)===k;if(i===1)RX=otra?'':k;else TB=otra?'':k;mzGuardar({cbzR:RX,cbzTb:TB});pintar();mzAviso(otra?'Quitado':i===1?'Ya salen en el chat y en duelos':'Se verá en las tablas de liga');return !otra}
+ if(i===4||i===5){const otra=(i===4?SK:PL)===k;if(i===4)SK=otra?'':k;else PL=otra?'':k;mzGuardar({cbzS:SK,cbzP:PL});pintar();mzAviso(otra?'Diseño quitado':'Se verá al votar una batalla');return !otra}
+ if(i===8){try{localStorage.setItem('cbz_fx_'+S.me.uid,k)}catch(e){}return true}
+ const f={0:'bub',2:'frame',3:'bn',7:'vit',9:'title'}[i];if(!(S.me.shop&&S.me.shop.v>=2)){mzAviso('Abre la Tienda una vez y vuelve a tocar «Usar»');return false}
+ registrar();if(f==='title'){TIT='Maestro de '+c.n;mzGuardar({cbzT:TIT})}shopSave({...S.me.shop,[f]:'mz_'+k});return true}
+/* apertura del cofre al ganar una recompensa */
+function premio(k,i){const c=lista().find(x=>x.k===k);if(!c)return;const [ic,n]=PREMIO[i],el=document.createElement('div');el.className='cbz-ov cbz-win mz-pr';
+ el.innerHTML=`<div class="mz-rayos"></div><div class="cbz-msg"><div class="mz-cofre"><i></i><u></u><span>${ic}</span></div><small>RECOMPENSA DE MAESTRÍA · NIVEL ${i+1}</small><b>${i===9?'Maestro de '+esc(c.n):n+' '+esc(c.n)}</b><div style="width:110px;margin:8px auto">${muneco(c,true,0)}</div><p>Guardado en tu baúl</p><button class="btn" data-u>Usar ahora</button> <button class="btn" data-x>Seguir</button></div>`;
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('u'in b.dataset){if(usar(i,k))el.remove()}else el.remove()};document.body.appendChild(el)}
+window.mzBaul=()=>{if(!S.me)return;const items=[];lista().filter(c=>votados().has(c.k)).forEach(c=>{const lv=nivel(c.k);[9,8,7,6,5,4,3,2,1,0].forEach(i=>{if(i<lv)items.push({c,i})})});
  const el=document.createElement('div');el.className='cbz-ov cbz-win';
- const fila=(t,i)=>{const ok=i<lv,usar=ok&&[2,3,8,9].includes(i);return `<li class="${ok?'ok':''}"><i>${ok?'✓':i+1}</i><span>${i===9?'Título «Maestro de '+esc(c.n)+'»':t}<small>${N&&N<10&&m[i]>N?'Se abre al añadir batallas':m[i]+(m[i]===1?' batalla':' batallas')}${[2,3,8,9].includes(i)?'':' · diseño en camino'}</small></span>${usar?`<button class="btn" data-u="${i}">Usar</button>`:''}</li>`};
- el.innerHTML=`<div class="cbz-msg"><div style="width:150px;margin:auto">${muneco(c,tengo,0)}</div><b>Maestría nivel ${lv}/10</b><div class="cbz-bar"><i style="width:${sig?Math.min(100,n*100/sig):100}%"></i></div><p>${sig?`${n}/${sig} · te faltan ${sig-n} para el nivel ${lv+1}`:'¡Maestría completa!'}</p><ul class="cbz-lv">${NIV.map(fila).join('')}</ul><button class="btn" data-x>Cerrar</button></div>`;
- el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='8'){try{localStorage.setItem('cbz_fx_'+S.me.uid,k)}catch(x){}b.textContent='En uso'}
-  else if(['2','3','9'].includes(b.dataset.u)){const f={2:'frame',3:'bn',9:'title'}[b.dataset.u];
-   if(!(S.me.shop&&S.me.shop.v>=2)){mzAviso('Abre la Tienda una vez y vuelve a tocar «Usar»');return}
-   if(f==='title'){TIT='Maestro de '+c.n;mzGuardar({cbzT:TIT})}
-   shopSave({...S.me.shop,[f]:'mz_'+k});b.textContent='En uso'}else if('x'in b.dataset){el.remove();R()}};
+ el.innerHTML=`<div class="cbz-msg"><b>🎁 Tu baúl (${items.length})</b><ul class="cbz-lv">${items.map(({c,i})=>`<li class="ok"><i>${PREMIO[i][0]}</i><span>${PREMIO[i][1]}<small>${esc(c.n)}</small></span><button class="btn" data-u="${i}" data-m="${c.k}">Usar</button></li>`).join('')||'<p>Aún está vacío. Sube la maestría de un MC para llenarlo.</p>'}</ul><button class="btn" data-x>Cerrar</button></div>`;
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u){if(usar(+b.dataset.u,b.dataset.m))b.textContent='En uso'}else{el.remove();R()}};document.body.appendChild(el)};
+const RANGOS=[['Oyente','#9ca3af'],['Seguidor','#a3e635'],['Fan','#34d399'],['Fiel','#22d3ee'],['Conocedor','#60a5fa'],['Experto','#a78bfa'],['Veterano','#f472b6'],['Élite','#fb923c'],['Maestro','#f87171'],['Leyenda','#fde047']];
+const DONDE=['Tus mensajes en el chat','Duelos y chat con amigos','Alrededor de tu foto de perfil','La cabecera de tu perfil','Los botones para puntuar','Tu hoja de votación','Las tablas de liga','Las cartas que enseñas en tu perfil','Cada vez que envías un voto','Junto a tu nombre'];
+function vista(i,c){const n=esc(c.n),m=`<div class="mz-m">${muneco(c,true,0)}</div>`,yo=esc((S.me&&S.me.u)||'Tú');
+ return [`<div class="mz-bub">¡Menuda barra! 🔥</div>${m}`,`${m}<div class="mz-chips"><b>🔥 Fuego</b><b>😮 Uff</b><b>👑 Rey</b></div>`,
+ `<div class="mz-aro">${m}</div>`,`<div class="mz-ban"><span>${n.toUpperCase()}</span><em>${yo}</em></div>`,
+ `<div class="mz-keys">${[0,1,2,3,4].map(x=>`<b${x===3?' class="on"':''}>${x}</b>`).join('')}</div>`,
+ `<div class="mz-hoja"><b>Planilla ${n}</b>${['Easy','Hard','Temáticas'].map(x=>`<p>${x}<span>3 · 2</span></p>`).join('')}</div>`,
+ `<div class="mz-hoja"><b>Tabla · ${n}</b>${[1,2,3].map(x=>`<p>${x}. MC ${x}<span>${12-x*3}</span></p>`).join('')}</div>`,
+ `${m}${m}${m}`,`<div class="mz-salta">${m}</div><b class="mz-env">¡VOTO ENVIADO!</b>`,`<div class="mz-tit">🏅 Maestro de ${n}<small>${yo}</small></div>`][i]}
+function ficha(k){const c=lista().find(x=>x.k===k);if(!c)return;const tengo=votados().has(k),n=votosDe(k),m=metas(k),N=totales(k),lv=m.filter(x=>n>=x).length,sig=m[lv];
+ const l=L.find(x=>x.i===c.lg)||{},a=ROPA[rasgos(c.k).c]||'#1d4ed8',r=RANGOS[lv-1]||['Sin rango','#6b7280'];
+ const pct=sig?Math.min(100,n*100/sig):100;
+ const carta=(t,i)=>{const ok=i<lv,listo=true,cerrado=N&&N<10&&m[i]>N;
+  return `<article class="mz-card${ok?' ok':''}" style="--r:${RANGOS[i][1]}"><header><b>Nivel ${i+1} · ${RANGOS[i][0]}</b><span>${ok?'✓ Conseguido':'🔒 '+(cerrado?'Faltan batallas':m[i]+(m[i]===1?' batalla':' batallas'))}</span></header>
+  <div class="mz-prev">${vista(i,c)}</div><h3>${NIV[i]}</h3><p>Se ve en: ${DONDE[i].toLowerCase()}</p>${!listo?'<button class="mz-b" disabled>Próximamente</button>':ok?`<button class="mz-b" data-u="${i}">Usar</button>`:`<button class="mz-b" disabled>${cerrado?'Se abre al añadir batallas':'Te faltan '+(m[i]-n)}</button>`}</article>`};
+ const el=document.createElement('div');el.className='mz-full';el.style.cssText=`--a:${a};--b:${l.c||'#6d28d9'}`;
+ el.innerHTML=`<div class="mz-in"><button class="mz-x" data-x>✕ Volver</button>
+ <section class="mz-top"><div class="mz-hero">${muneco(c,tengo,0)}</div><small>MAESTRÍA DE ${esc(c.n.toUpperCase())}</small><h2 style="color:${r[1]}">${r[0]}</h2><p>Nivel ${lv} de 10</p>
+ <div class="mz-bar"><i style="width:${pct}%"></i></div><p>${sig?`${n} de ${sig} batallas · faltan ${sig-n} para ser <b>${RANGOS[lv][0]}</b>`:'¡Maestría completa!'}</p>
+ <div class="mz-stats"><div><b>${n}</b>votadas</div><div><b>${N||'–'}</b>existen</div><div><b>${lv}</b>premios</div></div></section>
+ <div class="mz-ruta">${RANGOS.map((x,i)=>`<div class="${i<lv?'ok':''}" style="--r:${x[1]}"><i>${i+1}</i>${x[0]}<small>${m[i]}</small></div>`).join('')}</div>
+ ${NIV.map(carta).join('')}</div>`;
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u){if(usar(+b.dataset.u,k))b.textContent='✓ En uso';else if(/^[1456]$/.test(b.dataset.u))b.textContent='Usar'}else if('x'in b.dataset){el.remove();R()}};
  document.body.appendChild(el)}
 document.addEventListener&&document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#cbzgrid [data-k]');if(t&&S.me)ficha(t.dataset.k)});
 function preparar(v){const t=seg({a:v.a,b:v.b});return t>=MIN?1:0}
@@ -198,7 +252,7 @@ async function alGuardar(orig,args,v,nuevo){if(!S.me)return orig.apply(B,args);
   S.myVotes=(await B.votesOfUser(S.me.uid)).slice();
   const nuevos=lista().filter(x=>ks.includes(x.k)&&!antes.has(x.k));
   if(nuevos.length){localStorage.setItem('cbz_visto_'+S.me.uid,'1');setTimeout(()=>celebrar(nuevos),600)}
-  ks.forEach((k,i)=>{const x=lista().find(y=>y.k===k),n=nivel(k);if(x&&n>lv[i])mzAviso('⭐ '+x.n+': maestría nivel '+n)});
+  ks.forEach((k,i)=>{const x=lista().find(y=>y.k===k),n=nivel(k);if(x&&n>lv[i]){mzAviso('⭐ '+x.n+': maestría nivel '+n);for(let p=lv[i];p<n;p++)if(PREMIO[p])setTimeout(()=>premio(k,p),700)}});
   conservar();envio()}catch(e){console.error(e)}}
 const _add=B.addVote,_up=B.updateVote;
 B.addVote=function(v){return alGuardar(_add,[v],v,true)};
@@ -224,6 +278,30 @@ const st=document.createElement('style');st.textContent=`
 .cbz-base{margin-top:6px;padding:5px 3px;border-radius:9px;background:linear-gradient(180deg,#fde68a,#b45309);color:#1c1003;font-size:11px;text-transform:uppercase;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.cbz-base b{font-weight:900}
 .cbz.off .cbz-fig{animation:none;filter:brightness(0);opacity:.55}.cbz.off .cbz-base{background:#333;color:#aaa}
 .cbz-ov{position:fixed;inset:0;z-index:250;background:#000c;display:grid;place-items:center;padding:24px}.cbz-msg{text-align:center;color:#fff;padding:26px;border-radius:22px;background:linear-gradient(160deg,#7c3aed,#1e1036);font-size:18px}
+.mz-pr .cbz-msg{animation:cbzpop .6s both;position:relative}.mz-pr small{display:block;color:#fde047;letter-spacing:1px}
+.mz-rayos{position:fixed;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax;background:repeating-conic-gradient(#fde04722 0 8deg,transparent 8deg 20deg);animation:mzgira 14s linear infinite;pointer-events:none}
+.mz-cofre{position:relative;width:110px;height:110px;margin:0 auto 10px}.mz-cofre i,.mz-cofre u{position:absolute;left:0;width:110px;border:4px solid #fde047;box-sizing:border-box;background:linear-gradient(#a16207,#713f12)}.mz-cofre i{bottom:0;height:55px;border-radius:6px 6px 16px 16px}.mz-cofre u{top:28px;height:30px;border-radius:30px 30px 4px 4px;transform-origin:left bottom;animation:mztapa .5s .7s forwards}
+.mz-cofre span{position:absolute;left:0;width:100%;top:45px;font-size:44px;text-align:center;opacity:0;animation:mzsube .7s 1s forwards}
+@keyframes mzgira{to{transform:rotate(1turn)}}@keyframes mztapa{to{transform:rotate(-55deg)}}@keyframes mzsube{to{opacity:1;transform:translateY(-40px) scale(1.2)}}
+.mz-full{position:fixed;inset:0;z-index:100001;overflow:auto;color:#fff;text-align:center;background:radial-gradient(circle at 50% 0,var(--a),transparent 55%),#0b0918}
+.mz-in{max-width:440px;margin:auto;padding:14px 14px 90px}.mz-x{display:block;background:#0008;color:#fff;border:1px solid #fff4;border-radius:99px;padding:9px 16px}
+.mz-hero{width:190px;margin:8px auto}.mz-top h2{font-size:38px;margin:2px}.mz-top small{letter-spacing:2px;opacity:.8}
+.mz-bar{height:16px;border-radius:99px;background:#ffffff22;overflow:hidden}.mz-bar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#fde047)}
+.mz-stats{display:flex;gap:8px}.mz-stats div{flex:1;background:#ffffff14;border-radius:14px;padding:10px;font-size:12px}.mz-stats b{display:block;font-size:24px}
+.mz-ruta{display:flex;overflow-x:auto;gap:8px;padding:18px 0}.mz-ruta div{flex:0 0 76px;font-size:12px;opacity:.45}.mz-ruta div.ok{opacity:1}.mz-ruta i{display:flex;align-items:center;justify-content:center;width:46px;height:46px;margin:0 auto 4px;border-radius:50%;border:3px solid var(--r);font-style:normal;font-weight:800;font-size:18px}.mz-ruta .ok i{background:var(--r);color:#111}.mz-ruta small{display:block;opacity:.7}
+.mz-card{border:2px solid #ffffff22;border-radius:22px;padding:14px;margin-bottom:16px;background:#17132b}.mz-card.ok{border-color:var(--r);box-shadow:0 0 18px -6px var(--r)}
+.mz-card header{display:flex;justify-content:space-between;gap:8px;font-size:13px}.mz-card header b{color:var(--r)}.mz-card h3{margin:10px 0 2px;font-size:22px}.mz-card p{margin:0 0 10px;opacity:.7;font-size:13px}
+.mz-prev{position:relative;min-height:150px;margin-top:10px;border-radius:16px;background:#07060f;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;overflow:hidden}
+.mz-m{width:74px;flex:none}.mz-m .cbz,.mz-hero .cbz{content-visibility:visible}
+.mz-b{width:100%;padding:13px;border:0;border-radius:14px;font-weight:800;font-size:16px;background:#fde047;color:#111}.mz-b:disabled{background:#ffffff18;color:#fff9}
+.mz-bub{background:linear-gradient(135deg,var(--a),var(--b));border:2px solid #fde047;border-radius:18px 18px 2px 18px;padding:12px 14px}
+.mz-chips b{display:block;border:2px solid var(--a);border-radius:99px;padding:5px 12px;margin:5px}
+.mz-aro{border-radius:50%;padding:14px;border:5px solid var(--a);box-shadow:0 0 0 4px #fde047,0 0 22px var(--a)}.mz-aro .mz-m{width:64px}
+.mz-ban{width:100%;height:120px;border-radius:12px;background:repeating-linear-gradient(115deg,transparent 0 22px,#ffffff14 22px 26px),linear-gradient(135deg,var(--a),#0b1026 55%,var(--b));display:flex;flex-direction:column;justify-content:center}.mz-ban span{font-size:30px;font-weight:900}.mz-ban em{font-size:13px}
+.mz-keys{display:flex;gap:8px}.mz-keys b{width:46px;padding:14px 0;border-radius:12px;border:2px solid var(--a)}.mz-keys b.on{background:var(--a);border-color:#fde047}
+.mz-hoja{width:100%;text-align:left;border:2px solid var(--a);border-radius:12px;padding:10px}.mz-hoja p{display:flex;justify-content:space-between;margin:6px 0 0;border-bottom:1px solid #fff2;opacity:1}
+.mz-salta{animation:mzsalta 1s infinite alternate}@keyframes mzsalta{to{transform:translateY(-14px) rotate(6deg)}}.mz-env{color:#fde047}
+.mz-tit{border:3px solid #fde047;border-radius:16px;padding:16px 20px;font-size:20px;font-weight:900;background:linear-gradient(135deg,var(--a),var(--b))}.mz-tit small{display:block;font-size:12px}
 .cbz-time{position:fixed;left:12px;bottom:84px;z-index:100002;pointer-events:none;background:#0e0b1aee;color:#fff;border:1px solid #fde047;border-radius:99px;padding:6px 12px;font-size:13px}
 .cbz-fx{position:fixed;inset:0;z-index:100000;pointer-events:none;display:flex;align-items:center;justify-content:center;text-align:center;color:#fde047;font-size:24px}.cbz-fx>div{width:200px;animation:cbzpop .7s both}
 .cbz-lv{list-style:none;padding:0;text-align:left}.cbz-lv li{display:flex;gap:10px;align-items:center;padding:8px;margin:6px 0;border-radius:14px;border:1px solid #8884;opacity:.55}.cbz-lv li.ok{opacity:1;border-color:#fde047}.cbz-lv i{width:26px;text-align:center;font-style:normal;font-weight:800}.cbz-lv span{flex:1}.cbz-lv small{display:block;opacity:.7}
