@@ -12,7 +12,7 @@ const css=`
 #lgx .hm-top>.stkc{margin:0;padding-top:6px;padding-bottom:6px;min-height:0}
 #lgx .lg4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #lgx .lg4>button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;width:100%;min-width:0;height:88px;min-height:0;margin:0;padding:6px 2px;border-radius:18px}
-#lgx .lg4>button>:not(svg):not(.lgl){display:none!important}
+#lgx .lg4>button>:not(svg):not(.lgl):not(i){display:none!important}
 #lgx .lg4>button>svg{width:52px;height:46px;flex:none;margin:0}
 #lgx .lgl{font-size:12px;font-weight:800;line-height:1.15;text-align:center;position:relative;z-index:1}
 #lgx .lgl small{display:block;font-size:10.5px;opacity:.85}
@@ -35,11 +35,28 @@ const css=`
 #lgx .hm-acts .lbi{width:36px;height:36px;border-radius:12px;font-size:18px;flex:none}
 #lgx .hm-acts b{font-size:13px}
 #lgx .lhint{text-align:center;font-size:12px;color:#ffd24a}
+/* Más aire y arreglos */
+#lgx,#lgx .lsec{gap:14px}
+#lgx .sec{margin:14px 0 2px}
+#lgx .lg4{gap:10px}
+#lgx .lg4>button{height:96px}
+#lgx .lg4>button>i{display:block}
+#lgx .lcar{gap:24px}
+#lgx .lcar>*{flex:0 0 100%!important;box-sizing:border-box;min-width:0}
+#lgx .lcar>.nxr{display:grid!important;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;align-content:center;gap:12px;padding:16px}
+#lgx .lcar>.nxr .nxc{position:static;margin:0}
+#lgx .lgrid{gap:14px 10px}
+#lgx .lgrid .lt2{padding:22px 4px 12px!important;justify-content:flex-start;gap:6px}
+#lgx .lgrid .lt2-h{width:100%;height:58px;margin:0;border-radius:0}
+#lgx .lgrid .lt2-h::before{display:none}
+#lgx .lgrid .lt2-h img{width:42px!important;height:48px!important;object-fit:contain}
+#lgx .lgrid .lt2 b{color:#fff;text-shadow:0 1px 4px #000c}
+#lgx .lgrid .lt2 em{color:#fff;text-shadow:0 1px 4px #000c}
 @media(min-width:900px){
 #lgx{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:start}
 #lgx .lcol{display:flex}
 #lgx .lgrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
-#lgx .lcar>*{flex-basis:70%}
+#lgx{column-gap:28px}
 }`;
 document.head.appendChild(Object.assign(document.createElement('style'),{id:'lgx-css',textContent:css}));
 const el=c=>Object.assign(document.createElement('div'),{className:c});
