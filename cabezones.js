@@ -218,6 +218,22 @@ window.mzBaul=()=>{if(!S.me)return;const items=[];lista().filter(c=>votados().ha
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u){if(usar(+b.dataset.u,b.dataset.m))b.textContent='En uso'}else{el.remove();R()}};document.body.appendChild(el)};
 const RANGOS=[['Oyente','#9ca3af'],['Seguidor','#a3e635'],['Fan','#34d399'],['Fiel','#22d3ee'],['Conocedor','#60a5fa'],['Experto','#a78bfa'],['Veterano','#f472b6'],['Élite','#fb923c'],['Maestro','#f87171'],['Leyenda','#fde047']];
 const DONDE=['Tus mensajes en el chat','Duelos y chat con amigos','Alrededor de tu foto de perfil','La cabecera de tu perfil','Los botones para puntuar','Tu hoja de votación','Las tablas de liga','Las cartas que enseñas en tu perfil','Cada vez que envías un voto','Junto a tu nombre'];
+/* emblema propio de cada rango */
+const ICO=['<path d="M30 54v-6a20 20 0 0 1 40 0v6" fill="none" stroke="#fff" stroke-width="6"/><rect x="26" y="50" width="12" height="20" rx="5"/><rect x="62" y="50" width="12" height="20" rx="5"/>',
+'<path d="M43 68V34l26-6v34" fill="none" stroke="#fff" stroke-width="6"/><circle cx="36" cy="68" r="9"/><circle cx="62" cy="62" r="9"/>',
+'<path d="M52 24c4 14 20 20 20 36a22 22 0 0 1-44 0c0-10 6-15 9-20 1 8 5 10 8 11-3-10 1-20 7-27z"/>',
+'<path d="M50 76C20 57 24 32 39 32c6 0 10 4 11 8 1-4 5-8 11-8 15 0 19 25-11 44z"/>',
+'<path d="M24 34q16-6 24 4v34q-9-8-24-4zM76 34q-16-6-24 4v34q9-8 24-4z"/>',
+'<rect x="39" y="22" width="22" height="36" rx="11"/><path d="M32 46a18 18 0 0 0 36 0M50 65v12M38 77h24" fill="none" stroke="#fff" stroke-width="5"/>',
+'<path d="M28 40l22-14 22 14v10L50 36 28 50zM28 58l22-14 22 14v10L50 54 28 68zM40 76l10-6 10 6-10 6z"/>',
+'<path d="M34 30h32l12 16-28 34-28-34z"/><path d="M22 46h56M38 30l-4 16 16 34 16-34-4-16" fill="none" stroke="#0005" stroke-width="3"/>',
+'<path d="M24 68l-4-36 18 16 12-24 12 24 18-16-4 36z"/><rect x="24" y="72" width="52" height="8" rx="3"/>',
+'<path d="M50 22l8 18 20 2-15 14 5 20-18-11-18 11 5-20-15-14 20-2z"/>'];
+function emblema(i,t){if(i<0)i=0;const c=RANGOS[i][1],id='mzg'+i+'_'+t;
+ const alas=i>=6?`<path d="M14 36L-12 22l8 18-14-2 14 16-10 2 24 14zM86 36l26-14-8 18 14-2-14 16 10 2-24 14z" fill="${c}" stroke="#fff8" stroke-width="2"/>`:'';
+ const gemas=Array.from({length:Math.min(3,Math.floor(i/3)+1)},(_,g,a)=>0).map((_,g,a)=>`<path d="M${50+(g-(a.length-1)/2)*16} 90l6 7-6 8-6-8z" fill="#fff" stroke="${c}" stroke-width="2"/>`).join('');
+ const forma=i<3?'M50 6a43 43 0 1 1-.1 0z':i<6?'M50 4l40 22v46L50 96 10 72V26z':'M50 2l40 14v36c0 24-18 38-40 46-22-8-40-22-40-46V16z';
+ return `<svg width="${t}" height="${t}" viewBox="-20 -4 140 114" style="filter:drop-shadow(0 0 ${i>=4?7:3}px ${c})"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="${c}"/><stop offset="1" stop-color="#17132b"/></linearGradient></defs>${alas}<path d="${forma}" fill="url(#${id})" stroke="${c}" stroke-width="5"/><path d="${forma}" fill="none" stroke="#fff9" stroke-width="2" transform="translate(7 7) scale(.86)"/><g fill="#fff">${ICO[i]}</g>${gemas}</svg>`}
 function vista(i,c){const n=esc(c.n),m=`<div class="mz-m">${muneco(c,true,0)}</div>`,yo=esc((S.me&&S.me.u)||'Tú');
  return [`<div class="mz-bub">¡Menuda barra! 🔥</div>${m}`,`${m}<div class="mz-chips"><b>🔥 Fuego</b><b>😮 Uff</b><b>👑 Rey</b></div>`,
  `<div class="mz-aro">${m}</div>`,`<div class="mz-ban"><span>${n.toUpperCase()}</span><em>${yo}</em></div>`,
@@ -229,14 +245,14 @@ function ficha(k){const c=lista().find(x=>x.k===k);if(!c)return;const tengo=vota
  const l=L.find(x=>x.i===c.lg)||{},a=ROPA[rasgos(c.k).c]||'#1d4ed8',r=RANGOS[lv-1]||['Sin rango','#6b7280'];
  const pct=sig?Math.min(100,n*100/sig):100;
  const carta=(t,i)=>{const ok=i<lv,listo=true,cerrado=N&&N<10&&m[i]>N;
-  return `<article class="mz-card${ok?' ok':''}" style="--r:${RANGOS[i][1]}"><header><b>Nivel ${i+1} · ${RANGOS[i][0]}</b><span>${ok?'✓ Conseguido':'🔒 '+(cerrado?'Faltan batallas':m[i]+(m[i]===1?' batalla':' batallas'))}</span></header>
+  return `<article class="mz-card${ok?' ok':''}" style="--r:${RANGOS[i][1]}"><header>${emblema(i,42)}<b>Nivel ${i+1} · ${RANGOS[i][0]}</b><span>${ok?'✓ Conseguido':'🔒 '+(cerrado?'Faltan batallas':m[i]+(m[i]===1?' batalla':' batallas'))}</span></header>
   <div class="mz-prev">${vista(i,c)}</div><h3>${NIV[i]}</h3><p>Se ve en: ${DONDE[i].toLowerCase()}</p>${!listo?'<button class="mz-b" disabled>Próximamente</button>':ok?`<button class="mz-b" data-u="${i}">Usar</button>`:`<button class="mz-b" disabled>${cerrado?'Se abre al añadir batallas':'Te faltan '+(m[i]-n)}</button>`}</article>`};
  const el=document.createElement('div');el.className='mz-full';el.style.cssText=`--a:${a};--b:${l.c||'#6d28d9'}`;
  el.innerHTML=`<div class="mz-in"><button class="mz-x" data-x>✕ Volver</button>
- <section class="mz-top"><div class="mz-hero">${muneco(c,tengo,0)}</div><small>MAESTRÍA DE ${esc(c.n.toUpperCase())}</small><h2 style="color:${r[1]}">${r[0]}</h2><p>Nivel ${lv} de 10</p>
+ <section class="mz-top"><div class="mz-hero">${muneco(c,tengo,0)}</div><small>MAESTRÍA DE ${esc(c.n.toUpperCase())}</small><div class="mz-emb">${emblema(lv-1,130)}</div><h2 style="color:${r[1]}">${r[0]}</h2><p>Nivel ${lv} de 10</p>
  <div class="mz-bar"><i style="width:${pct}%"></i></div><p>${sig?`${n} de ${sig} batallas · faltan ${sig-n} para ser <b>${RANGOS[lv][0]}</b>`:'¡Maestría completa!'}</p>
  <div class="mz-stats"><div><b>${n}</b>votadas</div><div><b>${N||'–'}</b>existen</div><div><b>${lv}</b>premios</div></div></section>
- <div class="mz-ruta">${RANGOS.map((x,i)=>`<div class="${i<lv?'ok':''}" style="--r:${x[1]}"><i>${i+1}</i>${x[0]}<small>${m[i]}</small></div>`).join('')}</div>
+ <div class="mz-ruta">${RANGOS.map((x,i)=>`<div class="${i<lv?'hecho':''}" style="--r:${x[1]}">${emblema(i,66)}${x[0]}<small>${m[i]}</small></div>`).join('')}</div>
  ${NIV.map(carta).join('')}</div>`;
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u){if(usar(+b.dataset.u,k))b.textContent='✓ En uso';else if(/^[1456]$/.test(b.dataset.u))b.textContent='Usar'}else if('x'in b.dataset){el.remove();R()}};
  document.body.appendChild(el)}
@@ -257,6 +273,16 @@ async function alGuardar(orig,args,v,nuevo){if(!S.me)return orig.apply(B,args);
 const _add=B.addVote,_up=B.updateVote;
 B.addVote=function(v){return alGuardar(_add,[v],v,true)};
 if(_up)B.updateVote=function(id,v){return alGuardar(_up,[id,v],v,false)};
+/* ---- Buscador en las listas de votos (tuyas y de otros perfiles) ---- */
+const busca={};
+const clave=from=>from+'|'+(from==='user'?S.uid:'');
+function filtrar(from){const box=document.getElementById('mzv-'+from);if(!box)return;const k=key(busca[clave(from)]||''),list=(from==='perfil'?S.myVotes:S.uVotes)||[];let n=0;
+ box.querySelectorAll('.vrow').forEach((r,i)=>{const v=list[i]||{},si=!k||key(v.a||'').includes(k)||key(v.b||'').includes(k)||key(r.textContent).includes(k);r.style.display=si?'':'none';if(si)n++});
+ box.querySelectorAll('.vscroll~.mu').forEach(x=>x.style.display=k?'none':'');
+ const c=box.querySelector('.mz-cnt');c.textContent=k?(n?n+(n===1?' batalla':' batallas')+' · de la más reciente a la más antigua':'No hay votos de ese MC'):''}
+window.mzBusca=(from,t)=>{busca[clave(from)]=t;filtrar(from)};
+if(typeof voteList==='function'){const o=voteList;voteList=function(list,from){const h=o.apply(this,arguments);if(!list||!list.length)return h;setTimeout(()=>filtrar(from),0);
+ return `<div id="mzv-${from}"><input class="alq" placeholder="Buscar MC en los votos…" value="${esc(busca[clave(from)]||'')}" oninput="mzBusca('${from}',this.value)"><div class="mz-cnt mu" style="font-size:12px;margin:6px 0"></div>${h}</div>`}}
 VIEW.cabezones=cabezonesV;
 const _n=navH;navH=function(){let h=_n();if(S.v==='cabezones')h=h.replace(/ class="on"/g,' class=""').replace(/ aria-current="page"/g,'');const b=`<button class="cbz-nav ${S.v==='cabezones'?'on':''}" onclick="go('cabezones')" aria-label="Cabezones"><span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="7"/><path d="M9 22v-4a3 3 0 0 1 6 0v4M9.5 8h.01M14.5 8h.01M9.5 11.5q2.500 2 5 0"/></svg></span><span class="nl">Cabezones</span></button>`;
  const i=h.indexOf('aria-label="Álbum"'),j=i<0?-1:h.indexOf('</button>',i);return j<0?h+b:h.slice(0,j+9)+b+h.slice(j+9)};
@@ -288,7 +314,7 @@ const st=document.createElement('style');st.textContent=`
 .mz-hero{width:190px;margin:8px auto}.mz-top h2{font-size:38px;margin:2px}.mz-top small{letter-spacing:2px;opacity:.8}
 .mz-bar{height:16px;border-radius:99px;background:#ffffff22;overflow:hidden}.mz-bar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#fde047)}
 .mz-stats{display:flex;gap:8px}.mz-stats div{flex:1;background:#ffffff14;border-radius:14px;padding:10px;font-size:12px}.mz-stats b{display:block;font-size:24px}
-.mz-ruta{display:flex;overflow-x:auto;gap:8px;padding:18px 0}.mz-ruta div{flex:0 0 76px;font-size:12px;opacity:.45}.mz-ruta div.ok{opacity:1}.mz-ruta i{display:flex;align-items:center;justify-content:center;width:46px;height:46px;margin:0 auto 4px;border-radius:50%;border:3px solid var(--r);font-style:normal;font-weight:800;font-size:18px}.mz-ruta .ok i{background:var(--r);color:#111}.mz-ruta small{display:block;opacity:.7}
+.mz-ruta{display:flex;overflow-x:auto;gap:8px;padding:18px 0}.mz-ruta div{flex:0 0 82px;font-size:12px;font-weight:700;opacity:.45;filter:grayscale(1)}.mz-ruta div.hecho{opacity:1;filter:none}.mz-ruta svg{display:block;margin:auto}.mz-ruta small{display:block;opacity:.7}.mz-emb{margin-top:8px}.mz-card header{align-items:center}
 .mz-card{border:2px solid #ffffff22;border-radius:22px;padding:14px;margin-bottom:16px;background:#17132b}.mz-card.ok{border-color:var(--r);box-shadow:0 0 18px -6px var(--r)}
 .mz-card header{display:flex;justify-content:space-between;gap:8px;font-size:13px}.mz-card header b{color:var(--r)}.mz-card h3{margin:10px 0 2px;font-size:22px}.mz-card p{margin:0 0 10px;opacity:.7;font-size:13px}
 .mz-prev{position:relative;min-height:150px;margin-top:10px;border-radius:16px;background:#07060f;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;overflow:hidden}
@@ -296,7 +322,7 @@ const st=document.createElement('style');st.textContent=`
 .mz-b{width:100%;padding:13px;border:0;border-radius:14px;font-weight:800;font-size:16px;background:#fde047;color:#111}.mz-b:disabled{background:#ffffff18;color:#fff9}
 .mz-bub{background:linear-gradient(135deg,var(--a),var(--b));border:2px solid #fde047;border-radius:18px 18px 2px 18px;padding:12px 14px}
 .mz-chips b{display:block;border:2px solid var(--a);border-radius:99px;padding:5px 12px;margin:5px}
-.mz-aro{border-radius:50%;padding:14px;border:5px solid var(--a);box-shadow:0 0 0 4px #fde047,0 0 22px var(--a)}.mz-aro .mz-m{width:64px}
+.mz-aro{border-radius:50%;padding:14px;border:5px solid var(--a);box-shadow:0 0 0 4px #fde047,0 0 22px var(--a)}.mz-aro{width:104px;height:104px;overflow:hidden;box-sizing:border-box;padding:0}.mz-aro .mz-m{width:80px;margin-top:40px}
 .mz-ban{width:100%;height:120px;border-radius:12px;background:repeating-linear-gradient(115deg,transparent 0 22px,#ffffff14 22px 26px),linear-gradient(135deg,var(--a),#0b1026 55%,var(--b));display:flex;flex-direction:column;justify-content:center}.mz-ban span{font-size:30px;font-weight:900}.mz-ban em{font-size:13px}
 .mz-keys{display:flex;gap:8px}.mz-keys b{width:46px;padding:14px 0;border-radius:12px;border:2px solid var(--a)}.mz-keys b.on{background:var(--a);border-color:#fde047}
 .mz-hoja{width:100%;text-align:left;border:2px solid var(--a);border-radius:12px;padding:10px}.mz-hoja p{display:flex;justify-content:space-between;margin:6px 0 0;border-bottom:1px solid #fff2;opacity:1}
