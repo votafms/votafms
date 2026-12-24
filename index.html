@@ -23,6 +23,11 @@ window.addEventListener('load',function(){setTimeout(show,7000);setTimeout(show,
 <link rel="stylesheet" href="styles.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
 
 
+<style>/* Ahorro: las animaciones sin fin de adorno se detienen; marcos, planillas y cargas siguen */
+html.perf-lo *:not(:is(.frw,.plv,.pl-card,[class*="spin"],[class*="load"]),:is(.frw,.plv,.pl-card) *),
+html.perf-lo *:not(:is(.frw,.plv,.pl-card,[class*="spin"],[class*="load"]),:is(.frw,.plv,.pl-card) *)::before,
+html.perf-lo *:not(:is(.frw,.plv,.pl-card,[class*="spin"],[class*="load"]),:is(.frw,.plv,.pl-card) *)::after{animation-iteration-count:1!important}
+</style>
 </head>
 <body>
 <header class="top" id="top"></header>
@@ -35,7 +40,9 @@ window.addEventListener('load',function(){setTimeout(show,7000);setTimeout(show,
  var H=document.documentElement,D=document,KEY='vfms_cfg';
  var C={noAnim:false,perf:'mid',big:false,hc:false,font:false,focus:false,sound:true,vol:70,haptic:true,xmas:true,mvol:35,abgm:true};
  try{var o=JSON.parse(localStorage.getItem(KEY)||'{}');for(var k in C)if(k in o)C[k]=o[k]}catch(e){}
- if(!(o&&'perf' in o))C.perf=(o&&o.fps===30)?'lo':'mid';if(['hi','mid','lo'].indexOf(C.perf)<0)C.perf='mid';if(typeof C.vol!=='number'||C.vol<0||C.vol>100)C.vol=70;
+ if(!(o&&'perf' in o))C.perf=(o&&o.fps===30)?'lo':'mid';if(['hi','mid','lo'].indexOf(C.perf)<0)C.perf='mid';
+ /* PC de pocos recursos: arranca en Ahorro si todavía no hay un ajuste guardado */
+ if(!(o&&('perf' in o||'fps' in o))&&window.matchMedia&&matchMedia('(pointer:fine)').matches&&((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4))C.perf='lo';if(typeof C.vol!=='number'||C.vol<0||C.vol>100)C.vol=70;
  window.VCFG=C;
  function eff(){return C.noAnim?60:(C.perf==='lo'?30:60)}
  window.vcfgEff=eff;
@@ -2583,7 +2590,7 @@ ${all.filter(c=>c.r===rar).map(c=>{const x=get(c),n=c.n.toLowerCase(),i=`class="
 .bn-frente{background-size:auto 92%,300% 100%,auto,auto,auto!important}
 .banner.bn-frente{background-size:100% auto,300% 100%,auto,auto,auto!important}
 </style>
-<script src="navidad.js?v=2"></script>
+<script src="navidad.js?v=3"></script>
 <script src="mascota.js?v=4"></script>
 <script src="rendimiento.js?v=6"></script>
 </body></html>

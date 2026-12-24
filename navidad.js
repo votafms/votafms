@@ -101,7 +101,10 @@ for(i=0;i<(C.perf==='lo'?25:70);i++)F.push({x:Math.random(),y:Math.random(),r:.8
 function nieve(){if(!deco)return;g.clearRect(0,0,cv.width,cv.height);g.fillStyle=H.getAttribute('data-theme')==='light'?'rgba(120,170,215,.7)':'rgba(255,255,255,.75)';
  F.forEach(function(p){p.y+=p.v*(p.r/2);p.a+=.012;if(p.y>1.02){p.y=-.02;p.x=Math.random()}g.beginPath();g.arc(p.x*cv.width+Math.sin(p.a)*14,p.y*cv.height,p.r,0,7);g.fill()});
  raf=requestAnimationFrame(nieve)}
-function aplicar(){H.classList.toggle('navx',deco);[luces,trineo,cv].forEach(function(e){e.style.display=deco?'':'none'});cancelAnimationFrame(raf);if(deco)nieve()}
+function aplicar(){H.classList.toggle('navx',deco);var lite=ligero();luces.style.display=deco?'':'none';[trineo,cv].forEach(function(e){e.style.display=deco&&!lite?'':'none'});cancelAnimationFrame(raf);if(deco&&!lite)nieve()}
+/* en Ahorro o sin animaciones no hay nieve ni trineo */
+function ligero(){return C.perf==='lo'||!!C.noAnim}
+var eraLigero=ligero();new MutationObserver(function(){if(ligero()!==eraLigero){eraLigero=ligero();aplicar()}}).observe(H,{attributes:true,attributeFilter:['class']});
 
 /* selector de villancico y decoración dentro de Ajustes */
 function ajustes(){var s=D.getElementById('cfgmvol');if(!s||D.getElementById('nxCfg'))return;
