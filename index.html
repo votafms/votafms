@@ -2298,7 +2298,7 @@ function legFixBtn(id,n){const el=document.getElementById(id),b=el&&el.querySele
 <script src="mejoras.js?v=5"></script>
 <script src="clanes.js?v=20261224"></script>
 <script src="arena.js?v=40"></script>
-<script src="historia.js?v=16"></script><script src="panel.js?v=3"></script><script src="regalos.js?v=2"></script><script src="cabezones.js?v=24"></script>
+<script src="historia.js?v=16"></script><script src="panel.js?v=3"></script><script src="regalos.js?v=3"></script><script src="cabezones.js?v=24"></script>
 <script>
 /* ===== World Cup: sustituciones SOLO en la Jornada 3 ===== */
 (function(){
@@ -2533,11 +2533,11 @@ ${P} .plvh::after{display:none}
  async function pub(){if(asked||typeof FB==='undefined'||!FB||!FB.db||!S.me)return;asked=true;
   try{const d=await FB.fm.getDoc(FB.fm.doc(FB.db,'config','economia'));PUB=d.exists()&&d.data().arena?JSON.parse(d.data().arena).c||{}:{};R()}catch(e){console.error(e);asked=false}}
  setInterval(pub,3000);
- {const _c=albCard;albCard=function(c){const h=_c.apply(this,arguments),o=arguments[2]||{};if(!c||!PUB||o.locked)return h;const y=PUB[c.id]||{},x={a:y.a,m:med(c.r,y.m)};
+ {const _c=albCard;albCard=function(c){const h=_c.apply(this,arguments),o=arguments[2]||{};if(!c||!PUB||o.locked)return h;const y=PUB[c.id]||{m:c.md,a:c.at},x={a:y.a,m:med(c.r,y.m)};
   const i=h.lastIndexOf('</div>',h.lastIndexOf('</div>')-1),j=h.lastIndexOf('</div>');
   return h.slice(0,i)+(x.a?`<div class="arf"><span class="ara">${esc(x.a)}</span></div>`:'')+h.slice(i,j)+(x.m?`<span class="arm">${x.m}</span>`:'')+h.slice(j)}}
  /* orden por media (de más a menos) y casilla para verlas u ocultarlas */
- {const _o=albCard;albCard=function(c){const h=_o.apply(this,arguments);return c?h.replace(/^\s*<(\w+)/,`<$1 data-med="${med(c.r,((PUB||{})[c.id]||{}).m)}"`):h}}
+ {const _o=albCard;albCard=function(c){const h=_o.apply(this,arguments);return c?h.replace(/^\s*<(\w+)/,`<$1 data-med="${med(c.r,((PUB||{})[c.id]||{m:c.md}).m)}"`):h}}
  {const _g=albGrid;albGrid=function(){const tp=document.createElement('template');tp.innerHTML=_g.apply(this,arguments);
   const val=e=>{const x=e.matches('[data-med]')?e:e.querySelector('[data-med]');return x?+x.dataset.med:0};
   [...tp.content.children].map(e=>[e,val(e)]).sort((a,b)=>b[1]-a[1]).forEach(([e])=>tp.content.appendChild(e));return tp.innerHTML}}
@@ -2555,7 +2555,7 @@ ${P} .plvh::after{display:none}
  const ref=()=>FB.fm.doc(FB.db,'config','economia'),BASE={com:60,rar:70,epi:80,leg:90},ATR=['Flow','Punchline','Respuesta','Ingenio','Doble tempo','Puesta en escena','Coherencia','Métricas'];
  const med=(r,v)=>{const lo=BASE[r]??60;return Math.min(lo+9,Math.max(lo,Math.round(+v)||lo))};
  const cards=()=>window.ALB||ALB,attr=v=>esc(v).replace(/"/g,'&quot;');
- const get=c=>{const x=D.c[c.id]||{};return{m:med(c.r,x.m),a:x.a||'',q:x.q??albFms(c)}};
+ const get=c=>{const x=D.c[c.id]||{m:c.md,a:c.at};return{m:med(c.r,x.m),a:x.a||'',q:x.q??albFms(c)}};
  async function load(){if(busy||D||typeof FB==='undefined'||!FB||!FB.db)return;busy=true;
   try{const d=await FB.fm.getDoc(ref()),s=d.exists()&&d.data().arena?JSON.parse(d.data().arena):{};D={k:{cap:5,quim:5,min:5,...s.k},c:s.c||{}};PUB=s.c||{};R()}catch(e){console.error(e);try{achFail('No se pudo cargar Arena.')}catch(x){}}busy=false}
  window.arSet=(id,f,v)=>{const x=D.c[id]=D.c[id]||{};x[f]=f==='m'?med((cards().find(c=>c.id===id)||{}).r,v):v;return x[f]};

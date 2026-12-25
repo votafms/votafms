@@ -17,10 +17,10 @@ const css=document.createElement('style');css.textContent=`
 .rgx{}
 #rgo .msg{max-width:340px;white-space:pre-line;line-height:1.5;font-size:15px;font-weight:600;padding:12px 16px;border:1px solid #ffd24a88;border-radius:16px;background:#ffffff12;box-shadow:0 0 24px #ffd24a33}
 #rgo h2{text-shadow:0 0 18px #ffd24a88;margin:0;font:400 42px/1.1 Anton,Impact,sans-serif;color:#FFD24A}
-#rgo .stage{position:relative;width:240px;height:340px}
-#rgo .cd{position:absolute;left:35px;top:0;width:170px;opacity:0}
-#rgo .bx{position:absolute;left:50px;bottom:0;width:140px;height:100px;border-radius:8px;background:linear-gradient(90deg,#c01f37 42%,#FFD24A 42% 58%,#c01f37 58%)}
-#rgo .lid{position:absolute;left:40px;bottom:96px;width:160px;height:28px;border-radius:6px;background:linear-gradient(90deg,#e0334a 43%,#FFD24A 43% 57%,#e0334a 57%)}
+#rgo .stage{position:relative;width:100%;max-width:340px;min-height:340px;display:flex;align-items:center;justify-content:center}
+#rgo .cd{display:flex;justify-content:center;width:100%;opacity:0}
+#rgo .bx{position:absolute;left:50%;margin-left:-70px;bottom:0;width:140px;height:100px;border-radius:8px;background:linear-gradient(90deg,#c01f37 42%,#FFD24A 42% 58%,#c01f37 58%)}
+#rgo .lid{position:absolute;left:50%;margin-left:-80px;bottom:96px;width:160px;height:28px;border-radius:6px;background:linear-gradient(90deg,#e0334a 43%,#FFD24A 43% 57%,#e0334a 57%)}
 #rgo button{width:min(320px,100%);height:54px;border:0;border-radius:28px;background:#FFD24A;color:#241800;font-weight:800;font-size:17px}
 #rgo a{color:#b9cfc3;font-size:13px;text-decoration:underline}`;
 document.head.appendChild(css);
@@ -32,15 +32,19 @@ const _ap=window.cartasApply;if(_ap)window.cartasApply=function(){const r=_ap.ap
 async function load(){last=Date.now();try{const s=await FB.fm.getDoc(ref()),d=s.exists()?s.data():{};D={c:d.c||[],g:d.g||null};apply();if(D.c.length)R()}catch(e){console.error('regalos',e)}}
 
 /* ---------- música: «Jingle Bells» (dominio público), generada en el navegador ---------- */
-function musica(o){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const ac=new A(),out=ac.createGain();out.gain.value=.5;out.connect(ac.destination);ac.resume();
+async function musica(o){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const live=new A();live.resume();
  const A1='4,1 4,1 4,2 4,1 4,1 4,2 4,1 7,1 0,1.5 2,.5 4,4 5,1 5,1 5,1.5 5,.5 5,1 4,1 4,1 4,.5 4,.5 ';
  const notas=(A1+'4,1 2,1 2,1 4,1 2,2 7,2 '+A1+'7,1 7,1 5,1 2,1 0,4').split(' ').map(x=>x.split(',').map(Number));
- const ruido=ac.createBuffer(1,ac.sampleRate*.08,ac.sampleRate),d=ruido.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+ const B=.27,SR=22050,O=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+ const ac=new O(1,Math.ceil(notas.reduce((s,n)=>s+n[1],0)*B*SR),SR),out=ac.destination;
+ const ruido=ac.createBuffer(1,SR*.08,SR),d=ruido.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
  const tono=(f,t,dur,v)=>{const x=ac.createOscillator(),g=ac.createGain();x.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);x.connect(g).connect(out);x.start(t);x.stop(t+dur)};
  const cascabel=t=>{const x=ac.createBufferSource(),h=ac.createBiquadFilter(),g=ac.createGain();x.buffer=ruido;h.type='highpass';h.frequency.value=7000;g.gain.value=.25;x.connect(h).connect(g).connect(out);x.start(t)};
- let fin=0;const vuelta=()=>{let t=Math.max(ac.currentTime+.05,fin);const B=.27;
-  notas.forEach(([n,l])=>{const f=523.25*2**(n/12);tono(f,t,l*B+.35,.3);tono(f*2,t,l*B,.08);tono(f/4,t,l*B,.12);for(let k=0;k<l;k++)cascabel(t+k*B);t+=l*B});fin=t};
- vuelta();const id=setInterval(()=>{if(!o.isConnected){clearInterval(id);return void ac.close()}if(document.hidden)ac.suspend();else{ac.resume();if(fin-ac.currentTime<2)vuelta()}},400);
+ let t=0;
+ notas.forEach(([n,l])=>{const f=523.25*2**(n/12);tono(f,t,l*B+.35,.3);tono(f*2,t,l*B,.08);tono(f/4,t,l*B,.12);for(let k=0;k<l;k++)cascabel(t+k*B);t+=l*B});
+ // se graba una sola vez y suena en bucle: el teléfono no trabaja mientras suena
+ const src=live.createBufferSource(),vol=live.createGain();src.buffer=await ac.startRendering();src.loop=true;vol.gain.value=.5;src.connect(vol).connect(live.destination);src.start();
+ const id=setInterval(()=>{if(!o.isConnected){clearInterval(id);return void live.close()}document.hidden?live.suspend():live.resume()},400);
 }
 
 /* ---------- animación (Web Animations: se ve aunque las animaciones estén apagadas) ---------- */
@@ -57,6 +61,7 @@ function show(g,prueba){
  [b,l].forEach(e=>{e.animate([{transform:'translateY(-80vh)'},{transform:'none'}],{duration:700,easing:'cubic-bezier(.3,1.5,.6,1)'});});
  const abrir=()=>{[b,l].forEach(e=>e.animate(sh,{duration:600,iterations:2}));
  an(l,[{transform:'none',opacity:1},{transform:'translate(-150px,-330px) rotate(-200deg)',opacity:0}],{duration:800,delay:1250,fill:'forwards'});
+ an(b,[{transform:'none',opacity:1},{transform:'translateY(160px) scale(.6)',opacity:0}],{duration:600,delay:1650,fill:'forwards'});
  an(q('.cd'),[{opacity:0,transform:'translateY(220px) scale(.2) rotateY(0)'},{opacity:1,transform:'translateY(0) scale(1) rotateY(720deg)'}],{duration:1400,delay:1400});
  setTimeout(()=>{if(!o.isConnected)return;
   for(let i=0;i<70;i++){const a=Math.random()*6.28,r=90+Math.random()*220;bit(`left:50%;top:48%;width:8px;height:12px;background:${T.c[i%4]}`,[{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+120}px) rotate(${Math.random()*900}deg)`,opacity:0}],{duration:1200+Math.random()*900,easing:'ease-out'})}
@@ -64,7 +69,7 @@ function show(g,prueba){
   setTimeout(()=>{btn.disabled=false;btn.textContent=prueba?'Cerrar prueba':S.me?'Recibir mi regalo':'Entra para recibirlo';an(btn,[{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1)'}],{duration:400})},2900)};
  q('a').onclick=e=>{e.preventDefault();o.remove()};
  const btn=q('button');let abierto=false;btn.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:1000,iterations:3});
- btn.onclick=async()=>{if(!abierto){abierto=true;btn.disabled=true;btn.textContent='Abriendo…';try{musica(o)}catch(e){console.error(e)}return abrir()}
+ btn.onclick=async()=>{if(!abierto){abierto=true;btn.disabled=true;btn.textContent='Abriendo…';musica(o).catch(e=>console.error(e));return abrir()}
   if(prueba)return o.remove();if(!S.me){o.remove();shown='';return openAuth('create')}
   btn.disabled=true;btn.textContent='Entregando…';
   try{await claim(g);btn.textContent='¡Regalo recibido!';setTimeout(()=>{o.remove();R()},1400)}
@@ -80,14 +85,19 @@ async function claim(g){const fm=FB.fm,uid=S.me.uid,u=await B.getUser(uid),m=mar
 
 /* ---------- panel ---------- */
 const nuevo=()=>{const t=new Date();t.setHours(23,59,0,0);const p=n=>String(n).padStart(2,'0');
- return {th:'navidad',n:'',lg:'es',y:'',r:'leg',img:'',z:1,px:50,py:30,coins:10000,msg:TEMAS.navidad.msg,until:`${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}T23:59`,note:''}};
-const carta=()=>({id:'g_prev',n:F.n||'Nombre',r:F.r,y:F.y,lg:F.lg,img:F.img,th:F.th,col:'',col2:''});
+ return {th:'navidad',n:'',lg:'es',y:'',r:'leg',md:'',at:'',img:'',z:1,px:50,py:30,coins:10000,msg:TEMAS.navidad.msg,until:`${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}T23:59`,note:''}};
+const ATR=['Flow','Punchline','Respuesta','Ingenio','Doble tempo','Puesta en escena','Coherencia','Métricas'];
+const base=()=>({com:60,rar:70,epi:80,leg:90})[F.r]??60;
+const media=()=>Math.min(base()+9,Math.max(base(),Math.round(+F.md)||base()));
+const carta=()=>({id:'g_prev',n:F.n||'Nombre',r:F.r,y:F.y,lg:F.lg,img:F.img,th:F.th,md:media(),at:F.at,col:'',col2:''});
 const prev=()=>{const e=document.getElementById('rgprev');if(e)e.innerHTML=albCard(carta(),1,{big:1})};
 let IM=null;
 function draw(){if(IM){const v=document.createElement('canvas');v.width=300;v.height=420;const k=Math.max(300/IM.width,420/IM.height)*F.z,w=IM.width*k,h=IM.height*k;v.getContext('2d').drawImage(IM,(300-w)*F.px/100,(420-h)*F.py/100,w,h);F.img=v.toDataURL('image/jpeg',.72)}prev()}
-window.rgSet=(k,v)=>{F[k]=['z','px','py'].includes(k)?+v:v;if(k==='lg'){F.y='';R()}else if(['z','px','py'].includes(k))draw();else prev()};
+window.rgSet=(k,v)=>{F[k]=['z','px','py'].includes(k)?+v:v;if(k==='lg'){F.y='';R()}else if(k==='r'){F.md='';R()}else if(['z','px','py'].includes(k))draw();else prev()};
 window.rgFile=f=>{if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{IM=im;URL.revokeObjectURL(u);draw()};im.src=u};
 window.rgTest=()=>show({th:F.th,msg:F.msg,coins:Math.round(+F.coins)||0,prev:F.img?carta():null},true);
+// Arena lee media y característica de config/economia
+async function arena(c){try{const fm=FB.fm,r=fm.doc(FB.db,'config','economia'),d=await fm.getDoc(r),a=d.exists()&&d.data().arena?JSON.parse(d.data().arena):{};a.c={...a.c,[c.id]:{m:c.md,a:c.at}};await fm.setDoc(r,{arena:JSON.stringify(a),by:S.me.uid},{merge:true})}catch(e){console.error('regalo arena',e)}}
 window.rgSend=async()=>{if(!isAdmin())return;const coins=Math.round(+F.coins)||0,name=F.n.trim().slice(0,30),until=Date.parse(F.until),has=name&&F.img;
  const say=t=>{F.note=t;R()};
  if((name||F.img)&&!has)return say('La carta necesita nombre y foto.');
@@ -96,7 +106,7 @@ window.rgSend=async()=>{if(!isAdmin())return;const coins=Math.round(+F.coins)||0
  if(!confirm('¿Enviar este regalo a TODOS? Cada envío se puede cobrar una vez por cuenta.'))return;
  const id=String(Date.now()),card=has?{...carta(),id:'g_'+id,n:name}:null;
  const nx={c:card?[...D.c,card]:D.c,g:{id,th:F.th,msg:F.msg.trim().slice(0,400),coins,until,card:card?card.id:''}};
- try{await FB.fm.setDoc(ref(),{...nx,by:S.me.uid});D=nx;apply();F.n='';F.img='';IM=null;say('✓ Regalo activado.')}catch(e){console.error(e);say('No se pudo guardar ('+(e.code||e.message)+').')}};
+ try{await FB.fm.setDoc(ref(),{...nx,by:S.me.uid});D=nx;apply();if(card)await arena(card);F.n='';F.img='';IM=null;say('✓ Regalo activado.')}catch(e){console.error(e);say('No se pudo guardar ('+(e.code||e.message)+').')}};
 window.rgMsg=async()=>{if(!isAdmin()||!D.g)return;const g={...D.g,msg:F.msg.trim().slice(0,400)};try{await FB.fm.setDoc(ref(),{c:D.c,g,by:S.me.uid});D.g=g;F.note='✓ Mensaje actualizado.'}catch(e){F.note='No se pudo guardar.'}R()};
 window.rgOff=async()=>{if(!isAdmin()||!D.g||!confirm('¿Desactivar el regalo actual?'))return;try{await FB.fm.setDoc(ref(),{c:D.c,g:null,by:S.me.uid});D.g=null;F.note='Regalo desactivado.'}catch(e){F.note='No se pudo desactivar.'}R()};
 function panel(){F=F||nuevo();const ys=cdYears(F.lg).map(String);if(!ys.includes(F.y))F.y=ys[ys.length-1];
@@ -107,6 +117,8 @@ function panel(){F=F||nuevo();const ys=cdYears(F.lg).map(String);if(!ys.includes
  return `<div class="card" style="display:flex;flex-direction:column;gap:10px"><b>🎁 Crear regalo para todos</b>
  <div class="mu">${g?`Activo hasta ${new Date(g.until).toLocaleString('es')} · ${g.coins} monedas${g.card?' + carta':''}`:'No hay ningún regalo activo.'}</div>${g?'<button class="btn s" onclick="rgMsg()">Cambiar solo el mensaje</button><button class="btn s" onclick="rgOff()">Desactivar</button>':''}
  ${sel('th',Object.entries(TEMAS).map(([k,v])=>[k,v.n]))}${sel('lg',LGA().map(x=>[x.i,x.n]))}${sel('y',ys.map(y=>[y,'Temporada '+y]))}${inp('n','Nombre del MC (vacío = solo monedas)','text')}${sel('r',Object.entries(ALB_RAR).map(([k,v])=>[k,v[0]]))}
+ <label class="mu">Media (${base()} a ${base()+9})<input class="alq" type="number" min="${base()}" max="${base()+9}" value="${media()}" oninput="rgSet('md',this.value)"></label>
+ <label class="mu">Característica${sel('at',[['','Sin característica'],...ATR.map(a=>[a,a])])}</label>
  <input type="file" accept="image/*" onchange="rgFile(this.files[0])">
  ${[['z','Zoom',1,3,.01],['px','A los lados',0,100,1],['py','Arriba o abajo',0,100,1]].map(a=>`<label class="mu">${a[1]}<input type="range" style="width:100%" min="${a[2]}" max="${a[3]}" step="${a[4]}" value="${F[a[0]]}" oninput="rgSet('${a[0]}',this.value)"></label>`).join('')}
  <div id="rgprev" style="display:flex;justify-content:center">${albCard(carta(),1,{big:1})}</div>
