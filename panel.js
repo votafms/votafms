@@ -10,7 +10,7 @@
  const CATS=[
   ['cont','📅','Contenido',['cal','vid','plan','cartas']],
   ['eco','💰','Economía',['coins','eco','sorteo','pase','lim','hist']],
-  ['com','👥','Comunidad',['col','com','msg','ban','enc']],
+  ['com','👥','Comunidad',['regalos','col','com','msg','ban','enc']],
   ['are','⚔️','Arena',['arena','arenam','clan']],
   ['sys','⚙️','Sistema',['mnt','avi','ver']]
  ];
