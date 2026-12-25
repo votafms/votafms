@@ -159,7 +159,7 @@ html.noanim #decL .f{display:none}html.noanim #decL .g i{animation:none}</style>
 <script>(function(){var d=new Date(),m=d.getMonth(),n=d.getDate();if(!(m===11||(m===10&&n>=20)||(m===0&&n<=6)))return;document.documentElement.classList.add('dec');var c=['#EF4444','#FACC15','#22C55E','#38BDF8'],h='<div class="g">',i;for(i=0;i<14;i++)h+='<i style="background:'+c[i%4]+';animation-delay:'+(i*.25)+'s"></i>';h+='</div>';for(i=0;i<9;i++)h+='<i class="f" style="left:'+(i*11+4)+'%;animation-delay:-'+(i*37%13)+'s"></i>';var e=document.createElement('div');e.id='decL';e.setAttribute('aria-hidden','true');e.innerHTML=h;document.body.appendChild(e)})();</script>
 <script>
 /* ===== Cartas creadas desde el panel de administrador ===== */
-const CD_T={'2021-2022':12,'2023':12,'2024':10,'2025':10,'2026':10};
+const CD_T={'2017':10,'2018':10,'2019':10,'2020':10,'2021-2022':12,'2023':12,'2024':10,'2025':10,'2026':10};
 window.CARTAS={};window.ALB_DYN=[];
 const cdOk=c=>c&&c.id&&c.n&&ALB_RAR[c.r]&&CD_T[c.y]&&/^data:image\/jpeg;base64,/.test(c.img||'');
 function cartasApply(){[ALB,ALBP].forEach(a=>{for(let i=a.length-1;i>=0;i--)if(a[i].dyn)a.splice(i,1)});
