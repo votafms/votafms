@@ -2299,7 +2299,7 @@ function achCalc(){
  set('pasaporte',np>=5,np,5,np+' / 5 países');
  const d7=+((s.lg||{}).d)||0;set('siete',d7>=7,d7,7,d7+' / 7 días');
  const eq=[s.frame,s.title,s.pfbg].filter(Boolean).length;set('figura',eq>=3,eq,3,eq+' / 3 equipados');
- let mu=false;try{mu=SHOP.some(x=>(x.until||x.id==='suit_furia'||(window.LIMX&&LIMX.includes(x.id)))&&shopOwns(x.id))}catch(e){}
+ let mu=false;try{mu=shopAll().some(x=>(x.until||x.id==='suit_furia'||(window.LIMX&&LIMX.includes(x.id))||/limitad/i.test(x.d||''))&&shopOwns(x.id))}catch(e){}
  set('museo',mu,0,1,'');
  return o}
 /* Clan: se consulta una vez por sesión (y al estar en Clanes) solo si el logro sigue pendiente */
