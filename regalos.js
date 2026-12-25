@@ -98,6 +98,10 @@ window.rgFile=f=>{if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.
 window.rgTest=()=>show({th:F.th,msg:F.msg,coins:Math.round(+F.coins)||0,prev:F.img?carta():null},true);
 // Arena lee media y característica de config/economia
 async function arena(c){try{const fm=FB.fm,r=fm.doc(FB.db,'config','economia'),d=await fm.getDoc(r),a=d.exists()&&d.data().arena?JSON.parse(d.data().arena):{};a.c={...a.c,[c.id]:{m:c.md,a:c.at}};await fm.setDoc(r,{arena:JSON.stringify(a),by:S.me.uid},{merge:true})}catch(e){console.error('regalo arena',e)}}
+// cambia la temporada de una carta ya enviada: mismo id, así que nadie la pierde
+window.rgYear=async(id,y)=>{if(!isAdmin()||!confirm('¿Cambiar esta carta a la temporada '+y+'?'))return R();
+ try{const s=await FB.fm.getDoc(ref()),d=s.data(),c=d.c.map(x=>x.id===id?{...x,y}:x);await FB.fm.setDoc(ref(),{c,g:d.g||null,by:S.me.uid});D={c,g:d.g||null};apply();F.note='✓ Carta cambiada a '+y+'.'}catch(e){console.error(e);F.note='No se pudo cambiar ('+(e.code||e.message)+').'}R()};
+const enviadas=()=>D.c.length?`<b>Cartas ya enviadas</b>${D.c.map(c=>`<label class="mu">${E(c.n)} · temporada<select class="alq" onchange="rgYear('${c.id}',this.value)">${cdYears(c.lg).map(y=>`<option value="${y}"${String(y)===String(c.y)?' selected':''}>${y}</option>`).join('')}</select></label>`).join('')}`:'';
 window.rgSend=async()=>{if(!isAdmin())return;const coins=Math.round(+F.coins)||0,name=F.n.trim().slice(0,30),until=Date.parse(F.until),has=name&&F.img;
  const say=t=>{F.note=t;R()};
  if((name||F.img)&&!has)return say('La carta necesita nombre y foto.');
@@ -123,7 +127,7 @@ function panel(){F=F||nuevo();const ys=cdYears(F.lg).map(String);if(!ys.includes
  ${[['z','Zoom',1,3,.01],['px','A los lados',0,100,1],['py','Arriba o abajo',0,100,1]].map(a=>`<label class="mu">${a[1]}<input type="range" style="width:100%" min="${a[2]}" max="${a[3]}" step="${a[4]}" value="${F[a[0]]}" oninput="rgSet('${a[0]}',this.value)"></label>`).join('')}
  <div id="rgprev" style="display:flex;justify-content:center">${albCard(carta(),1,{big:1})}</div>
  ${inp('coins','Monedas para cada usuario','number')}<label class="mu">Mensaje<textarea class="alq" rows="5" maxlength="400" oninput="rgSet('msg',this.value)">${E(F.msg)}</textarea></label>${inp('until','Disponible hasta','datetime-local')}
- <button class="btn s" onclick="rgTest()">▶ Probar animación</button><button class="btn" onclick="rgSend()">Enviar a todos</button><div class="mu">${E(F.note)}</div></div>`}
+ <button class="btn s" onclick="rgTest()">▶ Probar animación</button><button class="btn" onclick="rgSend()">Enviar a todos</button><div class="mu">${E(F.note)}</div>${enviadas()}</div>`}
 if(!ADM_TABS.some(x=>x[0]==='regalos'))ADM_TABS.push(['regalos','🎁 Regalos']);
 {const _a=VIEW.admin;VIEW.admin=function(){const w=S.admTab;if(!isAdmin()||w!=='regalos')return _a.apply(this,arguments);
  S.admTab='cal';let h;try{h=_a.apply(this,arguments)}finally{S.admTab=w}
