@@ -91,5 +91,48 @@ const pv=h=>edit(h,r=>$(r,'.shpv').forEach(p=>{if(p.classList.contains('pfal'))r
  if(card){const u=mk('span','od-u');u.textContent=(S.me&&S.me.u)||'Tu nombre';card.appendChild(u)}}));
 if(typeof shopPv==='function'){const a=shopPv;shopPv=it=>pv(a(it))}
 if(typeof pfPv==='function'){const b=pfPv;pfPv=it=>pv(b(it))}
-if(S.v==='tienda'||S.v==='comunidad'||S.v==='baul')R();
+/* Maestría: premios en el baúl y vistas previas parejas */
+const mzCss=document.createElement('style');mzCss.textContent=`
+.mz-prev{box-sizing:border-box;height:170px;min-height:0!important}
+.mz-prev .mz-m{width:82px!important;margin:0!important}
+.mz-prev .mz-hoja{max-width:240px;padding:8px 12px;box-sizing:border-box;font-size:12px}
+.mz-prev .mz-hoja p{margin:4px 0 0}
+.mz-prev .mz-ban{height:100%!important}
+.mz-prev:has(.mz-bub),.mz-prev:has(.mz-chips),.mz-prev:has(.mz-salta){flex-direction:column;gap:4px}
+.mz-prev:has(.mz-chips) .mz-m,.mz-prev:has(.mz-salta) .mz-m,.mz-prev:has(.mz-bub) .mz-m{width:62px!important}
+.mz-prev .mz-chips{display:flex;font-size:12px}
+.od-mzg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.od-mz{display:flex;flex-direction:column;gap:5px;min-width:0;padding:8px;border-radius:18px;border:1px solid var(--bd);background:var(--bg2)}
+.od-mz .mz-prev{margin:0;height:150px;color:#fff;font-size:12px;text-align:center}
+.od-mz .mz-ban span{font-size:18px}.od-mz .mz-keys{gap:3px}.od-mz .mz-keys b{width:22px;padding:8px 0}
+.od-mz .mz-tit{font-size:13px;padding:10px}.od-mz .mz-foto{width:90px;height:90px}
+.od-mz .btn{margin:auto 0 0}`;
+document.head.appendChild(mzCss);
+const baul=VIEW.baul;let mzVisto=false;
+if(baul)VIEW.baul=function(){const h=baul.apply(this,arguments),m=window.mzMain?mzMain():'';if(!m)return h;mzVisto=true;
+ return h+`<div class="od-t">🏅 Premios de maestría</div><div class="od-mzg">${m}</div>`};
+const mzT=setInterval(()=>{if(mzVisto)return clearInterval(mzT);if(S.v==='baul'&&window.mzMain&&mzMain())R()},1500);
+
+/* Creador de cartas: característica y media */
+const AT=['Flow','Punchline','Respuesta','Ingenio','Doble tempo','Puesta en escena','Coherencia','Métricas'],MIN_R={com:60,rar:70,epi:80,leg:90};
+let ARN=null,pidiendo=false;
+const leerArena=async()=>{const d=await FB.fm.getDoc(FB.fm.doc(FB.db,'config','economia'));return d.exists()&&d.data().arena?JSON.parse(d.data().arena):{}};
+const actual=()=>{const d=S.cd||{},c=((window.CARTAS||{})[d.lg+'_'+d.y]||[]).find(x=>x.id===d.id)||{},g=(ARN||{})[d.id]||{m:c.md,a:c.at};return{at:d.at??g.a??'',md:d.md??g.m??''}};
+const adm=VIEW.admin;
+if(adm)VIEW.admin=function(){const h=adm.apply(this,arguments);if(!h.includes('cdFile'))return h;
+ if(!ARN&&!pidiendo&&window.FB&&FB.db){pidiendo=true;leerArena().then(a=>{ARN=a.c||{};R()}).catch(e=>{console.error(e);pidiendo=false})}
+ return edit(h,r=>{const f=r.querySelector('input[onchange^="cdFile"]');if(!f)return;const v=actual(),min=MIN_R[S.cd.r]||60;
+  const l1=mk('label','mu','Característica<select class="alq" onchange="S.cd.at=this.value">'+['',...AT].map(x=>`<option value="${x}"${x===v.at?' selected':''}>${x||'Sin característica'}</option>`).join('')+'</select>');
+  const l2=mk('label','mu',`Media (${min} a ${min+9}, vacío = automática)<input class="alq" type="number" min="${min}" max="${min+9}" value="${+v.md||''}" oninput="S.cd.md=this.value">`);
+  f.before(l1,l2)})};
+const guardar=window.cdSave;
+if(guardar)window.cdSave=async function(){const d={...S.cd},v=actual(),antes=S.cdMsg;
+ const slug=(d.n||'').trim().slice(0,30).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''),id=d.id||'c_'+d.lg+'_'+d.y+'_'+slug;
+ await guardar.apply(this,arguments);
+ if(!String(S.cdMsg).startsWith('Guardada')||S.cdMsg===antes&&S.cd.n)return;
+ if(d.at===undefined&&d.md===undefined)return;
+ const min=MIN_R[d.r]||60,m=+v.md?Math.min(min+9,Math.max(min,Math.round(+v.md))):undefined;
+ try{const a=await leerArena();a.c={...a.c,[id]:{m,a:v.at}};await FB.fm.setDoc(FB.fm.doc(FB.db,'config','economia'),{arena:JSON.stringify(a),by:S.me.uid},{merge:true});ARN=a.c}
+ catch(e){console.error(e);S.cdMsg='La carta se guardó, pero no la característica ni la media.'}R()};
+if(['tienda','comunidad','baul','admin'].includes(S.v))R();
 })();

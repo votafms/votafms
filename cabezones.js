@@ -254,6 +254,9 @@ window.mzBaul=()=>{if(!S.me)return;registrar();document.querySelectorAll('.mz-ba
   el.innerHTML=`<div class="cbz-msg"><b>🎁 Tu baúl (${items.length})</b><ul class="cbz-lv">${items.map(({c,i})=>`<li class="ok" style="border-color:${rar(i)[1]}"><i>${PREMIO[i][0]}</i><span>${PREMIO[i][1]} ${tag(i)}<small>${esc(c.n)}</small></span><button class="btn" data-u="${i}" data-m="${c.k}">${enUso(i,c.k)?'Quitar':'Usar'}</button></li>`).join('')||'<p>Aún está vacío. Reclama recompensas en la maestría de un MC.</p>'}</ul><button class="btn" data-x>Cerrar</button></div>`};
  el.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u){b.disabled=true;await usar(+b.dataset.u,b.dataset.m);const y=el.scrollTop;pintarBaul();el.scrollTop=y}else{el.remove();if(!document.querySelector('.mz-full'))R()}};
  pintarBaul();document.body.appendChild(el)};
+/* premios de maestría dentro del Baúl principal */
+window.mzMain=()=>{if(!S.me)return '';registrar();cargar();const o=[];lista().forEach(k=>{for(let i=9;i>=0;i--)if(reclamado(k.k,i))o.push(`<div class="od-mz" style="--a:#1d4ed8;--b:#6d28d9"><div class="mz-prev">${vista(i,k)}</div><b>${PREMIO[i][1]}</b><small>${esc(k.n)}</small><button class="btn" onclick="mzPoner(${i},'${k.k}')">${enUso(i,k.k)?'✓ En uso · Quitar':'Usar'}</button></div>`)});return o.join('')};
+window.mzPoner=async(i,k)=>{await usar(i,k);R()};
 const RANGOS=[['Oyente','#9ca3af'],['Seguidor','#a3e635'],['Fan','#34d399'],['Fiel','#22d3ee'],['Conocedor','#60a5fa'],['Experto','#a78bfa'],['Veterano','#f472b6'],['Élite','#fb923c'],['Maestro','#f87171'],['Leyenda','#fde047']];
 const DONDE=['Tus mensajes en el chat','Duelos y chat con amigos','Tu foto de perfil','La cabecera de tu perfil','Los botones para puntuar','Tu hoja de votación','Las tablas de liga','Las cartas que enseñas en tu perfil','Cada vez que envías un voto','Junto a tu nombre'];
 /* emblema propio de cada rango */
