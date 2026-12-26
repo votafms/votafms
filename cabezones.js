@@ -7,7 +7,7 @@ function lista(){const m=new Map();ALB.forEach(c=>{if(!c||!c.img)return;const k=
  return [...m].map(([k,c])=>({k,n:c.n,lg:c.lg,img:c.img})).sort((a,b)=>a.n.localeCompare(b.n,'es'))}
 /* MCs de tus votos (en parejas cuenta cada uno) */
 var KEEP=[],TIT='',perfil='';
-function votados(votos){const s=new Set(votos===undefined?KEEP:[]);((votos===undefined?S.myVotes:votos)||[]).filter(v=>v.mz!==0).forEach(v=>[v.a,v.b].forEach(n=>{if(!n)return;s.add(key(n));String(n).split(/\s*(?:\/|&|\+|,)\s*/).forEach(p=>s.add(key(p)))}));return s}
+function votados(votos){const s=new Set(votos===undefined?KEEP:[]);((votos===undefined?S.myVotes:votos)||[]).filter(v=>v.mz!==0).forEach(v=>(window.odNombres?odNombres(v):[v.a,v.b]).forEach(n=>{if(!n)return;s.add(key(n));String(n).split(/\s*(?:\/|&|\+|,)\s*/).forEach(p=>s.add(key(p)))}));return s}
 function cargar(){
  if(!loaded&&FB&&FB.db){loaded=true;FB.fm.getDoc(FB.fm.doc(FB.db,'config','cabezones')).then(d=>{CFG=(d.exists()&&d.data().m)||{};if(S.v==='cabezones'||(S.v==='admin'&&S.admTab==='cartas'))R()}).catch(()=>{loaded=false})}
  if(S.me&&!S.myVotes&&!votesBusy){votesBusy=true;cleanMine().then(v=>{S.myVotes=v;votesBusy=false;if(S.v==='cabezones'){R();aviso()}}).catch(()=>{votesBusy=false})}
@@ -186,7 +186,7 @@ let vuelta=0;
 setInterval(()=>{registrar();cargarPerfil();conservar();pintar();if(++vuelta%10===0)revisar();
  let ver=S.me&&S.v==='vote'&&S.bt&&S.bt.a&&document.visibilityState!=='hidden';
  /* sin contador si los dos MCs ya están en maestría máxima */
- if(ver&&S.myVotes){const ks=[...votados([{a:S.bt.a,b:S.bt.b}])];if(ks.length&&ks.every(k=>nivel(k)>=NIV.length))ver=false}
+ if(ver&&S.myVotes){const ks=[...votados([{a:S.bt.a,b:S.bt.b,j:S.bt.j}])];if(ks.length&&ks.every(k=>nivel(k)>=NIV.length))ver=false}
  if(!ver){if(chipEl){chipEl.remove();chipEl=null}return}
  const t=seg(S.bt)+1;try{localStorage.setItem(tk(S.bt),t)}catch(e){}
  if(!chipEl){chipEl=document.createElement('div');chipEl.className='cbz-time cbz-mini';document.body.appendChild(chipEl)}
@@ -332,7 +332,7 @@ function preparar(v){const t=seg({a:v.a,b:v.b});return t>=MIN?1:0}
 async function alGuardar(orig,args,v,nuevo){if(!S.me)return orig.apply(B,args);
  const c=preparar(v);if(c)v.mz=1;else if(nuevo)v.mz=0;
  let prev=null;try{prev=(await B.votesOfUser(S.me.uid)).slice()}catch(e){}
- const antes=prev&&new Set([...KEEP,...votados(prev)]),ks=[...votados([{a:v.a,b:v.b}])],lv=prev?ks.map(k=>nivel(k,prev)):[];
+ const antes=prev&&new Set([...KEEP,...votados(prev)]),ks=[...votados([{a:v.a,b:v.b,j:v.j}])],lv=prev?ks.map(k=>nivel(k,prev)):[];
  await orig.apply(B,args);
  try{if(!c){if(nuevo)mzAviso('Voto guardado. No cuenta para cabezón: faltaban '+mmss(MIN-seg(v)));return}
   localStorage.removeItem(tk(v));if(!prev)return;
