@@ -118,12 +118,13 @@ const AT=['Flow','Punchline','Respuesta','Ingenio','Doble tempo','Puesta en esce
 let ARN=null,pidiendo=false;
 const leerArena=async()=>{const d=await FB.fm.getDoc(FB.fm.doc(FB.db,'config','economia'));return d.exists()&&d.data().arena?JSON.parse(d.data().arena):{}};
 const actual=()=>{const d=S.cd||{},c=((window.CARTAS||{})[d.lg+'_'+d.y]||[]).find(x=>x.id===d.id)||{},g=(ARN||{})[d.id]||{m:c.md,a:c.at};return{at:d.at??g.a??'',md:d.md??g.m??''}};
+window.odActual=actual;
 const adm=VIEW.admin;
 if(adm)VIEW.admin=function(){const h=adm.apply(this,arguments);if(!h.includes('cdFile'))return h;
  if(!ARN&&!pidiendo&&window.FB&&FB.db){pidiendo=true;leerArena().then(a=>{ARN=a.c||{};R()}).catch(e=>{console.error(e);pidiendo=false})}
  return edit(h,r=>{const f=r.querySelector('input[onchange^="cdFile"]');if(!f)return;const v=actual(),min=MIN_R[S.cd.r]||60;
-  const l1=mk('label','mu','Característica<select class="alq" onchange="S.cd.at=this.value">'+['',...AT].map(x=>`<option value="${x}"${x===v.at?' selected':''}>${x||'Sin característica'}</option>`).join('')+'</select>');
-  const l2=mk('label','mu',`Media (${min} a ${min+9}, vacío = automática)<input class="alq" type="number" min="${min}" max="${min+9}" value="${+v.md||''}" oninput="S.cd.md=this.value">`);
+  const l1=mk('label','mu','Característica<select class="alq" onchange="S.cd.at=this.value;cdPrev()">'+['',...AT].map(x=>`<option value="${x}"${x===v.at?' selected':''}>${x||'Sin característica'}</option>`).join('')+'</select>');
+  const l2=mk('label','mu',`Media (${min} a ${min+9}, vacío = automática)<input class="alq" type="number" min="${min}" max="${min+9}" value="${+v.md||''}" oninput="S.cd.md=this.value;cdPrev()">`);
   f.before(l1,l2)})};
 const guardar=window.cdSave;
 if(guardar)window.cdSave=async function(){const d={...S.cd},v=actual(),antes=S.cdMsg;
@@ -132,7 +133,7 @@ if(guardar)window.cdSave=async function(){const d={...S.cd},v=actual(),antes=S.c
  if(!String(S.cdMsg).startsWith('Guardada')||S.cdMsg===antes&&S.cd.n)return;
  if(d.at===undefined&&d.md===undefined)return;
  const min=MIN_R[d.r]||60,m=+v.md?Math.min(min+9,Math.max(min,Math.round(+v.md))):undefined;
- try{const a=await leerArena();a.c={...a.c,[id]:{m,a:v.at}};await FB.fm.setDoc(FB.fm.doc(FB.db,'config','economia'),{arena:JSON.stringify(a),by:S.me.uid},{merge:true});ARN=a.c}
+ try{const a=await leerArena();a.c={...a.c,[id]:{m,a:v.at}};await FB.fm.setDoc(FB.fm.doc(FB.db,'config','economia'),{arena:JSON.stringify(a),by:S.me.uid},{merge:true});ARN=a.c;if(window.arPoner)arPoner(id,a.c[id])}
  catch(e){console.error(e);S.cdMsg='La carta se guardó, pero no la característica ni la media.'}R()};
 if(['tienda','comunidad','baul','admin'].includes(S.v))R();
 })();

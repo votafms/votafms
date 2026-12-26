@@ -174,7 +174,7 @@ async function cartasSync(){try{const fm=FB.fm,i=await fm.getDoc(fm.doc(FB.db,'c
  await Promise.all(Object.entries(idx).map(async([k,ts])=>{let h=await cdDb('readonly',s=>s.get(k));if(!h||h.ts!==ts){try{const d=await fm.getDoc(fm.doc(FB.db,'cartas',k));h={ts,c:(d.exists()&&d.data().c)||[]};await cdDb('readwrite',s=>s.put(h,k))}catch(e){if(!h)return}}window.CARTAS[k]=h.c}));cartasApply()}catch(e){console.error('cartas',e)}try{await pfCardsLoad()}catch(e){}}
 {let n=0;const t=setInterval(()=>{if(typeof FB!=='undefined'&&FB&&FB.db){clearInterval(t);cartasSync()}else if(++n>120)clearInterval(t)},500)}
 const cdNew=o=>({id:'',n:'',lg:'es',y:'2021-2022',r:'com',col:'',col2:'',x:0,img:'',z:1,px:50,py:30,...o});
-const cdCard=()=>{const d=S.cd;return albCard({id:'prev',n:d.n||'Nombre',r:d.r,y:d.y,lg:d.lg,col:d.col,col2:d.col2,img:d.img},1,{big:1})};
+const cdCard=()=>{const d=S.cd;return albCard({id:'prev',n:d.n||'Nombre',r:d.r,y:d.y,lg:d.lg,col:d.col,col2:d.col2,img:d.img,...(window.odActual?(v=>({md:v.md,at:v.at}))(odActual()):{})},1,{big:1})};
 function cdPrev(){const e=document.getElementById('cdprev');if(e)e.innerHTML=cdCard()}
 function cdDraw(){const im=window._cdI,d=S.cd;if(!im)return;const cv=document.createElement('canvas');cv.width=300;cv.height=420;const k=Math.max(300/im.width,420/im.height)*d.z,w=im.width*k,h=im.height*k;cv.getContext('2d').drawImage(im,(300-w)*d.px/100,(420-h)*d.py/100,w,h);d.img=cv.toDataURL('image/jpeg',.8);cdPrev()}
 function cdFile(f){if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{window._cdI=im;Object.assign(S.cd,{z:1,px:50,py:30});cdDraw();URL.revokeObjectURL(u);R()};im.onerror=()=>{S.cdMsg='No se pudo abrir esa imagen.';R()};im.src=u}
@@ -2533,6 +2533,7 @@ ${P} .plvh::after{display:none}
  async function pub(){if(asked||typeof FB==='undefined'||!FB||!FB.db||!S.me)return;asked=true;
   try{const d=await FB.fm.getDoc(FB.fm.doc(FB.db,'config','economia'));PUB=d.exists()&&d.data().arena?JSON.parse(d.data().arena).c||{}:{};R()}catch(e){console.error(e);asked=false}}
  setInterval(pub,3000);
+ window.arPoner=(id,v)=>{if(PUB)PUB[id]=v;if(D&&D.c)D.c[id]=v};
  {const _c=albCard;albCard=function(c){const h=_c.apply(this,arguments),o=arguments[2]||{};if(!c||!PUB||o.locked)return h;const y=PUB[c.id]||{m:c.md,a:c.at},x={a:y.a,m:med(c.r,y.m)};
   const i=h.lastIndexOf('</div>',h.lastIndexOf('</div>')-1),j=h.lastIndexOf('</div>');
   return h.slice(0,i)+(x.a?`<div class="arf"><span class="ara">${esc(x.a)}</span></div>`:'')+h.slice(i,j)+(x.m?`<span class="arm">${x.m}</span>`:'')+h.slice(j)}}
@@ -2594,7 +2595,7 @@ ${all.filter(c=>c.r===rar).map(c=>{const x=get(c),n=c.n.toLowerCase(),i=`class="
 <script src="mascota.js?v=4"></script>
 <script src="rendimiento.js?v=6"></script>
 <script src="ligas.js?v=4"></script>
-<script src="orden.js?v=4"></script>
+<script src="orden.js?v=5"></script>
 </body></html>
 
 
