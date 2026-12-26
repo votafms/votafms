@@ -134,10 +134,12 @@ let SUBS=[{lg:'Chile',jor:2,de:'Stuart',por:'Zample'}],leido=false;
 const esc2=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),re=s=>new RegExp('(^|[^\\p{L}\\p{N}])'+esc2(s.de)+'(?![\\p{L}\\p{N}])','giu');
 const cambia=(t,s)=>t.replace(re(s),(m,p)=>p+(m.slice(p.length)===s.de.toUpperCase()?s.por.toUpperCase():s.por));
 const votando=s=>(S.v==='vote'||S.v==='res')&&S.bt&&new RegExp(s.lg+'.*Jornada\\s*'+s.jor+'(?!\\d)','i').test(S.bt.j||'');
+/* textContent pega título y fecha ("Jornada 2" + "26 de…"), así que se lee cada trozo por separado */
+const texto=e=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode())o.push(n.nodeValue);return o.join(' ')};
 /* busca el título de jornada más cercano al nombre */
 function enJornada(el,s){if(el.closest('table,.tbl,.clg,[data-sust]'))return false;
  for(let e=el;e&&e!==document.body;e=e.parentElement)for(let x=e;x;x=x.previousElementSibling){
-  const n=(x.textContent.match(/Jornada\s*\d+/gi)||[]).map(j=>+j.match(/\d+/)[0]);
+  const n=(texto(x).match(/Jornada\s*\d+/gi)||[]).map(j=>+j.match(/\d+/)[0]);
   if(n.length){if(n.some(v=>v!==s.jor))return false;const lg=e.parentElement?e.parentElement.textContent:'';return S.lg==='cl'&&s.lg==='Chile'||x.textContent.includes(s.lg)||lg.includes(s.lg)}}
  return false}
 function pasar(){SUBS.forEach(s=>{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),l=[];let n;
