@@ -127,3 +127,35 @@ if(guardar)window.cdSave=async function(){const d={...S.cd},v=actual(),antes=S.c
  catch(e){console.error(e);S.cdMsg='La carta se guardó, pero no la característica ni la media.'}R()};
 if(['tienda','comunidad','baul','admin'].includes(S.v))R();
 })();
+
+/* Sustitutos de una jornada: cambia solo el nombre que se VE. Votos, puntos y PTB siguen a nombre del titular. */
+(function(){
+let SUBS=[{lg:'Chile',jor:2,de:'Stuart',por:'Zample'}],leido=false;
+const esc2=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),re=s=>new RegExp('(^|[^\\p{L}\\p{N}])'+esc2(s.de)+'(?![\\p{L}\\p{N}])','giu');
+const cambia=(t,s)=>t.replace(re(s),(m,p)=>p+(m.slice(p.length)===s.de.toUpperCase()?s.por.toUpperCase():s.por));
+const votando=s=>(S.v==='vote'||S.v==='res')&&S.bt&&new RegExp(s.lg+'.*Jornada\\s*'+s.jor+'(?!\\d)','i').test(S.bt.j||'');
+/* busca el título de jornada más cercano al nombre */
+function enJornada(el,s){if(el.closest('table,.tbl,.clg,[data-sust]'))return false;
+ for(let e=el;e&&e!==document.body;e=e.parentElement)for(let x=e;x;x=x.previousElementSibling){
+  const n=(x.textContent.match(/Jornada\s*\d+/gi)||[]).map(j=>+j.match(/\d+/)[0]);
+  if(n.length){if(n.some(v=>v!==s.jor))return false;const lg=e.parentElement?e.parentElement.textContent:'';return S.lg==='cl'&&s.lg==='Chile'||x.textContent.includes(s.lg)||lg.includes(s.lg)}}
+ return false}
+function pasar(){SUBS.forEach(s=>{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),l=[];let n;
+ while(n=w.nextNode())if(re(s).test(n.nodeValue)&&!/^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(n.parentElement.tagName))l.push(n);
+ l.forEach(t=>{const p=t.parentElement;if(p.closest('[data-sust]')||!(votando(s)||enJornada(p,s)))return;t.nodeValue=cambia(t.nodeValue,s);
+  if(p.classList.contains('side')){const m=document.createElement('small');m.dataset.sust=1;m.textContent='Sustituye a '+s.de;m.style.cssText='display:block;font-size:10px;opacity:.7';p.appendChild(m)}})})}
+let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;pasar();leer()})}).observe(document.body,{childList:true,subtree:true,characterData:true});
+/* imágenes para compartir */
+const ft=CanvasRenderingContext2D.prototype.fillText;
+CanvasRenderingContext2D.prototype.fillText=function(t,...a){SUBS.forEach(s=>{if(votando(s))t=cambia(String(t),s)});return ft.call(this,t,...a)};
+/* guardado y panel */
+const ref=()=>FB.fm.doc(FB.db,'config','economia');
+function leer(){if(leido||!window.FB||!FB.db||!S.me)return;leido=true;FB.fm.getDoc(ref()).then(d=>{const v=d.exists()&&d.data().sustitutos;if(v){SUBS=v;R()}}).catch(e=>{console.error(e);leido=false})}
+async function guardar(l){try{await FB.fm.setDoc(ref(),{sustitutos:l,by:S.me.uid},{merge:true});SUBS=l;S.sustMsg='Guardado.'}catch(e){console.error(e);S.sustMsg='No se pudo guardar.'}R()}
+window.sustQuitar=i=>guardar(SUBS.filter((x,j)=>j!==i));
+window.sustAdd=()=>{const v=id=>document.getElementById(id).value.trim(),s={lg:v('su-lg'),jor:+v('su-j'),de:v('su-de'),por:v('su-por')};if(!s.jor||!s.de||!s.por){S.sustMsg='Completa todos los campos.';return R()}guardar([...SUBS,s])};
+const adm=VIEW.admin;
+if(adm)VIEW.admin=function(){return adm.apply(this,arguments)+`<div class="card" data-sust="1"><b>🔁 Sustitutos por jornada</b>${SUBS.map((s,i)=>`<div style="display:flex;gap:8px;align-items:center;margin:8px 0"><span style="flex:1">FMS ${s.lg} J${s.jor}: ${s.por} por ${s.de}</span><button class="btn s" onclick="sustQuitar(${i})">Quitar</button></div>`).join('')}
+<select id="su-lg" class="alq">${['Chile','España','Argentina','México','Perú','Colombia','Caribe'].map(x=>`<option>${x}</option>`).join('')}</select><input id="su-j" class="alq" type="number" min="1" placeholder="Jornada"><input id="su-de" class="alq" placeholder="Falta (ej. Stuart)"><input id="su-por" class="alq" placeholder="Entra"><button class="btn" onclick="sustAdd()">Agregar sustituto</button><div class="mu">${S.sustMsg||''}</div></div>`};
+pasar();
+})();
