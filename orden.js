@@ -93,19 +93,9 @@ if(typeof shopPv==='function'){const a=shopPv;shopPv=it=>pv(a(it))}
 if(typeof pfPv==='function'){const b=pfPv;pfPv=it=>pv(b(it))}
 /* Maestría: premios en el baúl y vistas previas parejas */
 const mzCss=document.createElement('style');mzCss.textContent=`
-.mz-prev{box-sizing:border-box;height:170px;min-height:0!important}
-.mz-prev .mz-m{width:82px!important;margin:0!important}
-.mz-prev .mz-hoja{max-width:240px;padding:8px 12px;box-sizing:border-box;font-size:12px}
-.mz-prev .mz-hoja p{margin:4px 0 0}
-.mz-prev .mz-ban{height:100%!important}
-.mz-prev:has(.mz-bub),.mz-prev:has(.mz-chips),.mz-prev:has(.mz-salta){flex-direction:column;gap:4px}
-.mz-prev:has(.mz-chips) .mz-m,.mz-prev:has(.mz-salta) .mz-m,.mz-prev:has(.mz-bub) .mz-m{width:62px!important}
-.mz-prev .mz-chips{display:flex;font-size:12px}
-.od-mzg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.od-mzg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:18px}
 .od-mz{display:flex;flex-direction:column;gap:5px;min-width:0;padding:8px;border-radius:18px;border:1px solid var(--bd);background:var(--bg2)}
-.od-mz .mz-prev{margin:0;height:150px;color:#fff;font-size:12px;text-align:center}
-.od-mz .mz-ban span{font-size:18px}.od-mz .mz-keys{gap:3px}.od-mz .mz-keys b{width:22px;padding:8px 0}
-.od-mz .mz-tit{font-size:13px;padding:10px}.od-mz .mz-foto{width:90px;height:90px}
+.od-mz .mz-prev{margin:0;background:#07060f;border-radius:14px}
 .od-mz .btn{margin:auto 0 0}`;
 document.head.appendChild(mzCss);
 const baul=VIEW.baul;let mzVisto=false;

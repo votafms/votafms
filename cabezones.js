@@ -275,13 +275,38 @@ function emblema(i,t){if(i<0)i=0;const c=RANGOS[i][1],id='mzg'+i+'_'+t;
  const gemas=Array.from({length:Math.min(3,Math.floor(i/3)+1)},(_,g,a)=>0).map((_,g,a)=>`<path d="M${50+(g-(a.length-1)/2)*16} 90l6 7-6 8-6-8z" fill="#fff" stroke="${c}" stroke-width="2"/>`).join('');
  const forma=i<3?'M50 6a43 43 0 1 1-.1 0z':i<6?'M50 4l40 22v46L50 96 10 72V26z':'M50 2l40 14v36c0 24-18 38-40 46-22-8-40-22-40-46V16z';
  return `<svg width="${t}" height="${t}" viewBox="-20 -4 140 114" style="filter:drop-shadow(0 0 ${i>=4?7:3}px ${c})"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="${c}"/><stop offset="1" stop-color="#17132b"/></linearGradient></defs>${alas}<path d="${forma}" fill="url(#${id})" stroke="${c}" stroke-width="5"/><path d="${forma}" fill="none" stroke="#fff9" stroke-width="2" transform="translate(7 7) scale(.86)"/><g fill="#fff">${ICO[i]}</g>${gemas}</svg>`}
-function vista(i,c){const n=esc(c.n),m=`<div class="mz-m">${muneco(c,true,0)}</div>`,yo=esc((S.me&&S.me.u)||'Tú');
- return [`<div class="mz-bub">¡Menuda barra! 🔥</div>${m}`,`${m}<div class="mz-chips"><b>🔥 Fuego</b><b>😮 Uff</b><b>👑 Rey</b></div>`,
- `<div class="mz-foto">${cabeza(c.k)}</div>`,`<div class="mz-ban"><span>${n.toUpperCase()}</span><em>${yo}</em></div>`,
- `<div class="mz-keys">${[0,1,2,3,4].map(x=>`<b${x===3?' class="on"':''}>${x}</b>`).join('')}</div>`,
- `<div class="mz-hoja"><b>Planilla ${n}</b>${['Easy','Hard','Temáticas'].map(x=>`<p>${x}<span>3 · 2</span></p>`).join('')}</div>`,
- `<div class="mz-hoja"><b>Tabla · ${n}</b>${[1,2,3].map(x=>`<p>${x}. MC ${x}<span>${12-x*3}</span></p>`).join('')}</div>`,
- `${m}${m}${m}`,`<div class="mz-salta">${m}</div><b class="mz-env">¡VOTO ENVIADO!</b>`,`<div class="mz-tit">🏅 Maestro de ${n}<small>${yo}</small></div>`][i]}
+function vista(i,c){mzvCss();const n=esc(c.n),yo=esc((S.me&&S.me.u)||'Tú'),av=`<span class="v-av">${cabeza(c.k)}</span>`,fig=`<span class="v-fig">${svg(rasgos(c.k))}</span>`;
+ const tabla=(t,f)=>`<div class="v-tab"><b>${t}</b>${f.map(x=>`<p><span>${x[0]}</span><span>${x[1]}</span></p>`).join('')}</div>`;
+ return `<div class="mzv v${i}">`+[`<div class="v-bub">¡Menuda barra! 🔥</div><div class="v-row">${av}<small>${yo}</small></div>`,
+ `${av}<div class="v-rx"><i>🔥</i><i>😮</i><i>👑</i></div>`,`${av}<small>${yo}</small>`,
+ `${av}<b class="v-big">${n}</b><small>${yo}</small>`,
+ `<small>Tu puntuación</small><div class="v-keys">${[0,1,2,3,4].map(x=>`<b${x===3?' class="on"':''}>${x}</b>`).join('')}</div>`,
+ tabla('Planilla '+n,[['Easy','3 · 2'],['Hard','3 · 2'],['Temáticas','3 · 2']]),
+ tabla('Tabla '+n,[['1. MC 1','9'],['2. MC 2','6'],['3. MC 3','3']]),
+ `<div class="v-shelf">${fig}${fig}${fig}</div><small>Vitrina de ${n}</small>`,
+ `${av}<b class="v-ok">✓ ¡Voto enviado!</b>`,`${av}<b class="v-tit">🏅 Maestro de ${n}</b><small>${yo}</small>`][i]+'</div>'}
+let mzvOn=0;function mzvCss(){if(mzvOn)return;mzvOn=1;const s=document.createElement('style');s.textContent=`
+.mz-prev{box-sizing:border-box;height:160px!important;min-height:0!important;padding:0!important;display:block!important;overflow:hidden}
+.mzv{box-sizing:border-box;height:100%;width:100%;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;color:#fff;line-height:1.2}
+.mzv *{box-sizing:border-box}.mzv small{font-size:11px;opacity:.85;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mzv .v-av{display:block;flex:none;width:72px;height:72px;border-radius:50%;overflow:hidden;border:3px solid #fde047;background:linear-gradient(135deg,var(--a),var(--b))}
+.mzv svg{display:block;width:100%!important;height:100%!important;margin:0!important;content-visibility:visible}
+.mzv .v-bub{font-size:12px;font-weight:700;padding:8px 11px;border-radius:14px 14px 14px 2px;border:2px solid #fde047;background:linear-gradient(135deg,var(--a),var(--b))}
+.mzv .v-row{display:flex;align-items:center;gap:6px;max-width:100%}.mzv .v-row .v-av{width:52px;height:52px}
+.mzv .v-rx{display:flex;gap:6px}.mzv .v-rx i{font-style:normal;font-size:18px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--a);background:#ffffff14}
+.mzv.v2 .v-av{width:100px;height:100px}
+.mzv.v3{background:repeating-linear-gradient(115deg,transparent 0 20px,#ffffff14 20px 24px),linear-gradient(135deg,var(--a),#0b1026 55%,var(--b))}.mzv.v3 .v-av{width:60px;height:60px}
+.mzv .v-big{font-size:17px;text-transform:uppercase;max-width:100%;overflow-wrap:anywhere}
+.mzv .v-keys{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:100%;max-width:170px}
+.mzv .v-keys b{padding:12px 0;border-radius:8px;border:2px solid var(--a);font-size:13px}.mzv .v-keys b.on{background:var(--a);border-color:#fde047}
+.mzv .v-tab{width:100%;max-width:200px;border:2px solid var(--a);border-radius:12px;overflow:hidden;font-size:11px;text-align:left}
+.mzv .v-tab>b{display:block;padding:7px 8px;background:linear-gradient(135deg,var(--a),var(--b));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mzv .v-tab p{display:flex;justify-content:space-between;gap:4px;margin:0;padding:6px 8px;border-top:1px solid #ffffff1f;opacity:1}
+.mzv .v-shelf{display:flex;align-items:flex-end;justify-content:center;width:100%;max-width:180px;padding:6px 2px 0;border-bottom:8px solid #b7791f;border-radius:4px;background:linear-gradient(#ffffff05,#ffffff1c)}
+.mzv .v-fig{width:33.3%;height:76px}.mzv .v-fig:nth-child(2){height:100px}
+.mzv .v-ok{font-size:12px;padding:7px 10px;border-radius:99px;background:#16a34a}
+.mzv .v-tit{font-size:12px;padding:7px 9px;border-radius:12px;border:2px solid #fde047;background:linear-gradient(135deg,var(--a),var(--b));max-width:100%}`;document.head.appendChild(s)}
+
 function ficha(k){registrar();const c=lista().find(x=>x.k===k);if(!c)return;const tengo=votados().has(k),n=votosDe(k),m=metas(k),N=totales(k),lv=m.filter(x=>n>=x).length,sig=m[lv];
  const l=L.find(x=>x.i===c.lg)||{},a=ROPA[rasgos(c.k).c]||'#1d4ed8',r=RANGOS[lv-1]||['Sin rango','#6b7280'];
  const pct=sig?Math.min(100,n*100/sig):100;
