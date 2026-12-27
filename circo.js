@@ -45,7 +45,7 @@ window.ciGirar=async()=>{const st=estado();if(ocupado||!activo()||st.usados>=GIR
  if(!prueba()&&coinBal()<PRECIO)return achFail('Te faltan '+(PRECIO-coinBal())+' monedas.');
  ocupado=true;const libres=P.filter(p=>!tengo(p[0])),gana=st.fallos>=2||Math.random()<.5,premio=libres[Math.random()*libres.length|0],s=datos();
  const antes=P.map(celda).join('');
- const nx={...s,own:gana?[...(s.own||[]),premio[0]]:(s.own||[]),spent:(s.spent||0)+PRECIO,circo:{dia:turno(),tot:(d.circo?d.circo.tot||d.circo.usados||0:0)+1,usados:st.usados+1,fallos:gana?0:st.fallos+1}};
+ const nx={...s,own:gana?[...(s.own||[]),premio[0]]:(s.own||[]),spent:(s.spent||0)+PRECIO,circo:{dia:turno(),tot:(s.circo?s.circo.tot||s.circo.usados||0:0)+1,usados:st.usados+1,fallos:gana?0:st.fallos+1}};
  if(prueba()){demo=nx;try{localStorage.setItem('circo-demo',JSON.stringify(demo))}catch(e){}}else{let ok=false;try{ok=await shopSave(nx,'No se pudo girar.')}catch(e){console.error(e);achFail('No se pudo girar: '+e.message)}if(!ok){ocupado=false;return}}
  const o=capa(`<div class="ci-cl">${CLOWN}</div><div class="ci-box"><div class="ci-g" style="padding-top:14px">${antes}</div></div>`),c=[...o.querySelectorAll('.ci-c')],l=c.filter(x=>libres.some(p=>p[0]===x.dataset.i));
  salta(o.querySelector('.ci-cl'));let i=0;
@@ -117,7 +117,7 @@ window.ciStats=async()=>{if(!isAdmin())return;const o=document.createElement('di
  catch(e){o.innerHTML=cierra+'No se pudo cargar la lista: '+(e.code||e.message)}};
 /* bienvenida la primera vez y recordatorio cada día */
 function saluda(){if(!activo()||!S.me||estado().usados>=GIROS||n()===9||document.querySelector('.ci-ov'))return;
- const clave=(prueba()?'circo-prueba:':'circo:')+S.me.uid,marca=turno();let v=null;try{v=JSON.parse(localStorage.getItem(clave))}catch(e){}
+ const clave=(prueba()?'circo-prueba:':'circo-saludo:')+S.me.uid,marca=new Date().toDateString();let v=null;try{v=JSON.parse(localStorage.getItem(clave))}catch(e){}
  if(v===marca)return;
  const pasos=v===null?['🎪 ¡NUEVO EVENTO!<br>El Circo del Freestyle',`¡La carpa abre ${DIAS} días! Hay 9 premios en mi caja. Cada giro cuesta ${PRECIO} monedas.`]:[`🤡 ¡Hola otra vez! Hoy tienes ${GIROS-estado().usados} giros disponibles.`];
  let i=0;const o=capa('');const pinta=()=>{const ult=i===pasos.length-1;o.innerHTML=`<div class="ci-bub">${pasos[i]}<button class="ci-btn">${ult?'¡Llévame!':'OK'}</button></div><div class="ci-cl">${CLOWN}</div>`;
