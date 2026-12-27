@@ -163,3 +163,49 @@ if(adm)VIEW.admin=function(){return adm.apply(this,arguments)+`<div class="card"
 <select id="su-lg" class="alq">${['Chile','España','Argentina','México','Perú','Colombia','Caribe'].map(x=>`<option>${x}</option>`).join('')}</select><input id="su-j" class="alq" type="number" min="1" placeholder="Jornada"><input id="su-de" class="alq" placeholder="Falta (ej. Stuart)"><input id="su-por" class="alq" placeholder="Entra"><button class="btn" onclick="sustAdd()">Agregar sustituto</button><div class="mu">${S.sustMsg||''}</div></div>`};
 pasar();
 })();
+
+/* Limitados que ya debían haber salido de la tienda (quien los compró los conserva en el baúl) */
+(function(){
+const FUERA=['suit_furia','frame_olimpo'],fin=Date.parse('2026-11-30T23:59:59-04:00');
+FUERA.forEach(id=>{const it=SHOP.find(x=>x.id===id);if(it)it.until=fin});
+const tienda=VIEW.tienda;
+VIEW.tienda=function(){const t=document.createElement('template');t.innerHTML=tienda.apply(this,arguments);
+ t.content.querySelectorAll('.shi,.suitb').forEach(x=>{if(FUERA.some(id=>x.outerHTML.includes("'"+id+"'")))x.remove()});return t.innerHTML};
+
+/* Teorema 2019 fue solo del pase de noviembre: fuera de los sobres */
+const teo=ALB.find(c=>c.id==='cl19_teorema');if(teo)teo.x=1;
+for(let i=ALBP.length-1;i>=0;i--)if(ALBP[i].id==='cl19_teorema')ALBP.splice(i,1);
+/* Álbum: cartas que faltan y dónde salen, sin nombres */
+const css=document.createElement('style');css.textContent=`
+.fl-ov{position:fixed;inset:0;z-index:9999;overflow-y:auto;background:#080b1cf2;color:#fff;padding:calc(16px + env(safe-area-inset-top)) 14px 40px}
+.fl-in{max-width:760px;margin:auto}.fl-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fl-top button{border:0;border-radius:99px;padding:10px 16px;font-weight:900;background:#ffffff22;color:#fff}
+.fl-sum{margin:12px 0;padding:16px;border-radius:18px;background:linear-gradient(135deg,#1d4ed8,#7c3aed);font-weight:800}.fl-sum b{display:block;font-size:34px}
+.fl-ov details{margin:10px 0;border-radius:16px;background:#151b36;border:1px solid #ffffff1c}
+.fl-ov summary{display:flex;justify-content:space-between;gap:8px;padding:15px;font-weight:900;cursor:pointer}
+.fl-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;padding:0 10px 10px}
+.fl-c{display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px;background:#ffffff0f}
+.fl-s{flex:none;width:52px;height:72px;display:grid;place-content:center;text-align:center;border-radius:10px;border:2px solid;font-size:22px;font-weight:900;line-height:1.1}
+.fl-s small{font-size:10px}.fl-c p{margin:3px 0 0;font-size:12.5px;opacity:.85}.fl-r{display:inline-block;margin:0 6px 0 0;font-size:11px;font-weight:900}`;
+document.head.appendChild(css);
+const fecha=t=>new Date(t).toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'});
+function origen(c){const g=window.PASS_CARDS_CFG,o=[],now=Date.now();
+ const i=g&&g.m===window.pfMonth&&Array.isArray(g.c)?g.c.indexOf(c.id):-1;
+ if(!c.x)o.push('🎴 Sale en los sobres del álbum');
+ if(i>=0)o.push(`🎟️ Pase de batalla de ${new Date(g.m+'-15').toLocaleDateString('es',{month:'long'})} (disponible)`);
+ if(c.id==='cl19_teorema')o.push('🎟️ Salió en el pase de noviembre (ya terminó)');
+ if(+c.sp>0)o.push(!+c.su||+c.su>now?`🛒 Se compra en el álbum por ${+c.sp} monedas${+c.su?' hasta el '+fecha(+c.su):''}`:`⛔ Edición limitada: se vendió hasta el ${fecha(+c.su)}`);
+ return o.length?o.join('<br>'):'🔒 Exclusiva: se entrega en eventos o regalos'}
+window.odFaltan=()=>{const own=albOwn(),col=new Map();let total=0;
+ ALB.filter(c=>!own[c.id]).forEach(c=>{const n=albFms(c).replace(' '+c.y,'')+' '+c.y,d=origen(c);total++;
+  if(!col.has(n))col.set(n,new Map());const m=col.get(n),k=d;if(!m.has(k))m.set(k,[]);m.get(k).push(c)});
+ const cuerpo=[...col].sort((a,b)=>b[0].slice(-4).localeCompare(a[0].slice(-4))||a[0].localeCompare(b[0])).map(([n,m],ix)=>{const cant=[...m.values()].reduce((s,l)=>s+l.length,0);
+  return `<details${col.size<4||!ix?' open':''}><summary><span>${esc(n)}</span><span>faltan ${cant}</span></summary><div class="fl-g">${[...m].map(([d,l])=>{
+   const r=Object.keys(ALB_RAR).reverse().map(k=>[k,l.filter(c=>c.r===k).length]).filter(x=>x[1]),top=ALB_RAR[r[0][0]][1];
+   return `<div class="fl-c"><div class="fl-s" style="border-color:${top};color:${top}">?<small>×${l.length}</small></div><div>${r.map(([k,q])=>`<span class="fl-r" style="color:${ALB_RAR[k][1]}">${q} ${ALB_RAR[k][0]}</span>`).join('')}<p>${d}</p></div></div>`}).join('')}</div></details>`}).join('');
+ const o=document.createElement('div');o.className='fl-ov';o.innerHTML=`<div class="fl-in"><div class="fl-top"><h2>Cartas que te faltan</h2><button>✕ Cerrar</button></div><div class="fl-sum"><b>${total}</b>${total?`cartas en ${col.size} ${col.size===1?'colección':'colecciones'}. Sin nombres: ¡descúbrelas!`:'¡Tienes el álbum completo!'}</div>${cuerpo}</div>`;
+ o.querySelector('button').onclick=()=>o.remove();document.body.appendChild(o)};
+const album=VIEW.album;
+if(album)VIEW.album=function(){const h=album.apply(this,arguments);return S.me?h.replace('<div class="algr" id="algrid">','<button class="btn" style="width:100%;margin:6px 0 12px" onclick="odFaltan()">🔍 ¿Qué cartas me faltan?</button><div class="algr" id="algrid">'):h};
+if(S.v==='album'||S.v==='tienda')R();
+})();
