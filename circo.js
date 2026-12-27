@@ -52,8 +52,32 @@ VIEW.comunidad=function(){if(!activo()){if(S.commTab==='circo')S.commTab='tablas
  if(mio)seg.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));
  const b=document.createElement('button');b.textContent='🎪 Evento';b.className=mio?'on':'';b.setAttribute('onclick','ciTab()');seg.appendChild(b);
  if(!mio)return t.innerHTML;return '<h1 class="pg">Comunidad</h1>'+seg.outerHTML+caja()};
-const baul=VIEW.baul;
-if(baul)VIEW.baul=function(){const h=baul.apply(this,arguments),mios=P.filter(p=>tengo(p[0]));return mios.length?h+`<div class="ci-box"><h2>🎪 Premios del circo</h2><div class="ci-g">${mios.map(celda).join('')}</div></div>`:h};
+/* Baúl: los premios se listan y se equipan como cualquier objeto  */
+const EQ={fx_circo:['cfx','conf','fx',1500],fx_globos:['cfx','glob','fx',700],pl_circo:['cpl','1','pack',1500],th_circo:['cth','1','color',700],bg_circo:['cbg','1','bg',1500],snd_circo:['csnd','1','extra',200]};
+for(const id in EQ){const p=P.find(x=>x[0]===id);if(!p)continue;const[f,v,k,r]=EQ[id];SHOP_BASE.push({id,k,eq:[f,v],n:p[1],d:'Premio del Circo.',p:0,p0:r,until:1})}
+const pv0=window.shopPv;window.shopPv=it=>{const p=/circo|globos/.test(it.id)&&P.find(x=>x[0]===it.id);return p?`<div class="shpv ci-pv">${p[2]}</div>`:pv0(it)};
+/* en modo prueba, el Baúl también ve los premios de prueba */
+const own0=window.shopOwns;window.shopOwns=id=>own0(id)||(prueba()&&P.some(p=>p[0]===id)&&tengo(id));
+const usa=f=>S.me&&shopS()[f];
+const fx=document.createElement('style');fx.textContent=`
+html.ci-th body{background:linear-gradient(160deg,#5b1650,#2a1b6b 55%,#0f4c6e) fixed!important}
+html.ci-bg body:after{content:'';position:fixed;inset:0;z-index:9000;pointer-events:none;opacity:.55;background:repeating-linear-gradient(90deg,#e11d48 0 18px,#fff 18px 36px) top/100% 16px no-repeat,radial-gradient(circle,#ffd60a 3px,transparent 4px) 0 20px/34px 34px repeat-x}
+.ci-pista{border:5px solid transparent;border-radius:20px;padding:4px;border-image:repeating-linear-gradient(45deg,#e11d48 0 10px,#fff 10px 20px) 8}`;
+document.head.appendChild(fx);
+const voto=VIEW.vote;VIEW.vote=function(){const h=voto.apply(this,arguments);return usa('cpl')?`<div class="ci-pista">${h}</div>`:h};
+function fiesta(){const t=usa('cfx');if(t)for(let k=0;k<40;k++){const e=document.createElement('i');e.textContent=t==='glob'?'🎈':'';e.style.cssText=`position:fixed;z-index:10001;pointer-events:none;left:${Math.random()*95}%;${t==='glob'?'bottom:-40px;font-size:30px':'top:-14px;width:8px;height:13px;background:'+['#e11d48','#ffd60a','#22d3ee','#c084fc'][k%4]}`;document.body.append(e);e.animate([{transform:'none'},{transform:`translateY(${t==='glob'?-115:105}vh) rotate(${t==='glob'?20:700}deg)`}],{duration:1800+Math.random()*1500,fill:'forwards'}).onfinish=()=>e.remove()}
+ if(usa('csnd'))try{const a=new(window.AudioContext||window.webkitAudioContext)();[0,.25].forEach(d=>{const o=a.createOscillator(),g=a.createGain(),s=a.currentTime+d;o.type='sawtooth';o.frequency.value=220;g.gain.value=.15;o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+.18)});setTimeout(()=>a.close(),900)}catch(e){}}
+let antesV='';setInterval(()=>{const c=document.documentElement.classList;c.toggle('ci-th',!!usa('cth'));c.toggle('ci-bg',!!usa('cbg'));if(S.v==='res'&&antesV==='vote')fiesta();antesV=S.v},400);
+/* Traje Bufón para la mascota: cuatro piezas en sus zonas */
+const L='stroke="#2a0a3a" stroke-width="2.5" stroke-linejoin="round"',bola=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffd60a" ${L}/>`;
+const PZ=[['ci_gorro','head','Gorro de Bufón','🤡',`<path d="M40 66C26 56 18 40 24 30C38 34 50 44 58 58Z" fill="#e11d48" ${L}/><path d="M100 66C114 56 122 40 116 30C102 34 90 44 82 58Z" fill="#7c3aed" ${L}/><path d="M52 62C56 40 62 26 70 18C78 26 84 40 88 62Z" fill="#ff7a00" ${L}/><path d="M38 70Q70 48 102 70L98 62Q70 44 42 62Z" fill="#ffd60a" ${L}/>${bola(24,30,6)}${bola(116,30,6)}${bola(70,18,6)}`],
+['ci_gola','neck','Gola de Circo','🎀',`<path d="M38 112L48 128L58 116L70 132L82 116L92 128L102 112Q70 126 38 112Z" fill="#fff" ${L}/>${bola(70,122,4)}`],
+['ci_capa','back','Capa de Carpa','🎪',`<path d="M42 100L14 162Q42 150 70 166Q98 150 126 162L98 100Z" fill="#e11d48" ${L}/><path d="M55 104L42 155M85 104L98 155" stroke="#fff" stroke-width="8"/>`],
+['ci_aura','aura','Aura de Función','🎊',['18,50,#22d3ee','122,62,#ffd60a','12,108,#e11d48','128,116,#c084fc','34,8,#ffd60a','108,6,#22d3ee'].map(v=>{const[x,y,c]=v.split(',');return `<circle class="stk-nt" cx="${x}" cy="${y}" r="5" fill="${c}"/>`}).join('')]];
+for(const[id,slot,nom,ic,svg]of PZ){OUTFITS.push({id,slot,n:nom,ic,need:99999,set:'suit_circo'});STK_ART[id]=svg}
+SUITS.suit_circo={ids:PZ.map(p=>p[0]),f1:'#E11D48',f2:'#FFD60A'};
+SHOP_BASE.push({id:'suit_circo',k:'suit',n:'Traje Bufón',d:'Premio del Circo.',p:0,p0:3000,until:1});
+const wear0=window.stkWear;window.stkWear=fit=>{const w=wear0(fit);for(const[id,slot,,,svg]of PZ)if(Array.isArray(fit)&&fit.includes(id))w[slot]=svg;return w};
 /* bienvenida la primera vez y recordatorio cada día */
 function saluda(){if(!activo()||!S.me||estado().usados>=GIROS||n()===9||document.querySelector('.ci-ov'))return;
  const clave=(prueba()?'circo-prueba:':'circo:')+S.me.uid,marca=prueba()?hoy():dia();let v=null;try{v=JSON.parse(localStorage.getItem(clave))}catch(e){}
