@@ -65,7 +65,7 @@ VIEW.comunidad=function(){if(!activo()){if(S.commTab==='circo')S.commTab='tablas
 /* Baúl: los premios se listan y se equipan como cualquier objeto  */
 const EQ={fx_circo:['cfx','conf','fx',1500],fx_globos:['cfx','glob','fx',700],th_circo:['cth','1','color',700],bg_circo:['cbg','1','bg',1500],snd_circo:['csnd','1','extra',200]};
 for(const id in EQ){const p=P.find(x=>x[0]===id);if(!p)continue;const[f,v,k,r]=EQ[id];SHOP_BASE.push({id,k,eq:[f,v],n:p[1],d:'Premio del Circo.',p:0,p0:r,until:1})}
-const pv0=window.shopPv;window.shopPv=it=>{const p=/circo|globos/.test(it.id)&&P.find(x=>x[0]===it.id);return p?`<div class="shpv ci-pv">${p[2]}${probar(it.id)}</div>`:pv0(it)};
+const pv0=window.shopPv;window.shopPv=it=>{const p=it.id!=='pl_circo'&&/circo|globos/.test(it.id)&&P.find(x=>x[0]===it.id);return p?`<div class="shpv ci-pv">${p[2]}${probar(it.id)}</div>`:pv0(it)};
 /* en modo prueba, el Baúl también ve los premios de prueba */
 const own0=window.shopOwns;window.shopOwns=id=>own0(id)||(prueba()&&P.some(p=>p[0]===id)&&tengo(id));
 const usa=f=>S.me&&shopS()[f];
@@ -93,6 +93,22 @@ PL_D.push({id:'circo',n:'Planilla Pista',c:['#E11D48','#FFD60A'],r:16,m:18,h:'re
 const RZ={'LEGENDARIO':500,'ÉPICO':300,'RARO':150,'COMÚN':1},all0=window.shopAll;
 window.shopAll=()=>{const a=all0();a.forEach(it=>{const p=P.find(x=>x[0]===it.id);if(p){it.p0=RZ[p[3]];it.until=1}});return a};
 _shopAll=null;
+/* Planilla Pista: misma estructura que las demás, con payaso que se ríe y hace malabares */
+const show=(cls)=>`<div class="ci-show ${cls}"><div class="ci-luz"></div><div class="ci-payaso">${CLOWN}</div><i style="--d:0s;--c:#22d3ee"></i><i style="--d:-.4s;--c:#ffd60a"></i><i style="--d:-.8s;--c:#c084fc"></i><b>¡JA JA!</b><b>¡JA!</b></div>`;
+const pv1=window.shopPv;window.shopPv=it=>it.id==='pl_circo'?pv1(it).replace(/<\/div><\/div>$/,show('mini')+'</div></div>'):pv1(it);
+const voto=VIEW.vote;VIEW.vote=function(){const h=voto.apply(this,arguments);return S.me&&S.me.pl==='circo'?show('grande')+h:h};
+const an=document.createElement('style');an.textContent=`
+.pld-circo{position:relative}.ci-show{pointer-events:none;overflow:hidden}.ci-show.mini{position:absolute;inset:0;border-radius:inherit}
+.ci-show.grande{position:relative;height:118px;margin:0 0 10px;border-radius:18px;border:3px solid #ffd60a;background:repeating-linear-gradient(90deg,#be123c 0 26px,#7f1d1d 26px 52px)}
+.ci-luz{position:absolute;inset:-50% 0;background:conic-gradient(from 0deg,transparent 0 40deg,#fff5 55deg,transparent 70deg 200deg,#ffd60a55 215deg,transparent 230deg);animation:ciLuz 5s linear infinite}
+.ci-payaso{position:absolute;right:8px;top:4px;width:74px;transform-origin:50% 60%;animation:ciRisa 1.8s ease-in-out infinite}.ci-payaso svg{width:100%;height:auto}
+.grande .ci-payaso{left:50%;margin-left:-55px;right:auto;width:110px}
+.ci-show i{position:absolute;width:11px;height:11px;border-radius:50%;background:var(--c);border:2px solid #2a0a3a;right:40px;top:30px;animation:ciBola 1.2s linear infinite;animation-delay:var(--d)}.grande i{right:50%;top:50px;width:16px;height:16px}
+.ci-show b{position:absolute;right:82px;top:12px;font:900 13px Impact,'Arial Black',sans-serif;color:#ffd60a;text-shadow:2px 2px #2a0a3a;animation:ciJa 1.8s ease-out infinite}.ci-show b+b{top:34px;right:96px;animation-delay:.6s}.grande b{font-size:24px;right:14%}.grande b+b{right:auto;left:14%;top:60px}
+@keyframes ciRisa{0%,100%{transform:rotate(-7deg)}25%{transform:translateY(-6px) rotate(6deg) scale(1.06,.95)}50%{transform:rotate(-5deg) scale(.96,1.06)}75%{transform:translateY(-5px) rotate(8deg)}}
+@keyframes ciBola{0%{transform:translate(-34px,20px)}25%{transform:translate(-18px,-26px)}50%{transform:translate(34px,20px)}75%{transform:translate(0,30px)}100%{transform:translate(-34px,20px)}}
+@keyframes ciJa{0%{opacity:0;transform:scale(.4) rotate(-12deg)}30%{opacity:1;transform:scale(1.2) rotate(6deg)}100%{opacity:0;transform:translateY(-14px)}}
+@keyframes ciLuz{to{transform:rotate(360deg)}}`;document.head.appendChild(an);
 /* bienvenida la primera vez y recordatorio cada día */
 function saluda(){if(!activo()||!S.me||estado().usados>=GIROS||n()===9||document.querySelector('.ci-ov'))return;
  const clave=(prueba()?'circo-prueba:':'circo:')+S.me.uid,marca=turno();let v=null;try{v=JSON.parse(localStorage.getItem(clave))}catch(e){}
