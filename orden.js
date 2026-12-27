@@ -209,3 +209,17 @@ const album=VIEW.album;
 if(album)VIEW.album=function(){const h=album.apply(this,arguments);return S.me?h.replace('<div class="algr" id="algrid">','<button class="btn" style="width:100%;margin:6px 0 12px" onclick="odFaltan()">🔍 ¿Qué cartas me faltan?</button><div class="algr" id="algrid">'):h};
 if(S.v==='album'||S.v==='tienda')R();
 })();
+
+/* PC: las filas que se deslizan también se mueven con la rueda y arrastrando con el ratón */
+(function(){
+const fila=el=>{for(;el&&el!==document.body;el=el.parentElement){if(el.scrollWidth>el.clientWidth+2&&/auto|scroll/.test(getComputedStyle(el).overflowX))return el}return null};
+addEventListener('wheel',e=>{if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const f=fila(e.target);if(!f||f.scrollHeight>f.clientHeight+2)return;
+ const antes=f.scrollLeft;f.scrollLeft+=e.deltaY*(e.deltaMode?30:1);if(f.scrollLeft!==antes)e.preventDefault()},{passive:false});
+let d=null,arrastro=false;
+addEventListener('pointerdown',e=>{arrastro=false;if(e.pointerType!=='mouse'||e.button||/INPUT|TEXTAREA|SELECT|CANVAS/.test(e.target.tagName))return;const f=fila(e.target);d=f?{f,x:e.clientX,s:f.scrollLeft}:null});
+addEventListener('pointermove',e=>{if(!d)return;if(!e.buttons){d=null;return}const m=e.clientX-d.x;if(Math.abs(m)>6)arrastro=true;if(arrastro)d.f.scrollLeft=d.s-m});
+addEventListener('pointerup',()=>d=null);
+addEventListener('click',e=>{if(arrastro){e.stopPropagation();e.preventDefault();arrastro=false}},true);
+addEventListener('dragstart',e=>{if(d)e.preventDefault()});
+const s=document.createElement('style');s.textContent='@media (hover:hover) and (pointer:fine){.shtabs{flex-wrap:wrap;overflow:visible}}';document.head.appendChild(s);
+})();
