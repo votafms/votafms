@@ -4,8 +4,11 @@ const INICIO=null,DIAS=10,PRECIO=300,GIROS=3,P=[["suit_circo", "Traje Bufón", "
 /* antes del lanzamiento, el administrador lo ve en la dirección normal */
 const prueba=()=>location.hash==='#circo-prueba'||(!INICIO&&typeof isAdmin==='function'&&isAdmin()),t0=INICIO?new Date(INICIO+'T00:00:00').getTime():null;
 const dia=()=>prueba()?1:t0?Math.floor((Date.now()-t0)/864e5)+1:0,activo=()=>dia()>=1&&dia()<=DIAS;
-let demo={own:[]},ocupado=false;
-const datos=()=>prueba()?demo:shopS(),tengo=id=>(datos().own||[]).includes(id);
+let ocupado=false,demo={own:[]};
+/* modo prueba: se guarda en este navegador; los giros se renuevan cada día, los premios se quedan */
+const hoy=()=>new Date().toDateString();
+try{demo=JSON.parse(localStorage.getItem('circo-demo'))||demo}catch(e){}
+const datos=()=>{if(!prueba())return shopS();if(demo.fecha!==hoy())demo={own:demo.own||[],fecha:hoy()};return demo},tengo=id=>(datos().own||[]).includes(id);
 const estado=()=>{const c=datos().circo||{};return{usados:c.dia===dia()?c.usados:0,fallos:c.fallos||0}};
 const n=()=>P.filter(p=>tengo(p[0])).length;
 /* premios que ya se pueden equipar desde el baúl */
@@ -33,7 +36,7 @@ window.ciGirar=async()=>{const st=estado();if(ocupado||!activo()||st.usados>=GIR
  ocupado=true;const libres=P.filter(p=>!tengo(p[0])),gana=st.fallos>=2||Math.random()<.5,premio=libres[Math.random()*libres.length|0],s=datos();
  const antes=P.map(celda).join('');
  const nx={...s,own:gana?[...(s.own||[]),premio[0]]:(s.own||[]),spent:(s.spent||0)+PRECIO,circo:{dia:dia(),usados:st.usados+1,fallos:gana?0:st.fallos+1}};
- if(prueba())demo=nx;else{let ok=false;try{ok=await shopSave(nx,'No se pudo girar.')}catch(e){console.error(e);achFail('No se pudo girar: '+e.message)}if(!ok){ocupado=false;return}}
+ if(prueba()){demo=nx;try{localStorage.setItem('circo-demo',JSON.stringify(demo))}catch(e){}}else{let ok=false;try{ok=await shopSave(nx,'No se pudo girar.')}catch(e){console.error(e);achFail('No se pudo girar: '+e.message)}if(!ok){ocupado=false;return}}
  const o=capa(`<div class="ci-cl">${CLOWN}</div><div class="ci-box"><div class="ci-g" style="padding-top:14px">${antes}</div></div>`),c=[...o.querySelectorAll('.ci-c')],l=c.filter(x=>libres.some(p=>p[0]===x.dataset.i));
  salta(o.querySelector('.ci-cl'));let i=0;
  (function paso(){c.forEach(x=>x.classList.remove('sel'));if(i<24){l[i++%l.length].classList.add('sel');return setTimeout(paso,60+i*i*.55)}fin()})();
@@ -53,10 +56,10 @@ const baul=VIEW.baul;
 if(baul)VIEW.baul=function(){const h=baul.apply(this,arguments),mios=P.filter(p=>tengo(p[0]));return mios.length?h+`<div class="ci-box"><h2>🎪 Premios del circo</h2><div class="ci-g">${mios.map(celda).join('')}</div></div>`:h};
 /* bienvenida la primera vez y recordatorio cada día */
 function saluda(){if(!activo()||!S.me||estado().usados>=GIROS||n()===9||document.querySelector('.ci-ov'))return;
- const clave='circo:'+S.me.uid;let v=null;try{v=JSON.parse(localStorage.getItem(clave))}catch(e){}
- if(prueba()){if(window.ciVisto)return;window.ciVisto=1;v=null}if(v===dia())return;
+ const clave=(prueba()?'circo-prueba:':'circo:')+S.me.uid,marca=prueba()?hoy():dia();let v=null;try{v=JSON.parse(localStorage.getItem(clave))}catch(e){}
+ if(v===marca)return;
  const pasos=v===null?['🎪 ¡NUEVO EVENTO!<br>El Circo del Freestyle',`¡La carpa abre ${DIAS} días! Hay 9 premios en mi caja. Cada giro cuesta ${PRECIO} monedas.`]:[`🤡 ¡Hola otra vez! Hoy tienes ${GIROS-estado().usados} giros disponibles.`];
  let i=0;const o=capa('');const pinta=()=>{const ult=i===pasos.length-1;o.innerHTML=`<div class="ci-bub">${pasos[i]}<button class="ci-btn">${ult?'¡Llévame!':'OK'}</button></div><div class="ci-cl">${CLOWN}</div>`;
-  salta(o.querySelector('.ci-cl'));o.querySelector('button').onclick=()=>{if(!ult){i++;return pinta()}o.remove();try{localStorage.setItem(clave,JSON.stringify(dia()))}catch(e){}ciTab()}};pinta()}
+  salta(o.querySelector('.ci-cl'));o.querySelector('button').onclick=()=>{if(!ult){i++;return pinta()}o.remove();try{localStorage.setItem(clave,JSON.stringify(marca))}catch(e){}ciTab()}};pinta()}
 setInterval(saluda,3000);
 })();
