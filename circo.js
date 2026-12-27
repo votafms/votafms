@@ -38,14 +38,14 @@ setInterval(()=>{const on=activo()&&typeof S!=='undefined'&&(document.querySelec
 window.ciMudo=()=>{mudo=!mudo;try{localStorage.setItem('circo-mudo',mudo?'1':'0')}catch(e){}R()};
 window.ciProbar=id=>{if(id==='snd_circo')return bocina();lluvia(id==='fx_globos'?'glob':'conf')};
 const probar=id=>/^(fx_circo|fx_globos|snd_circo)$/.test(id)?`<button class="shtry" onclick="event.stopPropagation();ciProbar('${id}')">▶ Probar</button>`:'';
-function caja(){const u=GIROS-estado().usados,fin=n()===9;return `<div class="ci-box"><div class="ci-awn"></div><h2>EL CIRCO DEL FREESTYLE</h2><button class="ci-btn" style="margin:0 0 12px;padding:8px" onclick="ciMudo()">${mudo?'🔇 Sonido apagado':'🔊 Sonido activado'}</button><div class="ci-num"><div>Giros hoy<b>${u}/${GIROS}</b></div><div>Tus premios<b>${n()}/9</b></div></div><p>⏳ Día ${dia()} de ${DIAS}</p><div class="ci-g">${P.map(celda).join('')}</div><button class="ci-btn" onclick="ciGirar()"${!u||fin?' disabled style="opacity:.5"':''}>${fin?'🏆 ¡Completado!':u?`🎁 GIRAR · ${PRECIO} monedas`:'Vuelve mañana'}</button></div>`}
+function caja(){const u=GIROS-estado().usados,fin=n()===9;return `<div class="ci-box"><div class="ci-awn"></div><h2>EL CIRCO DEL FREESTYLE</h2>${isAdmin()?'<button class="ci-btn" style="margin:0 0 12px;padding:8px" onclick="ciStats()">📊 Quién ha girado (solo tú)</button>':''}<button class="ci-btn" style="margin:0 0 12px;padding:8px" onclick="ciMudo()">${mudo?'🔇 Sonido apagado':'🔊 Sonido activado'}</button><div class="ci-num"><div>Giros hoy<b>${u}/${GIROS}</b></div><div>Tus premios<b>${n()}/9</b></div></div><p>⏳ Día ${dia()} de ${DIAS}</p><div class="ci-g">${P.map(celda).join('')}</div><button class="ci-btn" onclick="ciGirar()"${!u||fin?' disabled style="opacity:.5"':''}>${fin?'🏆 ¡Completado!':u?`🎁 GIRAR · ${PRECIO} monedas`:'Vuelve mañana'}</button></div>`}
 function capa(html){const o=document.createElement('div');o.className='ci-ov';o.innerHTML=html;document.body.appendChild(o);return o}
 const salta=e=>e.animate([{transform:'rotate(-9deg)'},{transform:'rotate(9deg) translateY(-12px)'}],{duration:600,iterations:6,direction:'alternate'});
 window.ciGirar=async()=>{const st=estado();if(ocupado||!activo()||st.usados>=GIROS||n()===9)return;
  if(!prueba()&&coinBal()<PRECIO)return achFail('Te faltan '+(PRECIO-coinBal())+' monedas.');
  ocupado=true;const libres=P.filter(p=>!tengo(p[0])),gana=st.fallos>=2||Math.random()<.5,premio=libres[Math.random()*libres.length|0],s=datos();
  const antes=P.map(celda).join('');
- const nx={...s,own:gana?[...(s.own||[]),premio[0]]:(s.own||[]),spent:(s.spent||0)+PRECIO,circo:{dia:turno(),usados:st.usados+1,fallos:gana?0:st.fallos+1}};
+ const nx={...s,own:gana?[...(s.own||[]),premio[0]]:(s.own||[]),spent:(s.spent||0)+PRECIO,circo:{dia:turno(),tot:(d.circo?d.circo.tot||d.circo.usados||0:0)+1,usados:st.usados+1,fallos:gana?0:st.fallos+1}};
  if(prueba()){demo=nx;try{localStorage.setItem('circo-demo',JSON.stringify(demo))}catch(e){}}else{let ok=false;try{ok=await shopSave(nx,'No se pudo girar.')}catch(e){console.error(e);achFail('No se pudo girar: '+e.message)}if(!ok){ocupado=false;return}}
  const o=capa(`<div class="ci-cl">${CLOWN}</div><div class="ci-box"><div class="ci-g" style="padding-top:14px">${antes}</div></div>`),c=[...o.querySelectorAll('.ci-c')],l=c.filter(x=>libres.some(p=>p[0]===x.dataset.i));
  salta(o.querySelector('.ci-cl'));let i=0;
@@ -109,6 +109,12 @@ const an=document.createElement('style');an.textContent=`
 @keyframes ciBola{0%{transform:translate(-34px,20px)}25%{transform:translate(-18px,-26px)}50%{transform:translate(34px,20px)}75%{transform:translate(0,30px)}100%{transform:translate(-34px,20px)}}
 @keyframes ciJa{0%{opacity:0;transform:scale(.4) rotate(-12deg)}30%{opacity:1;transform:scale(1.2) rotate(6deg)}100%{opacity:0;transform:translateY(-14px)}}
 @keyframes ciLuz{to{transform:rotate(360deg)}}`;document.head.appendChild(an);
+/* estadísticas del evento, solo para el admin */
+window.ciStats=async()=>{if(!isAdmin())return;const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:10002;background:#1a0b2ef7;color:#fff;overflow:auto;padding:max(20px,env(safe-area-inset-top)) 16px 40px';
+ const cierra='<button class="ci-btn" style="margin:0 0 14px" onclick="this.parentNode.remove()">Cerrar</button>';o.innerHTML=cierra+'Cargando…';document.body.appendChild(o);
+ try{const fm=FB.fm,q=await fm.getDocs(fm.collection(FB.db,'users')),l=[];q.docs.forEach(x=>{const d=x.data(),c=d.shop&&d.shop.circo;if(c)l.push({u:String(d.u||x.id).replace(/[<&]/g,''),n:c.tot||c.usados||0,yo:x.id===S.me.uid,dia:c.dia})});
+  l.sort((a,b)=>b.n-a.n);o.innerHTML=cierra+`<h2>🎪 ${l.length} ${l.length===1?'persona ha girado':'personas han girado'}</h2><p>${l.reduce((t,x)=>t+x.n,0)} giros en total</p>`+l.map((x,i)=>`<p style="display:flex;justify-content:space-between;border-bottom:1px solid #fff3;padding-bottom:8px"><span>${i+1}. ${x.u}${x.yo?' (tú)':''}</span><b>${x.n} ${x.n===1?'giro':'giros'}</b></p>`).join('')}
+ catch(e){o.innerHTML=cierra+'No se pudo cargar la lista: '+(e.code||e.message)}};
 /* bienvenida la primera vez y recordatorio cada día */
 function saluda(){if(!activo()||!S.me||estado().usados>=GIROS||n()===9||document.querySelector('.ci-ov'))return;
  const clave=(prueba()?'circo-prueba:':'circo:')+S.me.uid,marca=turno();let v=null;try{v=JSON.parse(localStorage.getItem(clave))}catch(e){}
