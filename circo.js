@@ -63,7 +63,7 @@ VIEW.comunidad=function(){if(!activo()){if(S.commTab==='circo')S.commTab='tablas
  const b=document.createElement('button');b.textContent='🎪 Evento';b.className=mio?'on':'';b.setAttribute('onclick','ciTab()');seg.appendChild(b);
  if(!mio)return t.innerHTML;return '<h1 class="pg">Comunidad</h1>'+seg.outerHTML+caja()};
 /* Baúl: los premios se listan y se equipan como cualquier objeto  */
-const EQ={fx_circo:['cfx','conf','fx',1500],fx_globos:['cfx','glob','fx',700],pl_circo:['cpl','1','pack',1500],th_circo:['cth','1','color',700],bg_circo:['cbg','1','bg',1500],snd_circo:['csnd','1','extra',200]};
+const EQ={fx_circo:['cfx','conf','fx',1500],fx_globos:['cfx','glob','fx',700],th_circo:['cth','1','color',700],bg_circo:['cbg','1','bg',1500],snd_circo:['csnd','1','extra',200]};
 for(const id in EQ){const p=P.find(x=>x[0]===id);if(!p)continue;const[f,v,k,r]=EQ[id];SHOP_BASE.push({id,k,eq:[f,v],n:p[1],d:'Premio del Circo.',p:0,p0:r,until:1})}
 const pv0=window.shopPv;window.shopPv=it=>{const p=/circo|globos/.test(it.id)&&P.find(x=>x[0]===it.id);return p?`<div class="shpv ci-pv">${p[2]}${probar(it.id)}</div>`:pv0(it)};
 /* en modo prueba, el Baúl también ve los premios de prueba */
@@ -72,9 +72,8 @@ const usa=f=>S.me&&shopS()[f];
 const fx=document.createElement('style');fx.textContent=`
 html.ci-th body{background:linear-gradient(160deg,#5b1650,#2a1b6b 55%,#0f4c6e) fixed!important}
 html.ci-bg body:after{content:'';position:fixed;inset:0;z-index:9000;pointer-events:none;opacity:.55;background:repeating-linear-gradient(90deg,#e11d48 0 18px,#fff 18px 36px) top/100% 16px no-repeat,radial-gradient(circle,#ffd60a 3px,transparent 4px) 0 20px/34px 34px repeat-x}
-.ci-pista{border:5px solid transparent;border-radius:20px;padding:4px;border-image:repeating-linear-gradient(45deg,#e11d48 0 10px,#fff 10px 20px) 8}`;
+`;
 document.head.appendChild(fx);
-const voto=VIEW.vote;VIEW.vote=function(){const h=voto.apply(this,arguments);return usa('cpl')?`<div class="ci-pista">${h}</div>`:h};
 function lluvia(t){for(let k=0;k<40;k++){const e=document.createElement('i');e.textContent=t==='glob'?'🎈':'';e.style.cssText=`position:fixed;z-index:10001;pointer-events:none;left:${Math.random()*95}%;${t==='glob'?'bottom:-40px;font-size:30px':'top:-14px;width:8px;height:13px;background:'+['#e11d48','#ffd60a','#22d3ee','#c084fc'][k%4]}`;document.body.append(e);e.animate([{transform:'none'},{transform:`translateY(${t==='glob'?-115:105}vh) rotate(${t==='glob'?20:700}deg)`}],{duration:1800+Math.random()*1500,fill:'forwards'}).onfinish=()=>e.remove()}}
 function fiesta(){const t=usa('cfx');if(t)lluvia(t);if(usa('csnd'))bocina()}
 let antesV='';setInterval(()=>{const c=document.documentElement.classList;c.toggle('ci-th',!!usa('cth'));c.toggle('ci-bg',!!usa('cbg'));if(S.v==='res'&&antesV==='vote')fiesta();antesV=S.v},400);
@@ -88,6 +87,12 @@ for(const[id,slot,nom,ic,svg]of PZ){OUTFITS.push({id,slot,n:nom,ic,need:99999,se
 SUITS.suit_circo={ids:PZ.map(p=>p[0]),f1:'#E11D48',f2:'#FFD60A'};
 SHOP_BASE.push({id:'suit_circo',k:'suit',n:'Traje Bufón',d:'Premio del Circo.',p:0,p0:3000,until:1});
 const wear0=window.stkWear;window.stkWear=fit=>{const w=wear0(fit);for(const[id,slot,,,svg]of PZ)if(Array.isArray(fit)&&fit.includes(id))w[slot]=svg;return w};
+/* la planilla entra en la lista de diseños de la app, así sale al votar y en el Baúl */
+PL_D.push({id:'circo',n:'Planilla Pista',c:['#E11D48','#FFD60A'],r:16,m:18,h:'repeating-linear-gradient(90deg,#be123c 0 22px,#7f1d1d 22px 44px)',p:'radial-gradient(circle,color-mix(in srgb,var(--ac2) 22%,transparent) 2px,transparent 3px) 0 0/22px 22px'});
+/* rareza igual que en la ruleta, fuera de la venta, y se rehace la lista de la tienda */
+const RZ={'LEGENDARIO':500,'ÉPICO':300,'RARO':150,'COMÚN':1},all0=window.shopAll;
+window.shopAll=()=>{const a=all0();a.forEach(it=>{const p=P.find(x=>x[0]===it.id);if(p){it.p0=RZ[p[3]];it.until=1}});return a};
+_shopAll=null;
 /* bienvenida la primera vez y recordatorio cada día */
 function saluda(){if(!activo()||!S.me||estado().usados>=GIROS||n()===9||document.querySelector('.ci-ov'))return;
  const clave=(prueba()?'circo-prueba:':'circo:')+S.me.uid,marca=turno();let v=null;try{v=JSON.parse(localStorage.getItem(clave))}catch(e){}
