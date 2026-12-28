@@ -255,7 +255,21 @@ window.mzBaul=()=>{if(!S.me)return;registrar();document.querySelectorAll('.mz-ba
  el.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u){b.disabled=true;await usar(+b.dataset.u,b.dataset.m);const y=el.scrollTop;pintarBaul();el.scrollTop=y}else{el.remove();if(!document.querySelector('.mz-full'))R()}};
  pintarBaul();document.body.appendChild(el)};
 /* premios de maestría dentro del Baúl principal */
-window.mzMain=()=>{if(!S.me)return '';registrar();cargar();const o=[];lista().forEach(k=>{for(let i=9;i>=0;i--)if(reclamado(k.k,i))o.push(`<div class="od-mz" style="--a:#1d4ed8;--b:#6d28d9"><div class="mz-prev">${vista(i,k)}</div><b>${PREMIO[i][1]}</b><small>${esc(k.n)}</small><button class="btn" onclick="mzPoner(${i},'${k.k}')">${enUso(i,k.k)?'✓ En uso · Quitar':'Usar'}</button></div>`)});return o.join('')};
+window.mzMain=()=>{if(!S.me)return '';registrar();cargar();mzOrdenCss();
+ const g=lista().map(c=>({c,l:[9,8,7,6,5,4,3,2,1,0].filter(i=>reclamado(c.k,i))})).filter(x=>x.l.length).sort((a,b)=>b.l.length-a.l.length||a.c.n.localeCompare(b.c.n,'es'));
+ return g.map(({c,l},p)=>{const usa=l.filter(i=>enUso(i,c.k)).length,ab=c.k in mzAb?mzAb[c.k]:(g.length<3||!p);
+  return `<details class="mzg"${ab?' open':''} ontoggle="mzAbrir('${c.k}',this.open)"><summary><span class="mzg-av">${cabeza(c.k)}</span><span class="mzg-t"><b>${esc(c.n)}</b><small>${l.length} de 10 premios${usa?` · ${usa} en uso`:''}</small><u><i style="width:${l.length*10}%"></i></u></span><em>▾</em></summary><div class="mzg-g">${l.map(i=>{const on=enUso(i,c.k);return `<div class="mzg-c${on?' on':''}" style="--rr:${rar(i)[1]};--a:#1d4ed8;--b:#6d28d9"><div class="mzg-n"><span>Nivel ${i+1}</span>${tag(i)}</div><div class="mz-prev">${vista(i,c)}</div><b>${PREMIO[i][0]} ${PREMIO[i][1]}</b><button class="btn" onclick="mzPoner(${i},'${c.k}')">${on?'✓ En uso · Quitar':'Usar'}</button></div>`}).join('')}</div></details>`}).join('')};
+const mzAb={};window.mzAbrir=(k,v)=>{mzAb[k]=v};
+let mzOn=0;function mzOrdenCss(){if(mzOn)return;mzOn=1;const s=document.createElement('style');s.textContent=`
+.mzg{grid-column:1/-1;min-width:0;border-radius:22px;border:2px solid #a78bfa;background:linear-gradient(135deg,#312e81,#14112e);overflow:hidden;box-shadow:0 0 18px #7c3aed55}
+.mzg summary{display:flex;align-items:center;gap:12px;padding:12px;cursor:pointer;list-style:none;color:#fff}.mzg summary::-webkit-details-marker{display:none}
+.mzg-av{flex:none;width:58px;height:58px;border-radius:50%;overflow:hidden;border:3px solid #fde047;box-shadow:0 0 14px #fde04788}.mzg-av svg{width:100%!important;height:100%!important}
+.mzg-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.mzg-t b{font-size:18px;text-transform:uppercase}.mzg-t small{opacity:.8}.mzg-t u{display:block;height:7px;border-radius:9px;background:#ffffff26;overflow:hidden}.mzg-t u i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#fde047)}
+.mzg em{font-style:normal;font-size:20px;transition:transform .2s}.mzg[open] em{transform:rotate(180deg)}
+.mzg-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 10px 12px}
+.mzg-c{display:flex;flex-direction:column;gap:7px;min-width:0;padding:8px;border-radius:18px;border:2px solid var(--rr);background:#0b0920;color:#fff;text-align:center}
+.mzg-c.on{box-shadow:0 0 16px var(--rr),inset 0 0 18px #ffffff14}.mzg-n{display:flex;justify-content:space-between;align-items:center;min-height:22px;font-size:11px;opacity:.9}
+.mzg-c .mz-prev{margin:0;border-radius:12px;background:#07060f}.mzg-c>b{font-size:13px;line-height:1.25;min-height:33px;display:flex;align-items:center;justify-content:center}.mzg-c .btn{margin:auto 0 0;width:100%}`;document.head.appendChild(s)}
 window.mzPoner=async(i,k)=>{await usar(i,k);R()};
 const RANGOS=[['Oyente','#9ca3af'],['Seguidor','#a3e635'],['Fan','#34d399'],['Fiel','#22d3ee'],['Conocedor','#60a5fa'],['Experto','#a78bfa'],['Veterano','#f472b6'],['Élite','#fb923c'],['Maestro','#f87171'],['Leyenda','#fde047']];
 const DONDE=['Tus mensajes en el chat','Duelos y chat con amigos','Tu foto de perfil','La cabecera de tu perfil','Los botones para puntuar','Tu hoja de votación','Las tablas de liga','Las cartas que enseñas en tu perfil','Cada vez que envías un voto','Junto a tu nombre'];
