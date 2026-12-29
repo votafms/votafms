@@ -114,8 +114,20 @@ window.rxComprar=async id=>{const c=activas().find(x=>x[0]===id);if(!c||!S.me||o
  const ok=await shopSave({...s,spent:(s.spent||0)+p,rx:{...s.rx,[id]:Date.now()}},'No se pudo completar la compra.');ocupado=false;aviso=ok?'¡Ya es tuya! Úsala en un duelo.':'';R()};
 let visto=0;
 VIEW.reacciones=()=>{if(Date.now()-visto>30000){visto=Date.now();setTimeout(cargar,0)}const m=mias();
- return `<button class="btn s" onclick="go('tienda')">← Tienda</button><div class="hero"><h1>Reacciones</h1><p>Para usar en duelos.</p></div><p class="mu">${esc(aviso)}</p><div class="rx-tienda${quieto()?' rx-quieto-t':''}">${activas().map(c=>`<div style="--c:${PR[c[2]][1]}">${dibujo(c)}<b>${c[1]}</b><small>${PR[c[2]][0]}</small><button class="rx-probar" onclick="rxProbar('${c[0]}')">▶ Probar</button><button ${m[c[0]]?'disabled':''} onclick="rxComprar('${c[0]}')">${m[c[0]]?'✓ Tuya':PR[c[2]][2]+' 🪙'}</button></div>`).join('')}</div>`};
-const vt=VIEW.tienda;VIEW.tienda=function(){const h=vt.apply(this,arguments),b=`<button class="rx-entrar" onclick="go('reacciones')">😄 Reacciones para duelos</button>`,i=h.indexOf('<div class="od-t">Categorías');return i<0?b+h:h.slice(0,i)+b+h.slice(i)};
+ return `<button class="btn s" onclick="go('tienda')">← Tienda</button><div class="hero"><h1>Reacciones</h1><p>Para usar en duelos.</p></div><p class="mu">${esc(aviso)}</p><div class="rx-tienda${quieto()?' rx-quieto-t':''}">${activas().map(c=>`<div style="--c:${PR[c[2]][1]}"><span class="rx-globo">${dibujo(c)}</span><b>${c[1]}</b><small>${PR[c[2]][0]}</small><button class="rx-probar" style="background:#ffffff1a" onclick="rxProbar('${c[0]}')">▶ Probar</button><button ${m[c[0]]?'disabled':''} onclick="rxComprar('${c[0]}')">${m[c[0]]?'✓ Tuya':PR[c[2]][2]+' 🪙'}</button></div>`).join('')}</div>`};
+/* portada de la tienda: cada categoría con un dibujo de lo que hay dentro */
+const rep=(n,h)=>Array.from({length:n},(_,i)=>h(i)).join('');
+const ic=e=>()=>`<span class="m-big">${e}</span>`;
+const MINI=[['Boost',ic('⚡')],['Marcos',()=>'<span class="m-marco"><u></u></span>'],['Títulos',()=>'<span class="m-tag">LEYENDA</span>'],['Efectos',ic('🎉')],
+['Colores',()=>rep(3,i=>`<span class="m-dot" style="background:${['#ef4444','#22c55e','#3b82f6'][i]}"></span>`)],
+['Diseños',ic('📋')],['Controles',()=>rep(3,i=>`<span class="m-tecla${i===1?' on':''}">${i+1}</span>`)],['Estilos',ic('📊')],
+['Burbujas',()=>'<span class="m-chat">¡Barra!</span>'],['Packs',ic('😎')],['Extras',ic('✨')]];
+const vt=VIEW.tienda;VIEW.tienda=function(){const t=document.createElement('template');t.innerHTML=vt.apply(this,arguments);
+ const caras=['dios'].map(id=>`<span class="m-globo">${dibujo(L.find(c=>c[0]===id))}</span>`).join('');
+ const card=`<button class="od-c rx-entrar tc" onclick="go('reacciones')"><span class="m-v">${caras}</span><b>Reacciones para duelos</b></button>`;
+ t.content.querySelectorAll('.od-g .od-c').forEach(c=>{const n=c.querySelector('b'),i=c.querySelector('i'),m=n&&MINI.find(x=>n.textContent.startsWith(x[0]));if(!m||!i)return;
+  c.classList.add('tc');i.outerHTML=`<span class="m-v">${m[1]()}</span>`;});
+ const g=t.content.querySelector('.od-g');if(g)g.insertAdjacentHTML('afterbegin',card);return g?t.innerHTML:card+t.innerHTML};
 /* ---- administrador ---- */
 window.rxAdmin=async id=>{if(!(typeof isAdmin==='function'&&isAdmin()))return;const n=off.includes(id)?off.filter(x=>x!==id):[...off,id];
  try{await FB.fm.setDoc(ref(),{off:n});off=n;R()}catch(e){achFail('No se pudo guardar.')}};
@@ -153,9 +165,21 @@ const st=document.createElement('style');st.textContent=`
 .rx-menu{position:fixed;right:8px;left:8px;bottom:calc(210px + env(safe-area-inset-bottom,0px));max-width:420px;margin-left:auto;z-index:11001;padding:10px;border-radius:20px;border:2px solid #ffc83d;background:#140f2e;color:#fff}
 .rx-menu>div{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.rx-menu>div p{grid-column:1/-1}.rx-menu>div button{padding:2px;border:0;border-radius:12px;background:#fff}.rx-menu .rx-mudo{width:100%;margin-top:8px;padding:9px;border:0;border-radius:12px;background:#ffffff1f;color:#fff}.rx-av{margin:4px 0 0;text-align:center}
 .rx-entrar{width:100%;margin:0 0 12px;padding:15px;border:2px solid #fde047;border-radius:18px;background:linear-gradient(100deg,#2563eb,#7c3aed,#db2777);color:#fff;font-weight:900;font-size:16px}
-.rx-tienda{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.rx-tienda>div{border:3px solid var(--c);border-radius:18px;padding:8px;text-align:center;background:#140f2e;color:#fff;box-shadow:0 0 14px var(--c)}
-.rx-tienda svg{display:block;margin-bottom:6px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 45%,var(--c),#241a52 55%,#0d0920)}
+.rx-tienda{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.rx-tienda>div{border:1px solid var(--c);border-radius:18px;padding:8px;text-align:center;background:#140f2e;color:#fff}
+.rx-globo{display:block;position:relative;margin:2px 2px 16px;padding:8px 6px 2px;background:#fff;border:4px solid #160f12;border-radius:24px;}
+.rx-globo:after{content:'';position:absolute;left:18px;bottom:-19px;border:8px solid transparent;border-top:11px solid #160f12}.rx-globo svg{display:block}
 .rx-tienda .rx-abue .cu,.rx-tienda .rx-ninja .cu{animation-iteration-count:infinite;animation-duration:2.8s}.rx-tienda .rx-abue .bo{animation-iteration-count:infinite}
 .rx-quieto-t *{animation:none!important}.rx-tienda b,.rx-tienda small{display:block}.rx-tienda button{width:100%;margin-top:6px;padding:9px;border:0;border-radius:11px;background:#7c3aed;color:#fff;font-weight:800}.rx-tienda button:disabled{background:#374151}`;
+st.textContent+=`
+.od-c.tc{margin:0;gap:8px;padding:10px 8px 12px;align-items:center;justify-content:flex-start;text-align:center;border:1px solid #ffffff1f;border-radius:16px;color:#fff;background:#0f1030cc;box-shadow:none}
+.od-c.tc b{font-size:13.5px;font-weight:700;line-height:1.25}
+.m-v{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:58px;border-radius:12px;background:#ffffff0d;overflow:hidden}
+.m-v>*,.m-v u{font-style:normal;text-decoration:none}.m-big{font-size:28px}
+.m-marco{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#fde047,#db2777)}.m-marco u{width:30px;height:30px;border-radius:50%;background:#1b1a3d}
+.m-tag{padding:4px 10px;border-radius:99px;border:1px solid #fde047;color:#fde047;font-size:11px;font-weight:800}
+.m-dot{width:22px;height:22px;border-radius:50%}
+.m-tecla{display:grid;place-items:center;width:24px;height:28px;border-radius:7px;background:#ffffff1f;font-weight:800;font-size:13px}.m-tecla.on{background:#7c3aed}
+.m-chat{padding:5px 12px;border-radius:12px 12px 12px 2px;background:#fff;color:#160f12;font-size:12px;font-weight:800}
+.m-globo{width:46px;padding:2px;background:#fff;border-radius:11px}.m-globo svg{display:block}`;
 document.head.appendChild(st);
 })();
