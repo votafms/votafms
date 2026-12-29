@@ -59,35 +59,19 @@ const s=document.createElement('style');s.textContent=`
 .in-des{margin:0;text-align:center;font-size:12px;font-weight:700;color:var(--ac)}
 /* nombres de las ligas siempre en blanco */
 html .in-g .lgrid2 .lt2 b,html .in-g .lgrid2 .lt2 .in-pc{color:#fff!important}
-html .in-g .lgrid2>.lt2.lt2.lt2{grid-column:auto;min-width:0;min-height:0!important;padding:18px 2px 8px!important;align-items:center;text-align:center;gap:4px;transform:none!important;animation:none!important}
+html .in-g .lgrid2>.lt2.lt2.lt2{grid-column:auto;min-width:0;min-height:0!important;padding:20px 4px 10px!important;align-items:center;text-align:center;gap:5px;transform:none!important;animation:none!important}
 html .in-g .lgrid2 .lt2 .lt2-h{justify-content:center;margin:0}
 html .in-g .lgrid2 .lt2 b{font-size:14px!important;letter-spacing:0;max-width:100%;overflow-wrap:anywhere}html .in-g .lgrid2 .lt2 .in-pc{font-size:12px}
+@media(max-width:899px){
+html .in-g{gap:26px}html .in-g .in-main,html .in-g .in-side{gap:16px}
+html .in-g .lgrid2{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}}
+@media(max-width:340px){html .in-g .lgrid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:900px){
+html .in-g .lgrid2{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 10px}
 html .in-g .hero.hero{padding:14px 16px;margin:0;min-height:0}html .in-g .hero h1{font-size:28px;margin:0 70px 6px 0;overflow-wrap:anywhere}html .in-g .hero p,html .in-g .hero .kicker{display:none}
 html .in-g .in-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
 html .in-g .hm-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 html .in-g .in-side .libre.libre{margin:0;min-width:0;padding:18px 10px 10px!important}html .in-side .libre .row{gap:8px}html .in-side .libre .row>svg,html .in-side .hm-acts .mu{display:none}
-html .in-side .libre .lbi{flex:0 0 36px;width:36px;height:36px;font-size:18px}html .in-side .libre b{font-size:13px!important}
-@media(min-width:900px){
-html .in-g .lgrid2{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 10px}}
-@media(max-width:899px){
-html body #app:has(.in-g){max-width:680px;padding-left:12px;padding-right:12px}
-html .in-g{gap:12px}html .in-g .in-top,html .in-g .in-main,html .in-g .in-side{gap:10px}
-.in-g .in-top{order:1}.in-g .in-side{order:2}.in-g .in-main{order:3}
-html .in-g .sec{margin:8px 2px 0}
-html .in-g .in-top .stkc{padding-top:8px;padding-bottom:8px;min-height:0}
-html .in-g .in-t{padding:8px 2px}
-html .in-g .in-side{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-html .in-g .in-side>.sec,html .in-g .in-side>.cgrp,html .in-g .in-side>.clcard{grid-column:1/-1;min-width:0}
-html .in-g .in-side .cgrp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-html .in-g .in-side .cgrp.cl{display:none}
-html .in-g .in-side .cgrp>.hm-acts{display:contents}
-html .in-g .in-side .cgrp>.clcard,html .in-g .in-side .cgrp>:only-child{grid-column:1/-1}
-html .in-side .libre .mu{display:none}
-html .in-g .in-side .libre.libre{min-height:0!important;height:auto!important;padding:16px 10px 8px!important}html .in-g .in-side .libre .row{display:flex!important;flex-direction:row!important;align-items:center!important;min-height:0!important;margin:0!important}html .in-g .in-side .libre .row>div{margin:0!important}html .in-g .clcard>*:first-child{font-size:28px!important}html .in-side .libre .lbi{flex:0 0 30px;width:30px;height:30px;font-size:16px}
-html .in-g .hero.hero{padding:10px 14px}html .in-g .hero h1{font-size:24px}html .in-g .in-top .stkc{height:auto;max-height:86px;overflow:hidden}html .in-g .in-t i{height:34px}html .in-g .in-t i svg{width:34px!important;height:34px!important}html .in-g .clcard{min-height:0;padding-top:8px;padding-bottom:8px;margin:0}
-html .in-g .cdw{padding:12px 14px;margin:0}html .in-g .cdn{font-size:26px;margin:6px 0 2px}
-html .in-g .lgrid2{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px}
-html .in-g .lgrid2 .lt2 b{font-size:12px!important}
-}`;
+html .in-side .libre .lbi{flex:0 0 36px;width:36px;height:36px;font-size:18px}html .in-side .libre b{font-size:13px!important}}`;
 document.head.appendChild(s);
 })();
