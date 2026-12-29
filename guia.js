@@ -29,15 +29,21 @@ const yo=`<svg class="gu-p" viewBox="0 0 100 140" aria-label="El Dios del Freest
 <path d="M22 52Q22 40 30 30L30 22H70Q70 32 72 34Q78 34 80 26Q92 50 76 68Q64 82 45 80Q22 76 22 52Z" fill="#fde047" ${S_}/>
 <path d="M31 28L27 4L40 14L50 0L60 14L73 4L69 28Z" fill="#fbbf24" ${S_}/><circle cx="50" cy="20" r="4" fill="#ef4444"/>
 <path d="M30 45Q46 46 46 58Q31 58 30 45ZM70 45Q54 46 54 58Q69 58 70 45Z" fill="none" ${S_}/><path class="gu-m" d="M40 64H60Q50 78 40 64Z" fill="#7f1d1d" ${S_}/></svg>`;
-let sigueOk=null,ov=null,t=null,sel=null,cola=[],seguir=null,repaso=false;
-const luz=()=>document.querySelectorAll('.gu-luz').forEach(e=>e.classList.remove('gu-luz'));
+let sigueOk=null,ov=null,t=null,sel=null,cola=[],seguir=null,repaso=false,sinVotos=false;
+let ring=null,perdido=0;
+const vis=()=>sel?[...document.querySelectorAll(sel)].find(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'):null;
+function marco(e){if(!e){if(ring)ring.style.display='none';return}
+ if(!ring){ring=document.createElement('div');ring.style.cssText='position:fixed;z-index:100007;pointer-events:none;border:4px solid #ffd166;border-radius:12px;box-shadow:0 0 0 3px #000,0 0 18px #ffd166';document.body.appendChild(ring)}
+ const r=e.getBoundingClientRect();Object.assign(ring.style,{display:'block',left:r.left-4+'px',top:r.top-4+'px',width:r.width+'px',height:r.height+'px'})}
+const luz=()=>{document.querySelectorAll('.gu-luz').forEach(e=>e.classList.remove('gu-luz'));marco(null)};
 /* si hay otra ventana abierta (recompensa diaria, avisos…), la guía se aparta hasta que la cierres */
 function otra(){for(const y of [.5,.3]){let e=document.elementsFromPoint(innerWidth/2,innerHeight*y).find(n=>!ov.contains(n));
  for(;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){const s=getComputedStyle(e);if(s.position!=='fixed')continue;const r=e.getBoundingClientRect();
   if(r.width>=innerWidth*.8&&r.height>=innerHeight*.8&&!(sel&&e.querySelector(sel)))return e}}return null}
 /* además, el cuadro de la guía nunca tapa el botón señalado; si aun así no se puede tocar, deja seguir */
 let mal=0,fuera=0;
-setInterval(()=>{if(!ov)return;const o=otra();ov.style.display=o?'none':'';const e=!o&&sel&&document.querySelector(sel);if(!e){mal=fuera=0;return}
+setInterval(()=>{if(!ov)return;const o=otra();ov.style.display=o?'none':'';const e=!o&&vis();marco(e);
+ if(!e){mal=fuera=0;if(o||!sel){perdido=0;return}perdido=perdido||Date.now();if(Date.now()-perdido>6000){perdido=0;const s=sigueOk;sel=null;luz();di('Ups','No encuentro el botón. Te lo enseñaré otro día.','Seguir',s)}return}perdido=0;
  e.classList.add('gu-luz');const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
  if(r.height&&(y<0||y>innerHeight)){if(++fuera%12===1)e.scrollIntoView({block:'center'});return}fuera=0;
  ov.classList.toggle('gu-arriba',y>innerHeight/2);const t=r.height&&document.elementFromPoint(x,y);
@@ -50,16 +56,17 @@ document.addEventListener('click',e=>{if(!ov||e.target.closest('.gu-b,.alov,.fnd
 function di(titulo,texto,boton,sigue){clearInterval(t);ov.innerHTML=`<div class="gu-b gu-habla">${yo}<div class="gu-t"><b>${titulo}</b><p></p><button disabled>Lee primero…</button></div></div>`;
  const c=ov.firstChild,p=c.querySelector('p'),b=c.querySelector('button');let i=0;
  t=setInterval(()=>{p.textContent=texto.slice(0,++i);if(i>=texto.length){clearInterval(t);c.classList.remove('gu-habla');setTimeout(()=>{if(!boton)return b.remove();b.disabled=false;b.textContent=boton},boton?1500:0)}},28);b.onclick=sigue}
-function apartado(){const a=cola.shift();if(!a)return fin();document.querySelectorAll('.es-ov').forEach(x=>x.remove());sel=null;luz();ov.classList.remove('gu-arriba');
+function apartado(){const a=cola.shift();if(!a){if(sinVotos){sinVotos=false;return di('Falta tu voto','Para enseñarte las opiniones primero tienes que votar una batalla. Vota una y otro día te las enseño.','Llévame a votar',()=>{fin();go('libre')})}return fin()}document.querySelectorAll('.es-ov').forEach(x=>x.remove());sel=null;luz();ov.classList.remove('gu-arriba');
  di('Novedad: '+a.t,'Tenemos un apartado nuevo. Toca el botón y te llevo.','Llévame',()=>{document.querySelectorAll('.op-ov').forEach(x=>x.remove());go(a.v);paso(a,0)})}
 function paso(a,n){const k=a.k[n];if(!k){marca(a.id);return apartado()}
  if(!k[1]||(repaso&&k[2])){sel=null;luz();ov.classList.remove('gu-arriba');return di(a.t,k[0],'Entendido',()=>paso(a,n+1))}
  ov.classList.add('gu-arriba');sel=k[1];sigueOk=apartado; /* lo que no se pudo hacer queda pendiente */seguir=()=>paso(a,n+1);di(a.t,k[0],null);let v=0;
- const busca=setInterval(()=>{if(!ov||sel!==k[1])return clearInterval(busca);const e=document.querySelector(sel);
+ const busca=setInterval(()=>{if(!ov||sel!==k[1])return clearInterval(busca);const e=vis();
   if(e){clearInterval(busca);e.classList.add('gu-luz');e.scrollIntoView({block:'center'})}
   else if(++v>8){clearInterval(busca);sel=null;di(a.t,'Ahora mismo no puedes hacer esto (puede que te falten monedas, votos o que ya lo tengas). Te lo enseñaré otro día.','Seguir',apartado)}},400)}
 function fin(){sel=null;luz();ov.classList.remove('gu-arriba');di('¡Listo!','Eso es todo por ahora. ¡A votar!','Terminar',()=>{ov.remove();ov=null;go('home')})}
-window.guiaAbrir=todo=>{if(ov||!S.me)return;repaso=!!todo;cola=P.filter(a=>(!a.si||a.si())&&(todo||!vistas().includes(a.id)));if(!cola.length)return;ov=document.createElement('div');ov.className='gu';document.body.appendChild(ov);apartado()};
+window.guiaAbrir=todo=>{if(ov||!S.me)return;repaso=!!todo;cola=P.filter(a=>(!a.si||a.si())&&(todo||!vistas().includes(a.id)));
+ sinVotos=!(S.myVotes||[]).length&&cola.some(a=>a.id==='op');if(sinVotos)cola=cola.filter(a=>a.id!=='op');if(!cola.length)return;ov=document.createElement('div');ov.className='gu';document.body.appendChild(ov);apartado()};
 const h=VIEW.home;if(h)VIEW.home=function(){const x=h.apply(this,arguments);return S.me?x+'<button class="es-big" onclick="guiaAbrir(1)">👑 ¿Qué hay de nuevo?</button>':x};
-const w=setInterval(()=>{if(typeof S!=='undefined'&&S.me&&S.v==='home'){clearInterval(w);guiaAbrir()}},2000);
+const w=setInterval(()=>{if(typeof S!=='undefined'&&S.me&&S.v==='home'&&Array.isArray(S.myVotes)){clearInterval(w);guiaAbrir()}},2000);
 })();
