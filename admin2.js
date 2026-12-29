@@ -48,24 +48,32 @@ window.a2Uso=async k=>{if(!adm())return;const t='👁 '+N[k];ventana(t,'<p>Carga
  ventana(t,`<p><b>${l.length}</b> usuarios</p>`+l.map(u=>`<p>${esc2(u.u)} · ${new Date(u.uso[k]).toLocaleDateString('es')}</p>`).join(''))}catch(e){fallo(t,e)}};
 
 /* ===== Rachas ===== */
-let perdieron=[];
+/* Solo cuenta lo perdido desde el 28/12/2026. La racha anterior solo se conserva si esa persona no ha vuelto a entrar:
+   al entrar, la página la reemplaza por 1 y el número perdido ya no queda guardado en ningún sitio. */
+const DESDE='2026-12-28';
+const reinicio=st=>dgap(DESDE,st.last)-(st.n-1)>=0; /* su racha actual empezó el 28 o después */
+let exactas=[];
 window.a2Rachas=async()=>{if(!adm())return;ventana('🔥 Rachas','<p>Cargando…</p>');
- try{const l=(await usuarios()).filter(u=>u.uid===S.me.uid||(u.st&&u.st.best>viva(u.st)&&u.st.best>=3)).sort((a,b)=>(b.uid===S.me.uid)-(a.uid===S.me.uid)||(b.st||{}).best-(a.st||{}).best);
- perdieron=l.filter(u=>u.st&&u.st.best>viva(u.st)&&u.st.best>=3);
- ventana('🔥 Rachas',`<button class="a2b" onclick="a2Todos(this)">Devolver a todos (${perdieron.length})</button>`+'<p>Revisa el número antes de devolver: «mejor» es su récord, no siempre la racha que acaba de perder.</p>'+l.map(u=>`<p><b>${esc2(u.u)}</b> · ahora ${viva(u.st)} · mejor ${(u.st||{}).best||0}<br><input type="number" min="1" id="a2n_${u.uid}" value="${u.uid===S.me.uid?Math.max(58,(u.st||{}).best||0):(u.st||{}).best}" style="width:90px"> <button onclick="a2Dar('${u.uid}',this)">Devolver</button></p>`).join(''))}catch(e){fallo('🔥 Rachas',e)}};
-const nueva=(st,n,id)=>({...(st||{}),n:Math.max(n,viva(st)),last:dkey(),best:Math.max((st||{}).best||0,n),fxr:id});
+ try{const l=await usuarios(),yo=l.filter(u=>u.uid===S.me.uid),otros=l.filter(u=>u.uid!==S.me.uid&&u.st&&u.st.last);
+ /* sin entrar desde que la perdieron (el 28 o después): el número exacto sigue guardado */
+ exactas=otros.filter(u=>!viva(u.st)&&u.st.n>1&&dgap('2026-12-26',u.st.last)>=0);
+ const sin=otros.filter(u=>viva(u.st)&&(u.st.fxr||(reinicio(u.st)&&u.st.best>u.st.n)));
+ const fila=(u,v,nota)=>`<p><b>${esc2(u.u)}</b> · ${nota}<br><input type="number" min="1" id="a2n_${u.uid}" value="${v}" placeholder="días" style="width:90px"> <button onclick="a2Dar('${u.uid}',this)">Poner esta racha</button></p>`;
+ ventana('🔥 Rachas',`<button class="a2b" onclick="a2Cancelar(this)">Cancelar devoluciones sin recoger</button>`
+ +yo.map(u=>fila(u,58,'tú, ahora '+viva(u.st))).join('')
+ +`<h4>Número exacto guardado (${exactas.length})</h4><button class="a2b" onclick="a2Todos(this)">Devolver estas a todos</button>`+exactas.map(u=>fila(u,u.st.n,'perdió '+u.st.n)).join('')
+ +`<h4>Número no guardado (${sin.length})</h4><p>Pregúntales cuántos días tenían y escríbelo.</p>`+sin.map(u=>fila(u,'','ahora '+viva(u.st)+', récord '+u.st.best+(u.st.fxr?', ya recibió una devolución':''))).join(''))}catch(e){fallo('🔥 Rachas',e)}};
+const nueva=(st,n,id)=>({...(st||{}),n,last:dkey(),best:Math.max((st||{}).best||0,n),fxr:id});
 window.a2Dar=async(uid,b)=>{if(!adm())return;const n=Math.floor(+document.getElementById('a2n_'+uid).value);if(!(n>0))return;b.disabled=true;
  try{const id=Date.now();
   if(uid===S.me.uid){const st=nueva(S.me.st,n,id);await B.updateUser(uid,{st});S.me={...S.me,st};R()}
   else await FB.fm.setDoc(doc2('config','economia'),{rachas:{[uid]:{n,id}}},{merge:true});
-  b.textContent=uid===S.me.uid?'✓ Devuelta':'✓ La recibirá al entrar'}catch(e){b.disabled=false;fallo('🔥 Rachas',e)}};
-window.a2Todos=async b=>{if(!adm()||!perdieron.length)return;
- if(!confirm('Se devolverá su récord a '+perdieron.length+' usuarios, también a quienes la perdieron por no entrar. ¿Seguir?'))return;b.disabled=true;
- try{const id=Date.now(),yo=perdieron.find(u=>u.uid===S.me.uid),otros={};
-  perdieron.forEach(u=>{if(u.uid!==S.me.uid)otros[u.uid]={n:u.st.best,id}});
-  await FB.fm.setDoc(doc2('config','economia'),{rachas:otros},{merge:true});
-  if(yo){const st=nueva(S.me.st,yo.st.best,id);await B.updateUser(S.me.uid,{st});S.me={...S.me,st};R()}
-  b.textContent='✓ Listo: la reciben al entrar'}catch(e){b.disabled=false;fallo('🔥 Rachas',e)}};
+  b.textContent=uid===S.me.uid?'✓ Puesta':'✓ La recibirá al entrar'}catch(e){b.disabled=false;fallo('🔥 Rachas',e)}};
+window.a2Todos=async b=>{if(!adm()||!exactas.length||!confirm('Se devolverá a '+exactas.length+' usuarios la racha que tenían. ¿Seguir?'))return;b.disabled=true;
+ try{const id=Date.now(),m={};exactas.forEach(u=>{m[u.uid]={n:u.st.n,id}});
+  await FB.fm.setDoc(doc2('config','economia'),{rachas:m},{merge:true});b.textContent='✓ La reciben al entrar'}catch(e){b.disabled=false;fallo('🔥 Rachas',e)}};
+window.a2Cancelar=async b=>{if(!adm())return;b.disabled=true;
+ try{await FB.fm.updateDoc(doc2('config','economia'),{rachas:{}});b.textContent='✓ Canceladas'}catch(e){b.disabled=false;fallo('🔥 Rachas',e)}};
 /* cada usuario recoge su racha devuelta al entrar */
 let visto=null;
 async function recoger(){const uid=S.me&&S.me.uid;if(!uid||visto===uid||!window.FB||!FB.fm)return;visto=uid;
