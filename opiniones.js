@@ -35,8 +35,9 @@ if(up)B.updateVote=async function(i,v){const r=await up.apply(this,arguments);op
 let actual=null;window.opVer=()=>opAbrir(actual);
 const mio=x=>x&&!x.free&&(S.myVotes||[]).find(m=>!m.free&&bkey(m)===bkey(x));
 [['vote',()=>S.editId&&!S.duelOn&&(S.myVotes||[]).find(m=>m.id===S.editId)],['vd',()=>mio((S.viewList||[])[S.vi])],['res',()=>mio(S.last)]].forEach(([k,cual])=>{const o=VIEW[k];if(!o)return;
- VIEW[k]=function(){const h=o.apply(this,arguments),v=cual();if(!v||v.free||v.mz===0)return h;actual=v;return `<button class="btn s" style="margin:0 0 10px" onclick="opVer()">💬 Opiniones</button>`+h}});
+ VIEW[k]=function(){const h=o.apply(this,arguments),v=cual();if(!v||v.free||v.mz===0)return h;actual=v;return h+`<button class="op-big" onclick="opVer()">💬 Ver opiniones de la batalla</button>`}});
 const st=document.createElement('style');st.textContent=`
+.op-big{display:block;width:100%;margin:16px 0;padding:16px;border:2px solid #67e8f9;border-radius:18px;background:linear-gradient(120deg,#0e7490,#6d28d9);color:#fff;font-weight:800;font-size:16px;box-shadow:0 6px 22px #22d3ee55;cursor:pointer}
 .op-ov{position:fixed;inset:0;z-index:9000;background:#000a;display:flex;align-items:flex-end;justify-content:center}
 .op-c{width:min(100%,520px);max-height:80%;display:flex;flex-direction:column;background:#140f2e;color:#fff;border-radius:22px 22px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
 .op-h{display:flex;justify-content:space-between;align-items:center}.op-h b{font-size:18px}.op-h small{display:block;opacity:.7}.op-h button,.op-b button{background:none;border:0;color:inherit;cursor:pointer}.op-h button{font-size:20px}
