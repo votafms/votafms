@@ -25,13 +25,19 @@ const yo=`<svg class="gu-p" viewBox="0 0 100 140" aria-label="El Dios del Freest
 <path d="M22 52Q22 40 30 30L30 22H70Q70 32 72 34Q78 34 80 26Q92 50 76 68Q64 82 45 80Q22 76 22 52Z" fill="#fde047" ${S_}/>
 <path d="M31 28L27 4L40 14L50 0L60 14L73 4L69 28Z" fill="#fbbf24" ${S_}/><circle cx="50" cy="20" r="4" fill="#ef4444"/>
 <path d="M30 45Q46 46 46 58Q31 58 30 45ZM70 45Q54 46 54 58Q69 58 70 45Z" fill="none" ${S_}/><path class="gu-m" d="M40 64H60Q50 78 40 64Z" fill="#7f1d1d" ${S_}/></svg>`;
-let ov=null,t=null,sel=null,cola=[],seguir=null;
+let sigueOk=null,ov=null,t=null,sel=null,cola=[],seguir=null;
 const luz=()=>document.querySelectorAll('.gu-luz').forEach(e=>e.classList.remove('gu-luz'));
 /* si hay otra ventana abierta (recompensa diaria, avisos…), la guía se aparta hasta que la cierres */
 function otra(){for(const y of [.5,.3]){let e=document.elementFromPoint(innerWidth/2,innerHeight*y);
  for(;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){if(e===ov)break;const s=getComputedStyle(e);if(s.position!=='fixed')continue;const r=e.getBoundingClientRect();
   if(r.width>=innerWidth*.8&&r.height>=innerHeight*.8&&!(sel&&e.querySelector(sel)))return e}}return null}
-setInterval(()=>{if(ov)ov.style.display=otra()?'none':''},250);
+/* además, el cuadro de la guía nunca tapa el botón señalado; si aun así no se puede tocar, deja seguir */
+let mal=0,fuera=0;
+setInterval(()=>{if(!ov)return;const o=otra();ov.style.display=o?'none':'';const e=!o&&sel&&document.querySelector(sel);if(!e){mal=fuera=0;return}
+ e.classList.add('gu-luz');const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+ if(r.height&&(y<0||y>innerHeight)){if(++fuera%12===1)e.scrollIntoView({block:'center'});return}fuera=0;
+ ov.classList.toggle('gu-arriba',y>innerHeight/2);const t=r.height&&document.elementFromPoint(x,y);
+ if(t&&e.contains(t))mal=0;else if(++mal>20){mal=0;const s=sigueOk;sel=null;luz();di('Ups','No puedo mostrarte ese botón en tu pantalla. Sigue y lo miras luego.','Seguir',s)}},250);
 /* durante un paso solo se puede tocar el botón señalado */
 document.addEventListener('click',e=>{if(!ov||e.target.closest('.gu-b,.alov,.fnd-ov')||otra())return;
  if(sel){if(e.target.closest('.op-ov textarea'))return;const b=e.target.closest(sel);
@@ -43,7 +49,7 @@ function di(titulo,texto,boton,sigue){clearInterval(t);ov.innerHTML=`<div class=
 function apartado(){const a=cola.shift();if(!a)return fin();sel=null;luz();ov.classList.remove('gu-arriba');
  di('Novedad: '+a.t,'Tenemos un apartado nuevo. Toca el botón y te llevo.','Llévame',()=>{document.querySelectorAll('.op-ov').forEach(x=>x.remove());go(a.v);paso(a,0)})}
 function paso(a,n){const k=a.k[n];if(!k){marca(a.id);return apartado()}
- ov.classList.add('gu-arriba');sel=k[1];seguir=()=>paso(a,n+1);di(a.t,k[0],null);let v=0;
+ ov.classList.add('gu-arriba');sel=k[1];sigueOk=()=>{marca(a.id);apartado()};seguir=()=>paso(a,n+1);di(a.t,k[0],null);let v=0;
  const busca=setInterval(()=>{if(!ov||sel!==k[1])return clearInterval(busca);const e=document.querySelector(sel);
   if(e){clearInterval(busca);e.classList.add('gu-luz');e.scrollIntoView({block:'center'})}
   else if(++v>8){clearInterval(busca);sel=null;di(a.t,'Ahora mismo no puedes hacer esto (puede que te falten monedas, votos o que ya lo tengas). Lo pruebas luego.','Seguir',()=>{marca(a.id);apartado()})}},400)}

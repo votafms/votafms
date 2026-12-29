@@ -115,7 +115,7 @@ window.rxComprar=async id=>{const c=activas().find(x=>x[0]===id);if(!c||!S.me||o
 let visto=0;
 VIEW.reacciones=()=>{if(Date.now()-visto>30000){visto=Date.now();setTimeout(cargar,0)}const m=mias();
  return `<button class="btn s" onclick="go('tienda')">← Tienda</button><div class="hero"><h1>Reacciones</h1><p>Para usar en duelos.</p></div><p class="mu">${esc(aviso)}</p><div class="rx-tienda${quieto()?' rx-quieto-t':''}">${activas().map(c=>`<div style="--c:${PR[c[2]][1]}">${dibujo(c)}<b>${c[1]}</b><small>${PR[c[2]][0]}</small><button class="rx-probar" onclick="rxProbar('${c[0]}')">▶ Probar</button><button ${m[c[0]]?'disabled':''} onclick="rxComprar('${c[0]}')">${m[c[0]]?'✓ Tuya':PR[c[2]][2]+' 🪙'}</button></div>`).join('')}</div>`};
-const vt=VIEW.tienda;VIEW.tienda=function(){return `<button class="rx-entrar" onclick="go('reacciones')">😄 Reacciones para duelos</button>`+vt.apply(this,arguments)};
+const vt=VIEW.tienda;VIEW.tienda=function(){const h=vt.apply(this,arguments),b=`<button class="rx-entrar" onclick="go('reacciones')">😄 Reacciones para duelos</button>`,i=h.indexOf('<div class="od-t">Categorías');return i<0?b+h:h.slice(0,i)+b+h.slice(i)};
 /* ---- administrador ---- */
 window.rxAdmin=async id=>{if(!(typeof isAdmin==='function'&&isAdmin()))return;const n=off.includes(id)?off.filter(x=>x!==id):[...off,id];
  try{await FB.fm.setDoc(ref(),{off:n});off=n;R()}catch(e){achFail('No se pudo guardar.')}};
