@@ -58,6 +58,8 @@ const st=document.createElement('style');st.textContent=`
 .fnd-s{position:absolute;inset:0;border-radius:12px;background:linear-gradient(115deg,#fff0 35%,#fff4 48%,#fff0 60%);pointer-events:none}
 .fnd-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,360px);margin-top:auto}.fnd-h{position:relative;min-width:0;display:flex;align-items:center;justify-content:center}.fnd-h .fnd{width:100%}.fnd-h .fnd-c b{font-size:10px}.fnd-h .fnd-c em{font-size:32px}.fnd-h>.alk{width:100%}
 .fnd-all{margin-bottom:auto!important;width:min(100%,320px)}
+.fnd-10{justify-content:flex-start}.fnd-10 .fnd-g{flex:none;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));width:min(100%,880px);margin-top:auto}
+.fnd-10 .fnd-all{flex:none;position:sticky;bottom:0;z-index:5;background:#7c3aed;color:#fff;border:2px solid #fde047}
 .fnd-fx{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0}
 .alov.fd .alpk,.alov.fd .alfl{display:none}.alov.fd.rich .alrev{animation-delay:.1s}.alov.fd.rich .alburst i{animation-delay:.15s!important}.alov.fd.rich .alact{animation-delay:1s}.alov.fd.t-com .alburst{display:none}.alov.fd-leg{background:#000}`;document.head.appendChild(st);
 })();
