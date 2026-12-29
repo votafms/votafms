@@ -91,7 +91,7 @@ function svg(t){const sk=SKIN[t.s]||SKIN[0],hc=HC[t.hc]||HC[0],rp=ROPA[t.c]||ROP
  <circle cx="46" cy="94" r="13" fill="${sk}" ${K}/><circle cx="154" cy="94" r="13" fill="${sk}" ${K}/><path d="${cara}" fill="${sk}" ${K}/>
  ${cejas}<g fill="#1c1411"><ellipse cx="76" cy="91" rx="8" ry="10"/><ellipse cx="124" cy="91" rx="8" ry="10"/></g><g fill="#fff"><circle cx="79" cy="87" r="3.2"/><circle cx="127" cy="87" r="3.2"/></g>
  ${ln('M99 98Q94 112 103 112','#0004',3.5)}${F?'':barba+boca}${fem}<g fill="${hc}" ${K}>${pelo}</g>${aros}${gafas}${extra}${t.head||''}${t.fin||''}</svg>`}
-window.cbzSvg=(k,o)=>svg({...rasgos(k),...o});window.cbzFem=k=>+rasgos(k).f===1;window.cbzPiel=k=>SKIN[rasgos(k).s]||SKIN[0];
+window.cbzSvg=(k,o)=>svg({...rasgos(k),...o});window.cbzFem=k=>+rasgos(k).f===1;window.cbzPeloBase=k=>+rasgos(k).h;window.cbzPiel=k=>SKIN[rasgos(k).s]||SKIN[0];
 function muneco(c,on,i,f){const l=L.find(x=>x.i===c.lg)||{c:'#e53935',c2:'#b71c1c'};
  return `<div data-k="${c.k}" class="cbz${on?'':' off'}" style="--c1:${l.c};--c2:${l.c2};--d:${-(i%9)*.31}s"><div class="cbz-fig">${f?svg(f):vestir(c.k,svg(rasgos(c.k)))}</div>${on?'':'<span class="cbz-q">?</span>'}<div class="cbz-base"><b>${esc(c.n)}</b></div></div>`}
 function vestir(k,x,caja){return window.skVestir?skVestir(k,x,caja!==false):x}

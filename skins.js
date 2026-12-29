@@ -36,7 +36,9 @@ const busca=(slot,id)=>(I[slot]||[]).find(x=>x[0]===id);
 function caja(inner,[a,b],nombre){return `<rect x="4" y="2" width="192" height="284" rx="12" fill="${a}" fill-opacity=".25"/><g transform="translate(22 36) scale(.78)">${inner}</g><path d="M14 36H186V258H14Z" fill="#fff" fill-opacity=".07" stroke="${b}" stroke-width="4"/><path d="M24 46L60 46L24 130Z" fill="#fff" opacity=".18"/><rect x="4" y="2" width="192" height="34" rx="12" fill="${a}" stroke="${b}" stroke-width="3"/><rect x="4" y="258" width="192" height="28" rx="10" fill="${a}" stroke="${b}" stroke-width="3"/><text x="100" y="25" font-size="17" font-weight="900" text-anchor="middle" fill="#fff">VOTAFMS</text><text x="100" y="277" font-size="14" font-weight="900" text-anchor="middle" fill="#fff">${esc(String(nombre).toUpperCase())}</text>`}
 /* viste el SVG de un cabezón; conCaja=false para las caras pequeñas */
 window.skVestir=(k,svg,conCaja=true,prueba)=>{const on={...datos().on[k],...prueba};if(!Object.values(on).some(Boolean))return svg;
- const ropa=on.traje&&window.cbzTrajeSvg&&cbzTrajeSvg(k),nuevo=ropa||(on.pelo&&window.cbzSvg&&cbzSvg(k,{h:+on.pelo.slice(4)}));
+ const ropa=on.traje&&window.cbzTrajeSvg&&cbzTrajeSvg(k),h=on.pelo?+on.pelo.slice(4):window.cbzPeloBase?cbzPeloBase(k):0,
+ aplasta=on.gorro&&on.gorro!=='cascos'&&[0,2,4,6,9,10,12,13,16,19].includes(h), /* bajo un gorro no asoman gorras ni peinados altos */
+ nuevo=ropa||((on.pelo||aplasta)&&window.cbzSvg&&cbzSvg(k,{h:aplasta?1:h}));
  if(nuevo)svg=svg.slice(0,svg.indexOf('>')+1)+nuevo.slice(nuevo.indexOf('>')+1);
  const de=s=>{if(ropa&&s!=='caja')return '';const x=busca(s,on[s]);return x?x[3]:''};
  const ini=svg.indexOf('>')+1,fin=svg.lastIndexOf('</svg>');let in_=svg.slice(ini,fin);

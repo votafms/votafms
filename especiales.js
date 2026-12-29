@@ -42,16 +42,57 @@ function editor(){return `<div class="card" style="display:flex;flex-direction:c
 <label class="mu"><input type="checkbox" ${d.pub?'checked':''} onchange="esSet('pub',this.checked?1:0)"> Visible para todos</label>
 <button class="btn" onclick="esSave()">Guardar carta</button></div>`}
 const mias=()=>(S.me&&shopS().esp)||{};
-window.esTab=t=>{tab=t;R()};
 window.esBuy=async id=>{const c=delDia().find(x=>x.id===id);if(!S.me||!c||busy||mias()[id])return;const p=+c.p||0;
  if(coinBal()<p){msg='Te faltan '+(p-coinBal())+' monedas.';return R()}if(!confirm('¿Comprar «'+c.n+'» por '+p+' monedas?'))return;busy=true;const s=shopS();
  const ok=await shopSave({...s,spent:(s.spent||0)+p,esp:{...s.esp,[id]:Date.now()}},'No se pudo completar la compra.');busy=false;msg=ok?'¡Carta añadida a tu colección!':'';R()};
 const pedir=()=>{if(lista===null){lista=[];setTimeout(cargar,0)}};
-VIEW.especiales=()=>{pedir();const m=mias(),mk=tab==='mercado',l=mk?delDia():lista.filter(c=>m[c.id]);
- return `<div class="hero"><span class="kicker">Álbum</span><h1>Cartas especiales</h1><p>${mk?'Cartas de hoy. Mañana salen otras.':'Tienes '+l.length+' de '+lista.length+'.'}</p></div>
+/* vista del usuario: 5 por fila, filtros, orden, favoritas y ficha al tocar */
+let fr='',orden='dia',ver='todas',q='';
+const ORD={com:1,rar:2,epi:3,leg:4};
+const kFav=()=>'es_fav_'+((S.me&&S.me.uid)||'x');
+const favs=()=>{try{return JSON.parse(localStorage.getItem(kFav()))||[]}catch(e){return[]}};
+const falta=()=>{const h=new Date(),f=new Date(h);f.setHours(24,0,0,0);const m=Math.ceil((f-h)/6e4);return Math.floor(m/60)+' h '+m%60+' min'};
+function visibles(){const m=mias(),mk=tab==='mercado',fv=favs(),t=q.trim().toLowerCase();
+ let l=mk?delDia():lista.filter(c=>c.pub||m[c.id]);
+ l=l.filter(c=>(!fr||c.r===fr)&&(!t||c.n.toLowerCase().includes(t))&&(ver==='todas'||(ver==='si'&&m[c.id])||(ver==='no'&&!m[c.id])||(ver==='fav'&&fv.includes(c.id))));
+ if(orden==='caro')l=[...l].sort((x,y)=>y.p-x.p);else if(orden==='barato')l=[...l].sort((x,y)=>x.p-y.p);else if(orden==='nombre')l=[...l].sort((x,y)=>x.n.localeCompare(y.n,'es'));else if(orden==='rareza')l=[...l].sort((x,y)=>ORD[y.r]-ORD[x.r]);
+ return l}
+function mini(c){const m=mias(),mk=tab==='mercado',r=R4[c.r]||R4.com,tiene=!!m[c.id];
+ return `<button class="es-m${!mk&&!tiene?' falta':''}" style="--c:${r[1]}" onclick="esVer('${esc(c.id)}')">${c.img?`<img src="${esc(c.img)}" alt="" loading="lazy">`:'<i></i>'}${favs().includes(c.id)?'<em>★</em>':''}<b>${esc(c.n)}</b><span class="${tiene?'ok':''}">${tiene?'✓ Tuya':mk?'<i class="coin"></i>'+(+c.p||0):'Falta'}</span></button>`}
+const rejilla=()=>visibles().map(mini).join('')||`<p class="mu es-nada">${lista.length?'No hay cartas con ese filtro.':'Cargando…'}</p>`;
+window.esF=(k,v)=>{if(k==='r')fr=v;if(k==='o')orden=v;if(k==='v')ver=v;R()};
+window.esQ=t=>{q=t;const g=document.getElementById('es5');if(g)g.innerHTML=rejilla()};
+window.esTab=t=>{tab=t;ver='todas';fr='';q='';orden=t==='mercado'?'dia':'rareza';R()};
+const cerrar=()=>document.querySelector('.es-ov')?.remove();
+window.esVer=id=>{cerrar();const c=lista.find(x=>x.id===id);if(!c)return;const m=mias(),hoyEsta=delDia().some(x=>x.id===id),fav=favs().includes(id),o=document.createElement('div');o.className='es-ov';
+ o.innerHTML=`<div class="es-f">${carta(c)}${m[id]?`<p>✓ Es tuya desde el ${new Date(+m[id]).toLocaleDateString('es')}</p>`:hoyEsta?`<button class="es-buy" data-a="buy">Comprar · ${+c.p||0}</button>`:'<p>No está hoy en el mercado.</p>'}<button class="es-buy gris" data-a="fav">${fav?'★ Quitar de favoritas':'☆ Marcar favorita'}</button><button class="es-buy gris" data-a="x">Cerrar</button></div>`;
+ o.onclick=async e=>{const a=e.target===o?'x':e.target.dataset.a;if(!a)return;if(a==='x')return cerrar();
+  if(a==='fav'){const l=favs();try{localStorage.setItem(kFav(),JSON.stringify(l.includes(id)?l.filter(x=>x!==id):[...l,id]))}catch(x){}R();return esVer(id)}
+  cerrar();await esBuy(id);if(mias()[id])esVer(id);else if(msg)achFail(msg)};
+ document.body.appendChild(o)};
+const chip=(k,v,t,on)=>`<button class="${on?'on':''}" onclick="esF('${k}','${v}')">${t}</button>`;
+VIEW.especiales=()=>{pedir();cerrar();const m=mias(),mk=tab==='mercado',tot=lista.filter(c=>c.pub||m[c.id]),mio=tot.filter(c=>m[c.id]),pc=tot.length?Math.round(mio.length*100/tot.length):0;
+ const resumen=mk?`<div class="es-r"><div><b><i class="coin"></i> ${coinBal()}</b><small>Tus monedas</small></div><div><b>${falta()}</b><small>Cambian en</small></div></div>`
+  :`<div class="es-r"><div><b>${mio.length}/${tot.length}</b><small>${pc}% completado</small></div><div><b>${mio.reduce((a,c)=>a+(+c.p||0),0)}</b><small>Valor en monedas</small></div></div><div class="es-bar"><i style="width:${pc}%"></i></div>
+ <div class="es-rz">${Object.entries(R4).map(([k,v])=>{const t=tot.filter(c=>c.r===k);return `<span style="--c:${v[1]}">${v[0]}<b>${t.filter(c=>m[c.id]).length}/${t.length}</b></span>`}).join('')}</div>`;
+ return `<div class="hero"><span class="kicker">Álbum</span><h1>Cartas especiales</h1><p>${mk?'10 cartas nuevas cada día. Toca una para verla.':'Toca una carta para verla en grande.'}</p></div>
 <button class="btn s" onclick="go('album')">← Volver al álbum</button>
-<div class="es-t"><button class="${mk?'on':''}" onclick="esTab('mercado')">🛒 Mercado</button><button class="${mk?'':'on'}" onclick="esTab('col')">🎴 Mi colección</button></div><p class="mu">${esc(msg)}</p>
-<div class="es-g">${l.map(c=>`<div>${carta(c)}${mk?`<button class="es-buy" ${m[c.id]?'disabled':''} onclick="esBuy('${esc(c.id)}')">${m[c.id]?'✓ Ya la tienes':'Comprar · '+(+c.p||0)}</button>`:''}</div>`).join('')||`<p class="mu">${mk?'Cargando o sin cartas hoy.':'Todavía no tienes cartas.'}</p>`}</div>`};
+<div class="es-t"><button class="${mk?'on':''}" onclick="esTab('mercado')">🛒 Mercado</button><button class="${mk?'':'on'}" onclick="esTab('col')">🎴 Mi colección</button></div>${resumen}
+<div class="es-ch">${chip('v','todas','Todas',ver==='todas')}${chip('v','si','Tengo',ver==='si')}${chip('v','no','Me faltan',ver==='no')}${chip('v','fav','★ Favoritas',ver==='fav')}</div>
+${mk?'':`<div class="es-ch">${chip('r','','Cualquiera',!fr)}${Object.entries(R4).map(([k,v])=>chip('r',k,v[0],fr===k)).join('')}</div>`}
+<div class="es-bus">${mk?'':`<input class="alq" placeholder="Buscar carta…" value="${esc(q)}" oninput="esQ(this.value)">`}<select class="alq" onchange="esF('o',this.value)">${op({dia:'Orden normal',rareza:'Rareza',caro:'Más caras',barato:'Más baratas',nombre:'Nombre'},orden)}</select></div>
+<div class="es-5" id="es5">${rejilla()}</div>`};
+css.textContent+=`.es-5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}.es-nada{grid-column:1/-1}
+.es-m{position:relative;display:flex;flex-direction:column;min-width:0;padding:0;border:2px solid var(--c);border-radius:10px;overflow:hidden;background:#110d22;color:#fff;box-shadow:0 0 7px var(--c);cursor:pointer}
+.es-m img,.es-m>i{display:block;width:100%;aspect-ratio:5/7;object-fit:cover}.es-m.falta img{filter:grayscale(1) brightness(.45)}
+.es-m b{font-size:9.5px;line-height:1.15;height:2.3em;margin:3px 2px 0;overflow:hidden}.es-m span{display:block;margin:3px;padding:4px 0;border-radius:7px;font-size:10px;font-weight:800;background:linear-gradient(120deg,#7c3aed,#db2777)}.es-m span.ok{background:#15803d}.es-m.falta span{background:#374151}.es-m .coin{width:10px;height:10px;margin-right:2px}
+.es-m em{position:absolute;top:2px;right:3px;font-style:normal;color:#ffd60a;text-shadow:0 0 3px #000}
+.es-r{display:grid;grid-template-columns:1fr 1fr;gap:8px}.es-r div{padding:9px;border-radius:14px;background:#0006;color:#fff;text-align:center}.es-r b{display:block;font-size:18px}.es-r small{opacity:.75}
+.es-bar{height:10px;margin:8px 0;border-radius:9px;background:#0006;overflow:hidden}.es-bar i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#ffd60a)}
+.es-rz{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.es-rz span{padding:6px 2px;border:2px solid var(--c);border-radius:10px;background:#0006;color:#fff;font-size:10px;text-align:center}.es-rz b{display:block;font-size:13px}
+.es-ch{display:flex;gap:6px;margin-top:8px;overflow-x:auto}.es-ch button{flex:1 0 auto;padding:8px 11px;border:0;border-radius:99px;background:#0006;color:#fff;font-weight:700;font-size:12px;cursor:pointer}.es-ch button.on{background:#ffd60a;color:#1c1411}
+.es-bus{display:flex;gap:6px;margin-top:8px}.es-bus .alq{margin:0;min-width:0}.es-bus select{flex:1 0 42%}.es-t button:not(.on){background:#0007}.es-f .es-buy.gris{background:#374151}
+.es-ov{position:fixed;inset:0;z-index:100005;display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;padding:20px;background:#0b0720ee;color:#fff;text-align:center}.es-f{width:min(250px,100%)}`;
 /* ---- Panel del administrador ---- */
 window.esPanel=()=>{abierto=!abierto;msg='';R()};
 window.esDia=async id=>{if(!isAdmin()||busy)return;let ids=delDia().map(c=>c.id);
