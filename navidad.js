@@ -88,7 +88,7 @@ var f=D.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapi
 /* cartel distinto para cada apartado */
 var dias=Math.round((new Date(2026,11,25)-new Date(hoy.getFullYear(),m,d))/864e5);
 var cuenta=dias>1?'Faltan '+dias+' días para Navidad':dias===1?'Mañana es Navidad':dias===0?'¡Feliz Navidad!':'¡Felices fiestas!';
-var T={home:'🎅 Felices fiestas en VotaFMS\n'+cuenta,lg:'❄️ Jornadas bajo la nieve',vote:'🔔 Tu voto, tu regalo',duel:'🎁 Duelo de Nochebuena',arena:'⛄ Arena nevada',res:'🌟 Resultados con estrella',album:'🎄 Álbum de Navidad',shop:'🛍️ Mercadillo navideño',perfil:'🧝 Tu rincón navideño',user:'🤶 Visitando un hogar',search:'🔎 Buscando bajo el árbol',admin:'🛷 Taller de Santa'};
+var T={home:'🎅 Felices fiestas en VotaFMS\n'+cuenta,lg:'❄️ Jornadas bajo la nieve',vote:'🔔 Tu voto, tu regalo',duel:'🎁 Duelo de Nochebuena',res:'🌟 Resultados con estrella',album:'🎄 Álbum de Navidad',shop:'🛍️ Mercadillo navideño',perfil:'🧝 Tu rincón navideño',user:'🤶 Visitando un hogar',search:'🔎 Buscando bajo el árbol',admin:'🛷 Taller de Santa'};
 function cartel(){var a=D.getElementById('app'),v=D.body.getAttribute('data-v')||'home',x=T[v]||'🎄 '+cuenta;if(a&&a.getAttribute('data-nx')!==x)a.setAttribute('data-nx',x)}
 
 var luces=D.createElement('div');luces.id='nxL';var col=['#ff3b47','#35d07f','#ffcb47','#4aa8ff'];

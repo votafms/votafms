@@ -38,7 +38,7 @@ html.perf-lo *:not(:is(.frw,.plv,.pl-card,[class*="spin"],[class*="load"]),:is(.
 /* Ajustes de la app: sin animaciones/brillos, límite de FPS y accesibilidad (se guardan en este dispositivo) */
 (function(){
  var H=document.documentElement,D=document,KEY='vfms_cfg';
- var C={noAnim:false,perf:'mid',big:false,hc:false,font:false,focus:false,sound:true,vol:70,haptic:true,xmas:true,mvol:35,abgm:true};
+ var C={noAnim:false,perf:'mid',big:false,hc:false,font:false,focus:false,sound:true,vol:70,haptic:true,xmas:true,mvol:35};
  try{var o=JSON.parse(localStorage.getItem(KEY)||'{}');for(var k in C)if(k in o)C[k]=o[k]}catch(e){}
  if(!(o&&'perf' in o))C.perf=(o&&o.fps===30)?'lo':'mid';if(['hi','mid','lo'].indexOf(C.perf)<0)C.perf='mid';
  /* PC de pocos recursos: arranca en Ahorro si todavía no hay un ajuste guardado */
@@ -133,7 +133,7 @@ html.perf-lo *:not(:is(.frw,.plv,.pl-card,[class*="spin"],[class*="load"]),:is(.
  window.__perfScan=later;
 })();
 </script>
-<script src="app.js?v=20261237"></script><script>
+<script src="app.js?v=20261238"></script><script>
 /* Animación de entrada al cambiar de pantalla (solo visual) */
 (function(){var last=null,tm=null;function mark(){var v=document.body.getAttribute('data-v');if(v===last)return;var first=last===null;last=v;var b=document.body;b.classList.remove('vt');void b.offsetWidth;b.classList.add('vt');clearTimeout(tm);tm=setTimeout(function(){b.classList.remove('vt')},first?1500:1400)}
 try{new MutationObserver(mark).observe(document.body,{attributes:true,attributeFilter:['data-v']})}catch(e){}})();
@@ -2297,8 +2297,7 @@ function legFixBtn(id,n){const el=document.getElementById(id),b=el&&el.querySele
 </script>
 <script src="mejoras.js?v=5"></script>
 <script src="clanes.js?v=20261224"></script>
-<script src="arena.js?v=40"></script>
-<script src="historia.js?v=16"></script><script src="panel.js?v=3"></script><script src="regalos.js?v=4"></script><script src="cabezones.js?v=28"></script>
+<script src="historia.js?v=18"></script><script src="panel.js?v=5"></script><script src="regalos.js?v=6"></script><script src="cabezones.js?v=28"></script>
 <script>
 /* ===== World Cup: sustituciones SOLO en la Jornada 3 ===== */
 (function(){
@@ -2526,7 +2525,7 @@ ${P} .plvh::after{display:none}
 })();
 </script>
 <script>
-/* ===== Arena: ajustes de cartas (solo panel de administrador) ===== */
+/* ===== Medias y características de las cartas ===== */
 (function(){
  let D=null,busy=false,rar=null,q='',PUB=null,asked=false;
  /* álbum: cartas más grandes con su media y característica */
@@ -2558,25 +2557,26 @@ ${P} .plvh::after{display:none}
  const cards=()=>window.ALB||ALB,attr=v=>esc(v).replace(/"/g,'&quot;');
  const get=c=>{const x=D.c[c.id]||{m:c.md,a:c.at};return{m:med(c.r,x.m),a:x.a||'',q:x.q??albFms(c)}};
  async function load(){if(busy||D||typeof FB==='undefined'||!FB||!FB.db)return;busy=true;
-  try{const d=await FB.fm.getDoc(ref()),s=d.exists()&&d.data().arena?JSON.parse(d.data().arena):{};D={k:{cap:5,quim:5,min:5,...s.k},c:s.c||{}};PUB=s.c||{};R()}catch(e){console.error(e);try{achFail('No se pudo cargar Arena.')}catch(x){}}busy=false}
+  try{const d=await FB.fm.getDoc(ref()),s=d.exists()&&d.data().arena?JSON.parse(d.data().arena):{};D={k:{cap:5,quim:5,min:5,...s.k},c:s.c||{}};PUB=s.c||{};R()}catch(e){console.error(e);try{achFail('No se pudieron cargar las medias.')}catch(x){}}busy=false}
  window.arSet=(id,f,v)=>{const x=D.c[id]=D.c[id]||{};x[f]=f==='m'?med((cards().find(c=>c.id===id)||{}).r,v):v;return x[f]};
  window.arK=(f,v)=>{D.k[f]=Math.min(f==='min'?45:30,Math.max(f==='min'?1:0,Math.round(+v)||0))};
  window.arRar=r=>{rar=r;R()};
  window.arQ=v=>{q=v.toLowerCase();document.querySelectorAll('[data-arn]').forEach(e=>e.style.display=e.dataset.arn.includes(q)?'':'none')};
  window.arSave=async b=>{b.disabled=true;b.textContent='Guardando…';try{await FB.fm.setDoc(ref(),{arena:JSON.stringify(D),by:S.me.uid},{merge:true});PUB=JSON.parse(JSON.stringify(D.c));b.textContent='Guardado ✅'}catch(e){console.error(e);b.textContent='No se pudo guardar ('+(e.code||e.message)+')'}b.disabled=false};
- function html(){if(!D){load();return '<div class="mu">Cargando…</div>'}
+   window.medSt=c=>{const y=(PUB||{})[c.id]||{m:c.md,a:c.at};return{m:med(c.r,y.m),a:y.a||''}};
+function html(){if(!D){load();return '<div class="mu">Cargando…</div>'}
   const all=cards(),rs=Object.keys(ALB_RAR).filter(r=>all.some(c=>c.r===r));if(!rs.includes(rar))rar=rs[0];
   const num=(k,l)=>`<label class="mu" style="flex:1">${l}<input class="alq" style="box-sizing:border-box;width:100%" type="number" value="${D.k[k]}" onchange="arK('${k}',this.value)"></label>`;
-  return `<div class="card" style="padding:14px;margin:10px 0"><b>⚔️ Reglas</b><div style="display:flex;gap:8px;align-items:flex-end">${num('cap','Bono capitán')}${num('quim','Bono química')}${num('min','% mínimo de ganar')}</div></div>
+  return `
 <div style="display:flex;gap:6px;flex-wrap:wrap">${rs.map(r=>`<button class="btn s" style="width:auto;flex:1${r===rar?';outline:2px solid var(--ac)':''}" onclick="arRar('${r}')">${ALB_RAR[r][0]} (${all.filter(c=>c.r===r).length})</button>`).join('')}</div>
 <input class="alq" style="box-sizing:border-box;width:100%" placeholder="Buscar carta" value="${attr(q)}" oninput="arQ(this.value)"><datalist id="aratr">${ATR.map(a=>`<option value="${a}">`).join('')}</datalist>
 ${all.filter(c=>c.r===rar).map(c=>{const x=get(c),n=c.n.toLowerCase(),i=`class="alq" style="box-sizing:border-box;width:100%;min-width:0;margin:0"`;
    return `<div class="card" data-arn="${attr(n+' '+albFms(c).toLowerCase())}" style="padding:10px;margin:8px 0;display:${(n+' '+albFms(c).toLowerCase()).includes(q)?'flex':'none'};gap:10px;align-items:center"><div style="width:62px;flex:none">${albCard(c,1,{})}</div><div style="flex:1;min-width:0"><b>${esc(c.n)}</b><div class="mu" style="font-size:12px">${esc(albFms(c))}</div><div style="display:grid;grid-template-columns:72px 1fr;gap:6px;margin-top:6px"><input ${i} type="number" min="${BASE[c.r]??60}" max="${(BASE[c.r]??60)+9}" aria-label="Media" value="${x.m}" onchange="this.value=arSet('${c.id}','m',this.value)"><input ${i} list="aratr" placeholder="Atributo" value="${attr(x.a)}" onchange="arSet('${c.id}','a',this.value)"></div><input ${i} style="box-sizing:border-box;width:100%;margin-top:6px" placeholder="Química (grupo)" value="${attr(x.q)}" onchange="arSet('${c.id}','q',this.value)"></div></div>`}).join('')}
-<button class="btn" style="width:100%;position:sticky;bottom:90px" onclick="arSave(this)">Guardar Arena</button>`}
+<button class="btn" style="width:100%;position:sticky;bottom:90px" onclick="arSave(this)">Guardar medias</button>`}
  {const _a=VIEW.admin;if(_a)VIEW.admin=function(){const w=S.admTab,me=w==='arena';if(!isAdmin())return _a.apply(this,arguments);
   if(me)S.admTab='cal';let h;try{h=_a.apply(this,arguments)}finally{S.admTab=w}
   const tp=document.createElement('template');tp.innerHTML=h;const seg=tp.content.querySelector('.seg');if(!seg)return h;
-  seg.insertAdjacentHTML('beforeend',`<button onclick="admTab('arena')">⚔️ Arena</button>`);if(!me)return tp.innerHTML;
+  seg.insertAdjacentHTML('beforeend',`<button onclick="admTab('arena')">🎴 Medias</button>`);if(!me)return tp.innerHTML;
   seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',/'arena'/.test(b.getAttribute('onclick'))));
   const kids=[...tp.content.children],i=kids.findIndex(k=>k===seg||k.contains(seg));return kids.slice(0,i+1).map(k=>k.outerHTML).join('')+html()}}
 })();
@@ -2591,11 +2591,11 @@ ${all.filter(c=>c.r===rar).map(c=>{const x=get(c),n=c.n.toLowerCase(),i=`class="
 .bn-frente{background-size:auto 92%,300% 100%,auto,auto,auto!important}
 .banner.bn-frente{background-size:100% auto,300% 100%,auto,auto,auto!important}
 </style>
-<script src="navidad.js?v=3"></script>
+<script src="navidad.js?v=4"></script>
 <script src="mascota.js?v=4"></script>
 <script src="rendimiento.js?v=6"></script>
 <script src="ligas.js?v=4"></script>
-<script src="orden.js?v=12"></script>
+<script src="orden.js?v=14"></script>
 <script src="circo.js?v=11"></script>
 </body></html>
 
