@@ -27,8 +27,13 @@ const yo=`<svg class="gu-p" viewBox="0 0 100 140" aria-label="El Dios del Freest
 <path d="M30 45Q46 46 46 58Q31 58 30 45ZM70 45Q54 46 54 58Q69 58 70 45Z" fill="none" ${S_}/><path class="gu-m" d="M40 64H60Q50 78 40 64Z" fill="#7f1d1d" ${S_}/></svg>`;
 let ov=null,t=null,sel=null,cola=[],seguir=null;
 const luz=()=>document.querySelectorAll('.gu-luz').forEach(e=>e.classList.remove('gu-luz'));
+/* si hay otra ventana abierta (recompensa diaria, avisos…), la guía se aparta hasta que la cierres */
+function otra(){for(const y of [.5,.3]){let e=document.elementFromPoint(innerWidth/2,innerHeight*y);
+ for(;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){if(e===ov)break;const s=getComputedStyle(e);if(s.position!=='fixed')continue;const r=e.getBoundingClientRect();
+  if(r.width>=innerWidth*.8&&r.height>=innerHeight*.8&&!(sel&&e.querySelector(sel)))return e}}return null}
+setInterval(()=>{if(ov)ov.style.display=otra()?'none':''},250);
 /* durante un paso solo se puede tocar el botón señalado */
-document.addEventListener('click',e=>{if(!ov||e.target.closest('.gu-b,.alov,.fnd-ov'))return;
+document.addEventListener('click',e=>{if(!ov||e.target.closest('.gu-b,.alov,.fnd-ov')||otra())return;
  if(sel){if(e.target.closest('.op-ov textarea'))return;const b=e.target.closest(sel);
   if(b){const tx=b.matches('[data-a=pub]')&&document.querySelector('.op-ov textarea');if(tx&&!tx.value.trim()){e.stopPropagation();e.preventDefault();return}sel=null;luz();setTimeout(seguir,1800);return}}
  e.stopPropagation();e.preventDefault();ov.firstChild&&ov.firstChild.animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],250)},true);

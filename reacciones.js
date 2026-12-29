@@ -77,13 +77,12 @@ aplauso(){for(let i=0;i<45;i++)aire(i*.055+Math.random()*.03,.045,900+Math.rando
 /* ---- mostrar ---- */
 const cfg=()=>window.VCFG||{},quieto=()=>!!cfg().noAnim;
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';');
-let fin;
-function mostrar(id,quien){const c=L.find(x=>x[0]===id);if(!c)return;document.querySelectorAll('.rx-pop').forEach(x=>x.remove());clearTimeout(fin);
- const e=document.createElement('div');e.className='rx-pop'+(quieto()?' rx-quieto':'');e.style.setProperty('--c',PR[c[2]][1]);
+function mostrar(id,quien){const c=L.find(x=>x[0]===id);if(!c)return;const lado=quien==='Tú'?'rx-yo':'rx-el';document.querySelector('.'+lado)?.remove();
+ const e=document.createElement('div');e.className='rx-pop '+lado+(quieto()?' rx-quieto':'');e.style.setProperty('--c',PR[c[2]][1]);
  e.innerHTML=`<div class="rx-glo">${dibujo(c)}<b>${esc(quien)}</b></div>`;document.body.appendChild(e);
  if(!quieto()){const g=[...c[8]];for(let i=0;i<14;i++){const p=document.createElement('i');p.textContent=g[i%g.length];p.style.cssText=`left:${5+Math.random()*85}%;animation-delay:${Math.random()*1.6}s`;e.firstChild.appendChild(p)}}
  if(cfg().sound!==false&&audio())try{SON[c[7]]&&SON[c[7]]()}catch(x){console.error(x)}
- fin=setTimeout(()=>e.remove(),3000)}
+ setTimeout(()=>e.remove(),3000)}
 /* ---- datos ---- */
 let off=[],espera=0,aviso='';
 const ref=()=>FB.fm.doc(FB.db,'cartas','reacciones');
@@ -115,7 +114,7 @@ window.rxComprar=async id=>{const c=activas().find(x=>x[0]===id);if(!c||!S.me||o
  const ok=await shopSave({...s,spent:(s.spent||0)+p,rx:{...s.rx,[id]:Date.now()}},'No se pudo completar la compra.');ocupado=false;aviso=ok?'¡Ya es tuya! Úsala en un duelo.':'';R()};
 let visto=0;
 VIEW.reacciones=()=>{if(Date.now()-visto>30000){visto=Date.now();setTimeout(cargar,0)}const m=mias();
- return `<button class="btn s" onclick="go('tienda')">← Tienda</button><div class="hero"><h1>Reacciones</h1><p>Para usar en duelos.</p></div><p class="mu">${esc(aviso)}</p><div class="rx-tienda">${activas().map(c=>`<div style="--c:${PR[c[2]][1]}">${dibujo(c)}<b>${c[1]}</b><small>${PR[c[2]][0]}</small><button class="rx-probar" onclick="rxProbar('${c[0]}')">▶ Probar</button><button ${m[c[0]]?'disabled':''} onclick="rxComprar('${c[0]}')">${m[c[0]]?'✓ Tuya':PR[c[2]][2]+' 🪙'}</button></div>`).join('')}</div>`};
+ return `<button class="btn s" onclick="go('tienda')">← Tienda</button><div class="hero"><h1>Reacciones</h1><p>Para usar en duelos.</p></div><p class="mu">${esc(aviso)}</p><div class="rx-tienda${quieto()?' rx-quieto-t':''}">${activas().map(c=>`<div style="--c:${PR[c[2]][1]}">${dibujo(c)}<b>${c[1]}</b><small>${PR[c[2]][0]}</small><button class="rx-probar" onclick="rxProbar('${c[0]}')">▶ Probar</button><button ${m[c[0]]?'disabled':''} onclick="rxComprar('${c[0]}')">${m[c[0]]?'✓ Tuya':PR[c[2]][2]+' 🪙'}</button></div>`).join('')}</div>`};
 const vt=VIEW.tienda;VIEW.tienda=function(){return `<button class="rx-entrar" onclick="go('reacciones')">😄 Reacciones para duelos</button>`+vt.apply(this,arguments)};
 /* ---- administrador ---- */
 window.rxAdmin=async id=>{if(!(typeof isAdmin==='function'&&isAdmin()))return;const n=off.includes(id)?off.filter(x=>x!==id):[...off,id];
@@ -123,25 +122,25 @@ window.rxAdmin=async id=>{if(!(typeof isAdmin==='function'&&isAdmin()))return;co
 const va=VIEW.admin;VIEW.admin=function(){const h=va.apply(this,arguments);if(!(typeof isAdmin==='function'&&isAdmin()))return h;if(Date.now()-visto>30000){visto=Date.now();setTimeout(cargar,0)}
  return `<details class="card"><summary><b>😄 Reacciones (activar o desactivar)</b></summary>${L.map(c=>`<button class="btn s" onclick="rxAdmin('${c[0]}')">${off.includes(c[0])?'❌ Apagada':'✅ Activa'} · ${c[1]}</button>`).join('')}</details>`+h};
 const st=document.createElement('style');st.textContent=`
-.rx-pop{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:0;right:0;z-index:12500;display:flex;justify-content:center;pointer-events:none}
-.rx-glo{position:relative;width:min(230px,58vw,32vh);padding:8px 8px 6px;background:#fff;border:5px solid #160f12;border-radius:30px;box-shadow:0 0 0 4px var(--c),0 10px 30px #0008;text-align:center;color:#160f12;animation:rx-in .4s cubic-bezier(.2,1.8,.4,1)}
-.rx-glo:after{content:'';position:absolute;left:24px;bottom:-24px;border:12px solid transparent;border-top-color:#160f12}.rx-glo b{display:block;font-size:15px}
-.rx-glo i{position:absolute;bottom:20%;font-style:normal;font-size:24px;opacity:0;animation:rx-p 1.3s ease-out forwards}
-.rx-pop svg g,.rx-tienda svg g{transform-box:fill-box;transform-origin:50% 80%}
-.rx-pop .cu{animation:rx-bote .5s ease-in-out infinite}.rx-pop .bo{animation:rx-boca .22s ease-in-out infinite alternate}.rx-pop .oj{animation:rx-ojo 1.4s infinite}
-.rx-pop .mi,.rx-pop .md{animation:rx-mano .7s ease-in-out infinite alternate}
-.rx-pop .rx-dios .cu{animation:rx-salto .75s ease-out infinite}.rx-pop .rx-dios .mi,.rx-pop .rx-dios .md{animation:rx-arriba .35s infinite alternate}
-.rx-pop .rx-don .ca{animation:rx-carca .2s infinite alternate}
-.rx-pop .rx-flow .md{animation:rx-saluda .3s infinite alternate}.rx-pop .rx-flow .mi{animation:none}
-.rx-pop .rx-gata .ca{animation:rx-ladeo 1s ease-in-out infinite}.rx-pop .rx-gata .bo{animation-duration:.5s}
-.rx-pop .rx-abue .cu{animation:rx-suspira 2.8s ease-in-out}.rx-pop .rx-abue .bo{animation:rx-exhala 2.8s}
-.rx-pop .rx-ninja .cu{animation:rx-aparece 1s cubic-bezier(.2,1.6,.4,1)}.rx-pop .rx-ninja .bo{animation:none}
-.rx-pop .rx-zombi .ca{animation:rx-duda 1.5s ease-in-out infinite}
-.rx-pop .rx-dragon .cu{animation:rx-tiembla .1s infinite}.rx-pop .rx-dragon .fu{animation:rx-llama .15s infinite alternate;transform-origin:50% 0}
-.rx-pop .rx-panda .cu{animation:rx-tiembla .25s infinite}.rx-pop .lag{animation:rx-lagrima .6s linear infinite}
-.rx-pop .rx-sapo .mi{animation:rx-palmaI .22s infinite alternate}.rx-pop .rx-sapo .md{animation:rx-palmaD .22s infinite alternate}
+.rx-pop{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));z-index:12500;pointer-events:none}.rx-el{left:12px}.rx-yo{right:12px}
+.rx-glo{position:relative;width:112px;padding:5px 6px 3px;background:#fff;border:3px solid #160f12;border-radius:22px;box-shadow:0 0 0 2px var(--c),0 6px 16px #0008;text-align:center;color:#160f12;animation:rx-in .4s cubic-bezier(.2,1.8,.4,1)}
+.rx-glo:after{content:'';position:absolute;left:16px;bottom:-18px;border:8px solid transparent;border-top-color:#160f12}.rx-yo .rx-glo:after{left:auto;right:16px}.rx-glo b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rx-glo i{position:absolute;bottom:20%;font-style:normal;font-size:15px;opacity:0;animation:rx-p 1.3s ease-out forwards}
+:is(.rx-pop,.rx-tienda) svg g,.rx-tienda svg g{transform-box:fill-box;transform-origin:50% 80%}
+:is(.rx-pop,.rx-tienda) .cu{animation:rx-bote .5s ease-in-out infinite}:is(.rx-pop,.rx-tienda) .bo{animation:rx-boca .22s ease-in-out infinite alternate}:is(.rx-pop,.rx-tienda) .oj{animation:rx-ojo 1.4s infinite}
+:is(.rx-pop,.rx-tienda) .mi,:is(.rx-pop,.rx-tienda) .md{animation:rx-mano .7s ease-in-out infinite alternate}
+:is(.rx-pop,.rx-tienda) .rx-dios .cu{animation:rx-salto .75s ease-out infinite}:is(.rx-pop,.rx-tienda) .rx-dios .mi,:is(.rx-pop,.rx-tienda) .rx-dios .md{animation:rx-arriba .35s infinite alternate}
+:is(.rx-pop,.rx-tienda) .rx-don .ca{animation:rx-carca .2s infinite alternate}
+:is(.rx-pop,.rx-tienda) .rx-flow .md{animation:rx-saluda .3s infinite alternate}:is(.rx-pop,.rx-tienda) .rx-flow .mi{animation:none}
+:is(.rx-pop,.rx-tienda) .rx-gata .ca{animation:rx-ladeo 1s ease-in-out infinite}:is(.rx-pop,.rx-tienda) .rx-gata .bo{animation-duration:.5s}
+:is(.rx-pop,.rx-tienda) .rx-abue .cu{animation:rx-suspira 2.8s ease-in-out}:is(.rx-pop,.rx-tienda) .rx-abue .bo{animation:rx-exhala 2.8s}
+:is(.rx-pop,.rx-tienda) .rx-ninja .cu{animation:rx-aparece 1s cubic-bezier(.2,1.6,.4,1)}:is(.rx-pop,.rx-tienda) .rx-ninja .bo{animation:none}
+:is(.rx-pop,.rx-tienda) .rx-zombi .ca{animation:rx-duda 1.5s ease-in-out infinite}
+:is(.rx-pop,.rx-tienda) .rx-dragon .cu{animation:rx-tiembla .1s infinite}:is(.rx-pop,.rx-tienda) .rx-dragon .fu{animation:rx-llama .15s infinite alternate;transform-origin:50% 0}
+:is(.rx-pop,.rx-tienda) .rx-panda .cu{animation:rx-tiembla .25s infinite}:is(.rx-pop,.rx-tienda) .lag{animation:rx-lagrima .6s linear infinite}
+:is(.rx-pop,.rx-tienda) .rx-sapo .mi{animation:rx-palmaI .22s infinite alternate}:is(.rx-pop,.rx-tienda) .rx-sapo .md{animation:rx-palmaD .22s infinite alternate}
 .rx-pop.rx-quieto *{animation:none!important}
-@keyframes rx-in{from{transform:scale(0)}}@keyframes rx-p{20%{opacity:1}to{opacity:0;transform:translateY(-150px) rotate(30deg)}}
+@keyframes rx-in{from{transform:scale(0)}}@keyframes rx-p{20%{opacity:1}to{opacity:0;transform:translateY(-70px) rotate(30deg)}}
 @keyframes rx-bote{50%{transform:translateY(-4px)}}@keyframes rx-boca{to{transform:scaleY(.6)}}@keyframes rx-ojo{46%,54%{transform:none}50%{transform:scaleY(.1)}}
 @keyframes rx-mano{to{transform:translateY(-14px)}}@keyframes rx-salto{40%{transform:translateY(-22px) scale(.95,1.07)}80%{transform:scale(1.07,.93)}}
 @keyframes rx-arriba{from{transform:translateY(-45px)}to{transform:translateY(-62px)}}@keyframes rx-carca{from{transform:rotate(-6deg)}to{transform:rotate(6deg) translateY(-7px)}}
@@ -154,6 +153,9 @@ const st=document.createElement('style');st.textContent=`
 .rx-menu{position:fixed;right:8px;left:8px;bottom:calc(210px + env(safe-area-inset-bottom,0px));max-width:420px;margin-left:auto;z-index:11001;padding:10px;border-radius:20px;border:2px solid #ffc83d;background:#140f2e;color:#fff}
 .rx-menu>div{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.rx-menu>div p{grid-column:1/-1}.rx-menu>div button{padding:2px;border:0;border-radius:12px;background:#fff}.rx-menu .rx-mudo{width:100%;margin-top:8px;padding:9px;border:0;border-radius:12px;background:#ffffff1f;color:#fff}.rx-av{margin:4px 0 0;text-align:center}
 .rx-entrar{width:100%;margin:0 0 12px;padding:15px;border:2px solid #fde047;border-radius:18px;background:linear-gradient(100deg,#2563eb,#7c3aed,#db2777);color:#fff;font-weight:900;font-size:16px}
-.rx-tienda{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.rx-tienda>div{border:3px solid var(--c);border-radius:18px;padding:8px;text-align:center;background:#140f2e;color:#fff}.rx-tienda b,.rx-tienda small{display:block}.rx-tienda button{width:100%;margin-top:6px;padding:9px;border:0;border-radius:11px;background:#7c3aed;color:#fff;font-weight:800}.rx-tienda button:disabled{background:#374151}`;
+.rx-tienda{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.rx-tienda>div{border:3px solid var(--c);border-radius:18px;padding:8px;text-align:center;background:#140f2e;color:#fff;box-shadow:0 0 14px var(--c)}
+.rx-tienda svg{display:block;margin-bottom:6px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 45%,var(--c),#241a52 55%,#0d0920)}
+.rx-tienda .rx-abue .cu,.rx-tienda .rx-ninja .cu{animation-iteration-count:infinite;animation-duration:2.8s}.rx-tienda .rx-abue .bo{animation-iteration-count:infinite}
+.rx-quieto-t *{animation:none!important}.rx-tienda b,.rx-tienda small{display:block}.rx-tienda button{width:100%;margin-top:6px;padding:9px;border:0;border-radius:11px;background:#7c3aed;color:#fff;font-weight:800}.rx-tienda button:disabled{background:#374151}`;
 document.head.appendChild(st);
 })();
