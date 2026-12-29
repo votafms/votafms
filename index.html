@@ -137,7 +137,7 @@ html.perf-lo *:not(:is(.frw,.plv,.pl-card,[class*="spin"],[class*="load"]),:is(.
 /* Animación de entrada al cambiar de pantalla (solo visual) */
 (function(){var last=null,tm=null;function mark(){var v=document.body.getAttribute('data-v');if(v===last)return;var first=last===null;last=v;var b=document.body;b.classList.remove('vt');void b.offsetWidth;b.classList.add('vt');clearTimeout(tm);tm=setTimeout(function(){b.classList.remove('vt')},first?1500:1400)}
 try{new MutationObserver(mark).observe(document.body,{attributes:true,attributeFilter:['data-v']})}catch(e){}})();
-</script><script src="extras.js?v=20261222"></script>
+</script><script src="extras.js?v=20261228"></script><script src="fundas.js?v=2"></script><script src="opiniones.js?v=2"></script>
 <style id="deccss">.nxf{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left;cursor:pointer;color:var(--tx);font-family:inherit;margin:12px 0}
 .nxf b{font-size:20px}.nxf-t{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;color:var(--mu)}
 .nxf i{font-style:normal;font-weight:800;white-space:nowrap;padding:9px 14px;border-radius:12px;background:var(--ac);color:#1A1300}
@@ -2291,13 +2291,13 @@ function legTile(){const P=window.LEGP||[];if(!P.length||!S.me)return '';const b
 async function legBuyN(n){if(!S.me||S.albBusy)return;const P=window.LEGP||[];if(!P.length)return;const cost=LEG_P*n,bal=coinBal();if(bal<cost){try{achFail('Te faltan '+(cost-bal)+' monedas.')}catch(e){}return}
  const s=shopS(),al={...albOwn()},got=[];for(let k=0;k<n;k++){const c=pkPick(P,al,false)||P[Math.floor(Math.random()*P.length)],had=al[c.id]||0;al[c.id]=had+1;got.push({c,nw:had===0})}
  S.albBusy=true;const ok=await shopSave({...s,alb:al,spent:(s.spent||0)+cost},'No se pudo abrir el sobre.');S.albBusy=false;
- if(ok){try{coinCount(bal,coinBal())}catch(e){}if(n===1)albReveal(got[0].c,al[got[0].c.id]);else albReveal10(got,al)}}
+ if(ok){try{coinCount(bal,coinBal())}catch(e){}if(n===1)(window.fundaUno||albReveal)(got[0].c,al[got[0].c.id]);else (window.fundaDiez||albReveal10)(got,al)}}
 function legFixBtn(id,n){const el=document.getElementById(id),b=el&&el.querySelector('.alact .btn.s');if(!b)return;b.disabled=coinBal()<LEG_P*n;b.setAttribute('onclick',"document.getElementById('"+id+"').remove();legBuyN("+n+")");b.innerHTML=(n===1?'Abrir otro':'Abrir 10 más')+' · <i class="coin"></i>'+(LEG_P*n)}
 {const _ar=albReveal;albReveal=function(c,n){_ar(c,n);if(c&&c.lg==='lgd')legFixBtn('alov',1)};const _a10=albReveal10;albReveal10=function(g,al){_a10(g,al);if(g&&g[0]&&g[0].c.lg==='lgd')legFixBtn('al10',10)}}
 </script>
 <script src="mejoras.js?v=5"></script>
 <script src="clanes.js?v=20261224"></script>
-<script src="historia.js?v=18"></script><script src="panel.js?v=5"></script><script src="regalos.js?v=6"></script><script src="cabezones.js?v=28"></script>
+<script src="historia.js?v=18"></script><script src="panel.js?v=5"></script><script src="regalos.js?v=6"></script><script src="cabezones.js?v=29"></script><script src="skins.js?v=2"></script>
 <script>
 /* ===== World Cup: sustituciones SOLO en la Jornada 3 ===== */
 (function(){

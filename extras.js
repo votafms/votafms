@@ -263,7 +263,7 @@ async function albSellAll(){if(!S.me||S.albBusy)return;const {k,pr}=albReps();if
 function albSellBar(){const {k,pr}=albReps();return k?`<button class="alsell" style="width:100%;margin:0 0 10px;padding:13px;font-size:14px" onclick="albSellAll()">Vender todas las repetidas (${k}) · <i class="coin"></i>${pr}</button>`:''}
 async function albBuy(){if(!S.me||S.albBusy)return;const bal=coinBal();if(bal<ALB_P){try{achFail('Te faltan '+(ALB_P-bal)+' monedas.')}catch(e){}return}
  const s=shopS(),al={...albOwn()},c=albPick(al),had=al[c.id]||0;al[c.id]=had+1;S.albBusy=true;
- const ok=await shopSave({...s,alb:al,spent:(s.spent||0)+ALB_P},'No se pudo abrir el sobre.');S.albBusy=false;if(ok){coinCount(bal,coinBal());albReveal(c,had+1)}}
+ const ok=await shopSave({...s,alb:al,spent:(s.spent||0)+ALB_P},'No se pudo abrir el sobre.');S.albBusy=false;if(ok){coinCount(bal,coinBal());(window.fundaUno||albReveal)(c,had+1)}}
 function albReveal(c,n){const rich=!(window.VCFG&&window.VCFG.noAnim),old=document.getElementById('alov');if(old)old.remove();const el=document.createElement('div');el.id='alov';el.className='alov '+(rich?'rich':'simple')+' t-'+c.r;
  const k=c.r==='leg'?30:c.r==='epi'?22:14,bal=coinBal();
  el.onclick=e=>{if(e.target===el)el.remove()};setTimeout(()=>el.classList.add('ready'),2900);el.innerHTML=`<button class="alxc" onclick="document.getElementById('alov').remove()" aria-label="Cerrar">✕</button><div class="alst">${rich?`<div class="alpk"><span>?</span></div><div class="alfl"></div><div class="alburst">${Array.from({length:k},(_,i)=>{const a=i/k*Math.PI*2,r=110+(i%4)*40;return `<i style="--x:${Math.round(Math.cos(a)*r)}px;--y:${Math.round(Math.sin(a)*r)}px;animation-delay:${1.25+(i%5)*.03}s"></i>`}).join('')}</div>${c.r==='leg'||c.r==='epi'?'<div class="alray"></div>':''}`:''}<div class="alrev">${albCard(c,n,{big:1})}<div class="altag">${n>1?'Repetida · ya tienes '+n:'¡Nueva en tu álbum!'}</div>${n>1?`<button class="btn s alsv" onclick="albSell('${c.id}',1)">Vender ${n>2?'repetidas ('+(n-1)+')':'repetida'} · <i class="coin"></i>${penAmt(ALB_SELL[c.r])*(n-1)}</button>`:''}</div><div class="alact"><button class="btn" onclick="document.getElementById('alov').remove()">Aceptar</button><button class="btn s" ${bal>=ALB_P?'':'disabled'} onclick="document.getElementById('alov').remove();albBuy()">Abrir otro · <i class="coin"></i>${ALB_P}</button></div></div>`;
@@ -273,7 +273,7 @@ async function albBuyN(n){if(!S.me||S.albBusy)return;const cost=ALB_P*n,bal=coin
  const s=shopS(),al={...albOwn()},got=[];
  for(let k=0;k<n;k++){const c=albPick(al),had=al[c.id]||0;al[c.id]=had+1;got.push({c,nw:had===0})}
  S.albBusy=true;const ok=await shopSave({...s,alb:al,spent:(s.spent||0)+cost},'No se pudo abrir los sobres.');S.albBusy=false;
- if(ok){try{coinCount(bal,coinBal())}catch(e){}albReveal10(got,al)}}
+ if(ok){try{coinCount(bal,coinBal())}catch(e){}(window.fundaDiez||albReveal10)(got,al)}}
 function albReveal10(got,al){const old=document.getElementById('alov');if(old)old.remove();const o10=document.getElementById('al10');if(o10)o10.remove();
  const ord={leg:0,epi:1,rar:2,com:3},list=got.map((g,i)=>({...g,i})).sort((a,b)=>ord[a.c.r]-ord[b.c.r]||a.i-b.i),nw=got.filter(g=>g.nw).length,bal=coinBal(),best=list[0].c.r;
  const el=document.createElement('div');el.id='al10';el.className='al10';el.onclick=e=>{if(e.target===el)el.remove()};

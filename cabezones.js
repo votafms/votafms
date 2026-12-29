@@ -92,7 +92,8 @@ function svg(t){const sk=SKIN[t.s]||SKIN[0],hc=HC[t.hc]||HC[0],rp=ROPA[t.c]||ROP
  ${cejas}<g fill="#1c1411"><ellipse cx="76" cy="91" rx="8" ry="10"/><ellipse cx="124" cy="91" rx="8" ry="10"/></g><g fill="#fff"><circle cx="79" cy="87" r="3.2"/><circle cx="127" cy="87" r="3.2"/></g>
  ${ln('M99 98Q94 112 103 112','#0004',3.5)}${F?'':barba+boca}${fem}<g fill="${hc}" ${K}>${pelo}</g>${aros}${gafas}${extra}</svg>`}
 function muneco(c,on,i,f){const l=L.find(x=>x.i===c.lg)||{c:'#e53935',c2:'#b71c1c'};
- return `<div data-k="${c.k}" class="cbz${on?'':' off'}" style="--c1:${l.c};--c2:${l.c2};--d:${-(i%9)*.31}s"><div class="cbz-fig">${svg(f||rasgos(c.k))}</div>${on?'':'<span class="cbz-q">?</span>'}<div class="cbz-base"><b>${esc(c.n)}</b></div></div>`}
+ return `<div data-k="${c.k}" class="cbz${on?'':' off'}" style="--c1:${l.c};--c2:${l.c2};--d:${-(i%9)*.31}s"><div class="cbz-fig">${f?svg(f):vestir(c.k,svg(rasgos(c.k)))}</div>${on?'':'<span class="cbz-q">?</span>'}<div class="cbz-base"><b>${esc(c.n)}</b></div></div>`}
+function vestir(k,x,caja){return window.skVestir?skVestir(k,x,caja!==false):x}
 function grid(){const v=votados(),k=key(q);const l=lista().filter(c=>(!k||c.k.includes(k))&&(filtro==='all'||(filtro==='si')===v.has(c.k)));
  return l.map((c,i)=>muneco(c,v.has(c.k),i)).join('')||'<p class="mu">No hay cabezones con ese filtro.</p>'}
 function cabezonesV(){
@@ -228,7 +229,7 @@ async function usar(i,k){const c=lista().find(x=>x.k===k);if(!c)return false;con
 /* foto de perfil: la cabeza del cabezón; guarda la foto anterior para poder volver */
 let FK='',FS='',F0='';
 const firma=u=>u?u.length+u.slice(-40):'';
-const cabeza=k=>svg(rasgos(k)).replace('viewBox="0 0 200 290"','viewBox="8 0 184 184"');
+const cabeza=k=>vestir(k,svg(rasgos(k)),false).replace('viewBox="0 0 200 290"','viewBox="8 0 184 184"');
 function fotoDe(k){const c=lista().find(x=>x.k===k),l=L.find(x=>x.i===c.lg)||{};
  let t=cabeza(k).replace(/<svg([^>]*)>/,(m,a)=>'<svg'+a.replace(/\s(width|height)="[^"]*"/g,'')+(a.includes('xmlns=')?'':' xmlns="http://www.w3.org/2000/svg"')+' width="256" height="256">');
  return new Promise((ok,mal)=>{const im=new Image();im.onload=()=>{const v=document.createElement('canvas');v.width=v.height=256;const g=v.getContext('2d'),d=g.createLinearGradient(0,0,256,256);d.addColorStop(0,ROPA[rasgos(k).c]||'#1d4ed8');d.addColorStop(1,l.c||'#6d28d9');g.fillStyle=d;g.fillRect(0,0,256,256);g.drawImage(im,0,0,256,256);ok(v.toDataURL('image/jpeg',.88))};im.onerror=mal;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(t)})}
@@ -289,7 +290,7 @@ function emblema(i,t){if(i<0)i=0;const c=RANGOS[i][1],id='mzg'+i+'_'+t;
  const gemas=Array.from({length:Math.min(3,Math.floor(i/3)+1)},(_,g,a)=>0).map((_,g,a)=>`<path d="M${50+(g-(a.length-1)/2)*16} 90l6 7-6 8-6-8z" fill="#fff" stroke="${c}" stroke-width="2"/>`).join('');
  const forma=i<3?'M50 6a43 43 0 1 1-.1 0z':i<6?'M50 4l40 22v46L50 96 10 72V26z':'M50 2l40 14v36c0 24-18 38-40 46-22-8-40-22-40-46V16z';
  return `<svg width="${t}" height="${t}" viewBox="-20 -4 140 114" style="filter:drop-shadow(0 0 ${i>=4?7:3}px ${c})"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="${c}"/><stop offset="1" stop-color="#17132b"/></linearGradient></defs>${alas}<path d="${forma}" fill="url(#${id})" stroke="${c}" stroke-width="5"/><path d="${forma}" fill="none" stroke="#fff9" stroke-width="2" transform="translate(7 7) scale(.86)"/><g fill="#fff">${ICO[i]}</g>${gemas}</svg>`}
-function vista(i,c){mzvCss();const n=esc(c.n),yo=esc((S.me&&S.me.u)||'Tú'),av=`<span class="v-av">${cabeza(c.k)}</span>`,fig=`<span class="v-fig">${svg(rasgos(c.k))}</span>`;
+function vista(i,c){mzvCss();const n=esc(c.n),yo=esc((S.me&&S.me.u)||'Tú'),av=`<span class="v-av">${cabeza(c.k)}</span>`,fig=`<span class="v-fig">${vestir(c.k,svg(rasgos(c.k)),false)}</span>`;
  const tabla=(t,f)=>`<div class="v-tab"><b>${t}</b>${f.map(x=>`<p><span>${x[0]}</span><span>${x[1]}</span></p>`).join('')}</div>`;
  return `<div class="mzv v${i}">`+[`<div class="v-bub">¡Menuda barra! 🔥</div><div class="v-row">${av}<small>${yo}</small></div>`,
  `${av}<div class="v-rx"><i>🔥</i><i>😮</i><i>👑</i></div>`,`${av}<small>${yo}</small>`,
@@ -369,6 +370,9 @@ window.mzBusca=(from,t)=>{busca[clave(from)]=t;filtrar(from)};
 if(typeof voteList==='function'){const o=voteList;voteList=function(list,from){const h=o.apply(this,arguments);if(!list||!list.length)return h;setTimeout(()=>filtrar(from),0);
  return `<div id="mzv-${from}"><input class="alq" placeholder="Buscar MC en los votos…" value="${esc(busca[clave(from)]||'')}" oninput="mzBusca('${from}',this.value)"><div class="mz-cnt mu" style="font-size:12px;margin:6px 0"></div>${h}</div>`}}
 VIEW.cabezones=cabezonesV;
+window.skMios=()=>{cargar();const v=votados();return lista().filter(c=>v.has(c.k))};
+window.skDibujo=k=>svg(rasgos(k));window.skCara=k=>svg(rasgos(k)).replace('viewBox="0 0 200 290"','viewBox="8 0 184 184"');
+window.skNombre=k=>(lista().find(c=>c.k===k)||{}).n;
 const _n=navH;navH=function(){let h=_n();if(S.v==='cabezones')h=h.replace(/ class="on"/g,' class=""').replace(/ aria-current="page"/g,'');const b=`<button class="cbz-nav ${S.v==='cabezones'?'on':''}" onclick="go('cabezones')" aria-label="Cabezones"><span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="7"/><path d="M9 22v-4a3 3 0 0 1 6 0v4M9.5 8h.01M14.5 8h.01M9.5 11.5q2.500 2 5 0"/></svg></span><span class="nl">Cabezones</span></button>`;
  const i=h.indexOf('aria-label="Álbum"'),j=i<0?-1:h.indexOf('</button>',i);return j<0?h+b:h.slice(0,j+9)+b+h.slice(j+9)};
 const st=document.createElement('style');st.textContent=`
