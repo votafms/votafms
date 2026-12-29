@@ -1,12 +1,13 @@
 /* ===== Guía de novedades con el Dios del Freestyle ===== */
 (function(){
-const KEY='vf_guia_1';
+const KEY='vf_guia_2';
 /* [título, ir a, qué señalar (texto de un botón), explicación...] */
 const P=[
 ['Opiniones de batalla','perfil',null,'Ahora puedes comentar las batallas. Al guardar un voto se abren las opiniones de esa batalla.','En una batalla que ya votaste, baja hasta el final y toca «Ver opiniones». Escribe la tuya, dale 👍 o 👎 a las demás y reporta las que no respeten.'],
 ['Fundas y efectos de sobres','album',/sobre|abrir/i,'Los sobres del álbum ahora vienen con funda y efectos nuevos.','Abre un sobre como siempre y mira cómo se rompe la funda antes de enseñarte tu carta.'],
 ['Cajas y skins de Cabezones','vestidor',/caja/i,'Este es el vestidor. Aquí cambias la cabeza, la cara, el cuello, la ropa y la espalda de tu Cabezón.','Elige una pestaña, mira cómo te queda cada cosa y consíguela con tus monedas. En «Caja» tienes las cajas.'],
-['Cartas especiales','especiales',/mercado/i,'Aquí están los 50 personajes de VotaFMS. En «Mercado» salen 10 cada día.','Toca «Comprar» en la que quieras. La verás en «Mi colección». Vuelve mañana: salen otras.']];
+['Cartas especiales','especiales',/mercado/i,'Aquí están los 50 personajes de VotaFMS. En «Mercado» salen 10 cada día.','Toca «Comprar» en la que quieras. La verás en «Mi colección». Vuelve mañana: salen otras.'],
+['Cuidar a tu Cabezón','cuidar',/comer/i,'Elige uno de tus Cabezones para cuidarlo. Puedes cambiarlo cuando quieras y cada uno guarda su nivel.','Dale de comer, entrénalo, juega, báñalo o ponlo a dormir. Cada acción le da experiencia y luego descansa un rato. Si no entras, no pierde nada.']];
 const css=document.createElement('style');css.textContent=`.gu{position:fixed;inset:0;z-index:12000;display:flex;align-items:flex-end;justify-content:center;background:#0004}
 .gu-b{width:min(100%,520px);margin:8px;padding:12px;display:flex;gap:10px;background:#140f2e;color:#fff;border:2px solid #ffc83d;border-radius:20px;box-shadow:0 0 24px #ffc83d66}
 .gu-p{width:100px;flex:none;align-self:flex-end;animation:gu-f 2.2s ease-in-out infinite}.gu-t{flex:1;min-width:0}.gu-t p{min-height:88px;margin:6px 0 10px;font-size:14px;line-height:1.45}
@@ -29,7 +30,7 @@ function di(titulo,texto,boton,sigue){clearInterval(t);ov.innerHTML=`<div class=
 function apartado(n){const a=P[n];if(!a)return fin();luz();
  di(`Novedad ${n+1} de ${P.length}: ${a[0]}`,'Tenemos un apartado nuevo: '+a[0]+'. Toca el botón y te llevo.','Llévame',()=>{go(a[1]);setTimeout(()=>paso(n,3),600)})}
 function paso(n,k){const a=P[n];senala(a[2]);di(a[0],a[k],'OK',()=>a[k+1]?paso(n,k+1):apartado(n+1))}
-function fin(){luz();di('¡Listo!','Ya conoces las 4 novedades. ¡A votar!','Terminar',()=>{ov.remove();ov=null;try{localStorage.setItem(KEY,'1')}catch(e){}go('home')})}
+function fin(){luz();di('¡Listo!','Ya conoces las 5 novedades. ¡A votar!','Terminar',()=>{ov.remove();ov=null;try{localStorage.setItem(KEY,'1')}catch(e){}go('home')})}
 window.guiaAbrir=()=>{if(ov)return;ov=document.createElement('div');ov.className='gu';document.body.appendChild(ov);apartado(0)};
 const h=VIEW.home;if(h)VIEW.home=function(){const x=h.apply(this,arguments);return S.me?x+'<button class="es-big" onclick="guiaAbrir()">👑 ¿Qué hay de nuevo?</button>':x};
 const w=setInterval(()=>{let visto;try{visto=localStorage.getItem(KEY)}catch(e){visto=1}if(visto)return clearInterval(w);if(typeof S!=='undefined'&&S.me&&S.v==='home'){clearInterval(w);guiaAbrir()}},2000);
