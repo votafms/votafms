@@ -1,18 +1,22 @@
 /* ===== Guía de novedades con el Dios del Freestyle ===== */
 (function(){
-/* cada paso: [texto, qué botón hay que tocar (selector)] */
+/* cada paso: [texto, botón que hay que tocar (selector), cuesta monedas]. Sin selector es solo explicación.
+   Si cambias un apartado y quieres que todos lo vuelvan a ver, cambia su id (es2 -> es3). */
 const P=[
 {id:'op',t:'Opiniones de batalla',v:'perfil',k:[['Elige cualquiera de las batallas que ya votaste.','.vrow'],['Baja y toca «Ver opiniones de la batalla».','.op-big'],['Escribe tu opinión y publícala.','.op-ov [data-a=pub]']]},
-{id:'fu',t:'Fundas y efectos de sobres',v:'album',k:[['Compra un sobre (cuesta monedas) y mira la funda nueva.','.alby:not(.no)']]},
-{id:'sk',t:'Cajas y skins de Cabezones',v:'vestidor',k:[['Este es el vestidor. Toca la pestaña «Caja».','.vs-tab[onclick*=caja]']]},
-{id:'es',t:'Cartas especiales',v:'especiales',k:[['Este es el mercado, con 10 cartas al día. Toca «Comprar» en la que te guste.','.es-buy:not([disabled])']]},
-{id:'cu',t:'Cuidar a tu Cabezón',v:'cuidar',k:[['Elige el Cabezón que quieres cuidar. Si ya lo tienes, tócalo.','.cu-fila button'],['Ahora haz una acción con él. Cuestan monedas y cada nivel nuevo te paga 200.','.cu-acc button:not([disabled])']]},
-{id:'rx',t:'Reacciones para duelos',v:'tienda',k:[['Ahora puedes reaccionar en los duelos. Toca «Reacciones para duelos».','.rx-entrar'],['Toca «Probar» para ver y oír una. Cómprala y úsala con la carita en un duelo.','.rx-probar']]},
-{id:'ro',t:'Ropa mientras cuidas',v:'cuidar',k:[['Ya puedes cambiarle la ropa a tu Cabezón mientras lo cuidas. Toca «Cambiar ropa».','.cu-ropa']]}];
+{id:'fu',t:'Fundas y efectos de sobres',v:'album',k:[['Compra un sobre (cuesta monedas) y mira la funda nueva.','.alby:not(.no)',1]]},
+{id:'sk2',t:'Cajas y skins de Cabezones',v:'vestidor',k:[['Este es el vestidor. Toca la pestaña «Caja».','.vs-tab[onclick*=caja]'],['Las cajas traen skins para tus Cabezones. Lo que consigas te lo pones desde las pestañas de arriba: cabeza, cara, cuello, ropa y espalda.']]},
+{id:'tr',t:'Trajes y peinados',v:'vestidor',k:[['Toca «Icónico» para ver el traje propio del MC.','.vs-tab[onclick*=traje]'],['Ahora toca «Pelo» para ver los peinados.','.vs-tab[onclick*=pelo]']]},
+{id:'es2',t:'Cartas especiales',v:'especiales',k:[['Este es el mercado, con 10 cartas al día. Toca una carta para abrirla.','.es-m'],['Aquí la compras con «Comprar». Si ahora no quieres gastar, márcala como favorita.','.es-ov [data-a=buy],.es-ov [data-a=fav]'],['En «Mi colección» ves las que tienes, las que te faltan y tus favoritas. Si tienes la ficha abierta, ciérrala.']]},
+{id:'cu2',t:'Cuidar a tu Cabezón',v:'cuidar',k:[['Elige el Cabezón que quieres cuidar. Si ya lo tienes, tócalo.','.cu-fila button'],['Tiene tres barras: energía, comida y limpieza. Mira lo que te pide: comer, descansar o bañarse.'],['Cada día tiene un antojo que da el doble de XP. Dormir es gratis y dura 2 horas; las demás acciones cuestan monedas.'],['Haz una acción con él. Cada nivel nuevo te paga 200 monedas.','.cu-acc button:not([disabled])']]},
+{id:'ro',t:'Ropa mientras cuidas',v:'cuidar',k:[['Puedes cambiarle la ropa mientras lo cuidas. Toca «Cambiar ropa».','.cu-ropa']]},
+{id:'rx2',t:'Reacciones para duelos',v:'tienda',k:[['Ahora puedes reaccionar en los duelos. Toca «Reacciones para duelos».','.rx-entrar'],['Toca «Probar» para ver y oír una.','.rx-probar'],['Las que compres se usan dentro del duelo: toca el botón 🎭 junto al chat y elige una. Desde ese menú también puedes silenciar al rival.']]},
+{id:'ci',t:'El Circo del Freestyle',v:'comunidad',si:()=>window.ciActivo&&ciActivo(),k:[['Hay un evento. Toca la pestaña «Evento».','[onclick="ciTab()"]'],['Es una ruleta de premios del circo. Cada giro cuesta 300 monedas, los premios van a tu baúl y dura 10 días.']]},
+{id:'cl',t:'Clanes',v:'clanes',k:[['Aquí creas un clan o te unes a uno. El clan sube de nivel con vuestros votos y compite en guerras.'],['Ojo: para que un voto cuente para el clan, tienes que pasar 6 minutos en la votación.']]}];
 /* lo ya visto se guarda en tu cuenta: solo sale lo que falta */
 function vistas(){let v=[...(shopS().guia||[])];try{if(localStorage.getItem('vf_guia_2'))v.push('op','fu','sk','es','cu');else if(localStorage.getItem('vf_guia_1'))v.push('op','fu','sk','es');v.push(...JSON.parse(localStorage.getItem('vf_vistas')||'[]'))}catch(e){}return [...new Set(v)]}
 function marca(id){const v=[...new Set([...vistas(),id])];try{localStorage.setItem('vf_vistas',JSON.stringify(v))}catch(e){}shopSave({...shopS(),guia:v},'No se pudo guardar la guía.')}
-const css=document.createElement('style');css.textContent=`.gu{position:fixed;inset:0;z-index:12000;display:flex;align-items:flex-end;justify-content:center;background:#0004}
+const css=document.createElement('style');css.textContent=`.gu{position:fixed;inset:0;z-index:100006;display:flex;align-items:flex-end;justify-content:center;background:#0004}
 .gu{pointer-events:none}.gu.gu-arriba{align-items:flex-start;background:none}.gu-b{pointer-events:auto;width:min(100%,520px);margin:8px;padding:12px;display:flex;gap:10px;background:#140f2e;color:#fff;border:2px solid #ffc83d;border-radius:20px;box-shadow:0 0 24px #ffc83d66}
 .gu-p{width:100px;flex:none;align-self:flex-end;animation:gu-f 2.2s ease-in-out infinite}.gu-t{flex:1;min-width:0}.gu-t p{min-height:88px;margin:6px 0 10px;font-size:14px;line-height:1.45}
 .gu-t button{width:100%;padding:11px;border:0;border-radius:12px;background:linear-gradient(120deg,#f59e0b,#db2777);color:#fff;font-weight:800}.gu-t button:disabled{background:#374151}
@@ -25,11 +29,11 @@ const yo=`<svg class="gu-p" viewBox="0 0 100 140" aria-label="El Dios del Freest
 <path d="M22 52Q22 40 30 30L30 22H70Q70 32 72 34Q78 34 80 26Q92 50 76 68Q64 82 45 80Q22 76 22 52Z" fill="#fde047" ${S_}/>
 <path d="M31 28L27 4L40 14L50 0L60 14L73 4L69 28Z" fill="#fbbf24" ${S_}/><circle cx="50" cy="20" r="4" fill="#ef4444"/>
 <path d="M30 45Q46 46 46 58Q31 58 30 45ZM70 45Q54 46 54 58Q69 58 70 45Z" fill="none" ${S_}/><path class="gu-m" d="M40 64H60Q50 78 40 64Z" fill="#7f1d1d" ${S_}/></svg>`;
-let sigueOk=null,ov=null,t=null,sel=null,cola=[],seguir=null;
+let sigueOk=null,ov=null,t=null,sel=null,cola=[],seguir=null,repaso=false;
 const luz=()=>document.querySelectorAll('.gu-luz').forEach(e=>e.classList.remove('gu-luz'));
 /* si hay otra ventana abierta (recompensa diaria, avisos…), la guía se aparta hasta que la cierres */
-function otra(){for(const y of [.5,.3]){let e=document.elementFromPoint(innerWidth/2,innerHeight*y);
- for(;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){if(e===ov)break;const s=getComputedStyle(e);if(s.position!=='fixed')continue;const r=e.getBoundingClientRect();
+function otra(){for(const y of [.5,.3]){let e=document.elementsFromPoint(innerWidth/2,innerHeight*y).find(n=>!ov.contains(n));
+ for(;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){const s=getComputedStyle(e);if(s.position!=='fixed')continue;const r=e.getBoundingClientRect();
   if(r.width>=innerWidth*.8&&r.height>=innerHeight*.8&&!(sel&&e.querySelector(sel)))return e}}return null}
 /* además, el cuadro de la guía nunca tapa el botón señalado; si aun así no se puede tocar, deja seguir */
 let mal=0,fuera=0;
@@ -46,15 +50,16 @@ document.addEventListener('click',e=>{if(!ov||e.target.closest('.gu-b,.alov,.fnd
 function di(titulo,texto,boton,sigue){clearInterval(t);ov.innerHTML=`<div class="gu-b gu-habla">${yo}<div class="gu-t"><b>${titulo}</b><p></p><button disabled>Lee primero…</button></div></div>`;
  const c=ov.firstChild,p=c.querySelector('p'),b=c.querySelector('button');let i=0;
  t=setInterval(()=>{p.textContent=texto.slice(0,++i);if(i>=texto.length){clearInterval(t);c.classList.remove('gu-habla');setTimeout(()=>{if(!boton)return b.remove();b.disabled=false;b.textContent=boton},boton?1500:0)}},28);b.onclick=sigue}
-function apartado(){const a=cola.shift();if(!a)return fin();sel=null;luz();ov.classList.remove('gu-arriba');
+function apartado(){const a=cola.shift();if(!a)return fin();document.querySelectorAll('.es-ov').forEach(x=>x.remove());sel=null;luz();ov.classList.remove('gu-arriba');
  di('Novedad: '+a.t,'Tenemos un apartado nuevo. Toca el botón y te llevo.','Llévame',()=>{document.querySelectorAll('.op-ov').forEach(x=>x.remove());go(a.v);paso(a,0)})}
 function paso(a,n){const k=a.k[n];if(!k){marca(a.id);return apartado()}
- ov.classList.add('gu-arriba');sel=k[1];sigueOk=()=>{marca(a.id);apartado()};seguir=()=>paso(a,n+1);di(a.t,k[0],null);let v=0;
+ if(!k[1]||(repaso&&k[2])){sel=null;luz();ov.classList.remove('gu-arriba');return di(a.t,k[0],'Entendido',()=>paso(a,n+1))}
+ ov.classList.add('gu-arriba');sel=k[1];sigueOk=apartado; /* lo que no se pudo hacer queda pendiente */seguir=()=>paso(a,n+1);di(a.t,k[0],null);let v=0;
  const busca=setInterval(()=>{if(!ov||sel!==k[1])return clearInterval(busca);const e=document.querySelector(sel);
   if(e){clearInterval(busca);e.classList.add('gu-luz');e.scrollIntoView({block:'center'})}
-  else if(++v>8){clearInterval(busca);sel=null;di(a.t,'Ahora mismo no puedes hacer esto (puede que te falten monedas, votos o que ya lo tengas). Lo pruebas luego.','Seguir',()=>{marca(a.id);apartado()})}},400)}
-function fin(){sel=null;luz();ov.classList.remove('gu-arriba');di('¡Listo!','Ya estás al día. ¡A votar!','Terminar',()=>{ov.remove();ov=null;go('home')})}
-window.guiaAbrir=todo=>{if(ov||!S.me)return;cola=P.filter(a=>todo||!vistas().includes(a.id));if(!cola.length)return;ov=document.createElement('div');ov.className='gu';document.body.appendChild(ov);apartado()};
+  else if(++v>8){clearInterval(busca);sel=null;di(a.t,'Ahora mismo no puedes hacer esto (puede que te falten monedas, votos o que ya lo tengas). Te lo enseñaré otro día.','Seguir',apartado)}},400)}
+function fin(){sel=null;luz();ov.classList.remove('gu-arriba');di('¡Listo!','Eso es todo por ahora. ¡A votar!','Terminar',()=>{ov.remove();ov=null;go('home')})}
+window.guiaAbrir=todo=>{if(ov||!S.me)return;repaso=!!todo;cola=P.filter(a=>(!a.si||a.si())&&(todo||!vistas().includes(a.id)));if(!cola.length)return;ov=document.createElement('div');ov.className='gu';document.body.appendChild(ov);apartado()};
 const h=VIEW.home;if(h)VIEW.home=function(){const x=h.apply(this,arguments);return S.me?x+'<button class="es-big" onclick="guiaAbrir(1)">👑 ¿Qué hay de nuevo?</button>':x};
 const w=setInterval(()=>{if(typeof S!=='undefined'&&S.me&&S.v==='home'){clearInterval(w);guiaAbrir()}},2000);
 })();

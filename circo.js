@@ -63,6 +63,7 @@ window.ciGirar=async()=>{const st=estado();if(ocupado||!activo()||st.usados>=GIR
   o.children[1].animate([{transform:'scale(0) rotate(-360deg)'},{transform:'scale(2.4)'}],{duration:900,easing:'ease-out'});
   if(gana)for(let k=0;k<50;k++){const e=document.createElement('i');e.style.cssText=`position:fixed;top:-14px;left:${Math.random()*100}%;width:8px;height:13px;background:${['#e11d48','#ffd60a','#22d3ee','#c084fc'][k%4]}`;o.append(e);e.animate([{transform:'none'},{transform:`translateY(105vh) rotate(${Math.random()*900}deg)`}],{duration:1500+Math.random()*1500,fill:'forwards'})}
   o.querySelector('button').onclick=()=>{o.remove();ocupado=false;R()}}};
+window.ciActivo=()=>activo();
 window.ciTab=()=>{S.commTab='circo';go('comunidad');R()};
 const comu=VIEW.comunidad;
 VIEW.comunidad=function(){if(!activo()){if(S.commTab==='circo')S.commTab='tablas';return comu.apply(this,arguments)}

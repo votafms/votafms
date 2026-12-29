@@ -52,7 +52,6 @@ const v=VIEW.home;VIEW.home=function(){const h=v.apply(this,arguments);if(!S.me)
     sig.forEach(e=>{const l=L.find(x=>x.i===e.i),d=document.createElement('div');d.className='cdw';d.setAttribute('onclick',`openLg('${e.i}')`);
      d.innerHTML=`<div class="row" style="gap:10px;align-items:center">${l?logo(l,40):''}<div style="min-width:0"><div class="mu" style="font-size:12px">Después</div><b>${esc(e.n)}</b></div></div><div class="cdn">${cdText(cu(e))}</div><div class="mu" style="font-size:12px">${esc(e.d||'')}${e.s?' · '+esc(e.s):''}</div>`;c.appendChild(d)});
     const p=document.createElement('p');p.className='in-des';p.textContent=`Desliza: ${sig.length+1} próximas jornadas`;c.after(p)}}
-  r.querySelectorAll('[onclick^="guiaAbrir"]').forEach(x=>x.remove());
   return t.innerHTML}catch(e){console.error('inicio',e);return h}};
 const s=document.createElement('style');s.textContent=`
 .in-cds{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.in-cds>.cdw{flex:0 0 100%;box-sizing:border-box;margin:0;scroll-snap-align:start}
