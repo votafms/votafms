@@ -1,13 +1,13 @@
 /* ===== VotaFMS · Modo Historia "El Último Cypher" (abierto para todos · funciona sin internet) =====
-   Se carga después de arena.js. Usa: S, R, go, navH, VIEW, isAdmin, albCard, shopS, shopSave y window.ARX (de arena.js).
+   Usa: S, R, go, navH, VIEW, isAdmin, albCard, shopS, shopSave.
    Prefijo hq (antes hx): hx ya lo usa el apartado de salas en grupo de index.html (hxOpen) y varios estilos.
    El progreso se guarda en el teléfono (localStorage). Solo se escribe en la nube al reclamar monedas. */
 (function(){
 const isA=()=>true; /* Modo Historia abierto para todos los usuarios */
 const BASE_={com:60,rar:70,epi:80,leg:90};
 const fbk=()=>{const al=()=>{try{return window.ALB||ALB||[]}catch(e){return[]}};
- return {own:()=>{let o={};try{o=albOwn()||{}}catch(e){}return al().filter(c=>o[c.id]>0)},byId:id=>al().find(c=>c.id===id),st:c=>({m:BASE_[c.r]||90,a:''}),nm:c=>String(c.n||''),BG:{sfx:{round(){}},say(){}}}};
-const AX=()=>{const a=window.ARX;return a&&a.own&&a.byId&&a.st&&a.BG?a:fbk()};
+ return {own:()=>{let o={};try{o=albOwn()||{}}catch(e){}return al().filter(c=>o[c.id]>0)},byId:id=>al().find(c=>c.id===id),st:c=>window.medSt?window.medSt(c):{m:+c.md||BASE_[c.r]||90,a:c.at||''},nm:c=>String(c.n||''),BG:{sfx:{round(){}},say(){}}}};
+const AX=fbk;
 const COIN='<svg class="hqcoin" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#7c2d12"/><circle cx="16" cy="16" r="13" fill="#ea580c"/><circle cx="16" cy="16" r="10.6" fill="none" stroke="#fdba74" stroke-width="1.2" stroke-dasharray="2 1.6"/><path d="M16 7.3l2.6 5.4 5.9.8-4.3 4.1 1.1 5.8L16 20.6l-5.3 2.8 1.1-5.8-4.3-4.1 5.9-.8z" fill="#fed7aa" stroke="#9a3412" stroke-width="1" stroke-linejoin="round"/><path d="M7 11a10 10 0 0 1 8-6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>(S.me&&S.me.uid)||'anon';
@@ -1111,7 +1111,7 @@ const confetti=()=>Array.from({length:34},(_,i)=>`<i class="cf" style="left:${(i
 /* ---------- pantallas ---------- */
 function vPick(){const l=legs();
  return `<div class="hqw"><button class="hqlk" style="margin:0 0 6px;text-align:left" onclick="hqSlots()">← Partidas</button><div class="hqh"><h2>📖 Modo Historia</h2><p>Elige a tu protagonista. <b>Tiene que ser una carta legendaria</b>: su nombre aparecerá en toda la historia. En la historia empieza con media ${BASEM} y la subes jugando.</p><small class="hqpv">📱 Tu avance se guarda en este dispositivo</small></div>`
- +(l.length?`<div class="hqg">${l.map(c=>`<div class="hqpc" onclick="hqPickCard('${c.id}')">${albCard(c,1,{})}<div class="hqpn">Elegir</div></div>`).join('')}</div>`:`<div class="hqh"><b>Aún no tienes ninguna carta legendaria.</b><p>Consigue una en los sobres o la tienda para desbloquear el modo historia.</p><small class="hqpv">Cartas detectadas: ${(()=>{try{return (AX().own()||[]).length}catch(e){return 'error: '+esc(e.message)}})()} · ARX: ${window.ARX?'sí':'no'}</small></div>`)+'</div>'}
+ +(l.length?`<div class="hqg">${l.map(c=>`<div class="hqpc" onclick="hqPickCard('${c.id}')">${albCard(c,1,{})}<div class="hqpn">Elegir</div></div>`).join('')}</div>`:`<div class="hqh"><b>Aún no tienes ninguna carta legendaria.</b><p>Consigue una en los sobres o la tienda para desbloquear el modo historia.</p><small class="hqpv">Cartas detectadas: ${(()=>{try{return (AX().own()||[]).length}catch(e){return 'error: '+esc(e.message)}})()}</small></div>`)+'</div>'}
 function vPro(){const h=HS();return `<div class="hqw"><div class="hqs hqpr" style="--c1:#1e1b4b;--c2:#020617">${sc('calle')}<div class="hqpt">PRÓLOGO · ${h.pi+1}/${PRO.length}</div><p class="hqpro">${T(PRO[h.pi])}</p><button class="hqbtn" onclick="hqPro()">${h.pi+1<PRO.length?'Continuar ▶':'Comenzar la historia ▶'}</button></div></div>`}
 function vHome(){const rxh=HS().rxHome;HS().rxHome=null;const D=lo(),c=card(),nx=nextId(),tot=ALL.length,al=allies(),ts=stars(),nm=MS[D.sm],al2=al.filter(a=>a[0]!=='chispa').length*2;
   const dfx=DX(),nTit=Object.keys(D.ch).length,bagN=D.items.length+al.length+nTit;

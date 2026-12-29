@@ -128,6 +128,9 @@ const vt=VIEW.tienda;VIEW.tienda=function(){const t=document.createElement('temp
  t.content.querySelectorAll('.od-g .od-c').forEach(c=>{const n=c.querySelector('b'),i=c.querySelector('i'),m=n&&MINI.find(x=>n.textContent.startsWith(x[0]));if(!m||!i)return;
   c.classList.add('tc');i.outerHTML=`<span class="m-v">${m[1]()}</span>`;});
  const g=t.content.querySelector('.od-g');if(g)g.insertAdjacentHTML('afterbegin',card);return g?t.innerHTML:card+t.innerHTML};
+/* ---- baúl: apartado propio ---- */
+const vb=VIEW.baul;if(vb)VIEW.baul=function(){const h=vb.apply(this,arguments),l=L.filter(c=>mias()[c[0]]);if(!l.length)return h;
+ return h+`<h3>😄 Reacciones · ${l.length}</h3><div class="rx-tienda">${l.map(c=>`<div style="--c:${PR[c[2]][1]}"><span class="rx-globo">${dibujo(c)}</span><b>${c[1]}</b><small>${PR[c[2]][0]}</small><button class="rx-probar" onclick="rxProbar('${c[0]}')">▶ Probar</button></div>`).join('')}</div>`};
 /* ---- administrador ---- */
 window.rxAdmin=async id=>{if(!(typeof isAdmin==='function'&&isAdmin()))return;const n=off.includes(id)?off.filter(x=>x!==id):[...off,id];
  try{await FB.fm.setDoc(ref(),{off:n});off=n;R()}catch(e){achFail('No se pudo guardar.')}};

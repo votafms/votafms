@@ -65,7 +65,7 @@ VIEW.comunidad=function(){if(!activo()){if(S.commTab==='circo')S.commTab='tablas
 /* Baúl: los premios se listan y se equipan como cualquier objeto  */
 const EQ={fx_circo:['cfx','conf','fx',1500],fx_globos:['cfx','glob','fx',700],th_circo:['cth','1','color',700],bg_circo:['cbg','1','bg',1500],snd_circo:['csnd','1','extra',200]};
 for(const id in EQ){const p=P.find(x=>x[0]===id);if(!p)continue;const[f,v,k,r]=EQ[id];SHOP_BASE.push({id,k,eq:[f,v],n:p[1],d:'Premio del Circo.',p:0,p0:r,until:1})}
-const pv0=window.shopPv;window.shopPv=it=>{const p=it.id!=='pl_circo'&&/circo|globos/.test(it.id)&&P.find(x=>x[0]===it.id);return p?`<div class="shpv ci-pv">${p[2]}${probar(it.id)}</div>`:pv0(it)};
+const pv0=window.shopPv;window.shopPv=it=>{const p=it.id!=='pl_circo'&&it.k!=='suit'&&/circo|globos/.test(it.id)&&P.find(x=>x[0]===it.id);return p?`<div class="shpv ci-pv">${p[2]}${probar(it.id)}</div>`:pv0(it)};
 /* en modo prueba, el Baúl también ve los premios de prueba */
 const own0=window.shopOwns;window.shopOwns=id=>own0(id)||(prueba()&&P.some(p=>p[0]===id)&&tengo(id));
 const usa=f=>S.me&&shopS()[f];
