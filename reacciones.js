@@ -103,9 +103,12 @@ function menu(){const m=document.querySelector('.rx-menu');if(m)return m.remove(
   espera=Date.now()+5000;e.remove();mostrar(b.dataset.id,'Tú');
   try{await FB.fm.updateDoc(duRef(D.code),{['rx.'+S.me.uid]:{r:b.dataset.id,n:Date.now()}})}catch(x){console.error(x);achFail('El rival no recibió la reacción. Revisa las reglas de Firestore.')}};
  document.body.appendChild(e)}
-setInterval(()=>{if(typeof S==='undefined')return;const si=S.me&&S.v==='duel'&&S.dul&&S.dul.d;let b=document.querySelector('.rx-btn');
- if(si&&!b){b=document.createElement('button');b.className='rx-btn';b.textContent='😄';b.setAttribute('aria-label','Reacciones');b.onclick=menu;document.body.appendChild(b)}
- if(!si){b&&b.remove();document.querySelector('.rx-menu')?.remove()}},500);
+/* el botón va en la misma fila que el chat; en un duelo se vota con S.v='vote', no solo en 'duel' */
+setInterval(()=>{if(typeof S==='undefined')return;const d=S.me&&S.dul&&S.dul.d,el=document.getElementById('duch'),fila=d&&el&&!el.hidden&&el.querySelector('.duch-r');
+ const destino=fila||(d&&S.v==='duel'&&document.body);let b=document.querySelector('.rx-btn');
+ if(!destino){b&&b.remove();document.querySelector('.rx-menu')?.remove();return}
+ if(!b){b=document.createElement('button');b.textContent='🎭';b.setAttribute('aria-label','Reacciones animadas');b.onclick=menu}
+ b.className='rx-btn'+(fila?' duch-b':' rx-suelto');if(b.parentNode!==destino){fila?fila.insertBefore(b,fila.querySelector('#duchb')):destino.appendChild(b)}},500);
 /* ---- tienda ---- */
 let ocupado=false;
 window.rxProbar=id=>mostrar(id,'Vista previa');
@@ -164,8 +167,9 @@ const st=document.createElement('style');st.textContent=`
 @keyframes rx-aparece{from{transform:translateX(-170px) rotate(-40deg);opacity:0}}@keyframes rx-duda{30%{transform:rotate(-17deg)}70%{transform:rotate(17deg)}}
 @keyframes rx-tiembla{50%{transform:translateX(3px)}}@keyframes rx-llama{to{transform:scale(1.12,1.25)}}@keyframes rx-lagrima{to{transform:translateY(34px);opacity:0}}
 @keyframes rx-palmaI{from{transform:translate(10px,-10px)}to{transform:translate(52px,-10px)}}@keyframes rx-palmaD{from{transform:translate(-10px,-10px)}to{transform:translate(-52px,-10px)}}
-.rx-btn{position:fixed;right:10px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:11000;width:52px;height:52px;border-radius:50%;border:3px solid #ffc83d;background:#1e1147;font-size:27px}
-.rx-menu{position:fixed;right:8px;left:8px;bottom:calc(210px + env(safe-area-inset-bottom,0px));max-width:420px;margin-left:auto;z-index:11001;padding:10px;border-radius:20px;border:2px solid #ffc83d;background:#140f2e;color:#fff}
+.rx-btn.duch-b{width:48px;padding:0!important;border:2px solid #ffc83d}
+.rx-btn.rx-suelto{position:fixed;left:10px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:16;width:48px;height:48px;border-radius:50%;border:2px solid #ffc83d;background:#1e1147;font-size:22px}
+.rx-menu{position:fixed;right:8px;left:8px;bottom:calc(156px + env(safe-area-inset-bottom,0px));max-width:420px;margin-left:auto;z-index:11001;padding:10px;border-radius:20px;border:2px solid #ffc83d;background:#140f2e;color:#fff}
 .rx-menu>div{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.rx-menu>div p{grid-column:1/-1}.rx-menu>div button{padding:2px;border:0;border-radius:12px;background:#fff}.rx-menu .rx-mudo{width:100%;margin-top:8px;padding:9px;border:0;border-radius:12px;background:#ffffff1f;color:#fff}.rx-av{margin:4px 0 0;text-align:center}
 .rx-entrar{width:100%;margin:0 0 12px;padding:15px;border:2px solid #fde047;border-radius:18px;background:linear-gradient(100deg,#2563eb,#7c3aed,#db2777);color:#fff;font-weight:900;font-size:16px}
 .rx-tienda{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.rx-tienda>div{border:1px solid var(--c);border-radius:18px;padding:8px;text-align:center;background:#140f2e;color:#fff}
@@ -186,3 +190,6 @@ st.textContent+=`
 .m-globo{width:46px;padding:2px;background:#fff;border-radius:11px}.m-globo svg{display:block}`;
 document.head.appendChild(st);
 })();
+
+/* fila del duelo ordenada: el selector de emojis de la sala se abre encima */
+{const e=document.createElement('style');e.textContent='.duch-r{display:flex;align-items:center;gap:8px;position:relative}.duch-r #durxb{width:48px;padding:0!important}.duch-r .durx-t{position:absolute;left:0;bottom:56px;margin:0;width:max-content;max-width:calc(100vw - 20px);flex-wrap:wrap}';document.head.appendChild(e)}

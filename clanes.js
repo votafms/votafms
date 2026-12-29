@@ -114,7 +114,7 @@ const css=document.createElement('style');css.textContent=`
 .cn-search{width:100%}
 .clcard{--cc:#F97316;position:relative;overflow:hidden;display:flex;gap:14px;align-items:center;width:100%;margin:10px 0;padding:14px 16px;border-radius:20px;text-align:left;font:inherit;color:#fff;cursor:pointer;border:1px solid color-mix(in srgb,var(--cc) 60%,transparent);background:linear-gradient(120deg,color-mix(in srgb,var(--cc) 55%,#0d0d18),#0d0d18 85%);box-shadow:0 10px 28px -14px var(--cc)}.clcard b{font-size:18px;display:block}.clcard small{opacity:.85;display:block;margin-top:2px}
 #cntm{position:fixed;z-index:45;right:10px;top:calc(env(safe-area-inset-top,0px) + 62px);padding:7px 12px;border-radius:99px;font:800 12px inherit;font-family:inherit;color:#fff;background:rgba(13,13,24,.88);border:1.5px solid #F97316;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);pointer-events:none}#cntm.ok{border-color:#22C55E}body.vfs-on #cntm{display:none}
-#cntm{top:auto!important;right:auto!important;left:8px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 110px)!important;padding:3px 8px!important;font-size:11px!important;opacity:.75;pointer-events:none;box-shadow:none!important}@media(min-width:900px){#cntm{bottom:36px!important}}
+#cntm{top:calc(env(safe-area-inset-top,0px) + 66px)!important;right:8px!important;left:auto!important;bottom:auto!important;padding:4px 10px!important;font-size:11px!important;pointer-events:none;box-shadow:none!important}#cntm::after{content:' Clan';opacity:.7}
 `;document.head.appendChild(css);
 const cc=c=>COLS[c]||COLS[0];
 const ring=c=>{const l=lvl(c.pts||0),n=TH[l]||null,p=c.pts||0;return {l,n,p,pr:n?Math.max(0,Math.min(100,(p-TH[l-1])/(n-TH[l-1])*100)):100}};

@@ -3,7 +3,7 @@
 const K='stroke="#1c1411" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"';
 const p=(d,f,extra='')=>`<path d="${d}" fill="${f}" ${K} ${extra}/>`,c=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${K}/>`,l=(d,col,w)=>`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const torso=(f,d='')=>p('M78 160Q100 150 122 160L134 228H66Z',f)+d;
-const SLOTS=[['gorro','👑 Cabeza'],['cara','🕶️ Cara'],['cuello','⛓️ Cuello'],['ropa','👕 Ropa'],['espalda','🦸 Espalda'],['caja','📦 Caja']];
+const SLOTS=[['traje','⭐ Icónico'],['pelo','✂️ Pelo'],['gorro','👑 Cabeza'],['cara','🕶️ Cara'],['cuello','⛓️ Cuello'],['ropa','👕 Ropa'],['espalda','🦸 Espalda'],['caja','📦 Caja']];
 const I={
 gorro:[['corona','Corona de Campeón',600,p('M52 46L46 4L76 26L100 0L124 26L154 4L148 46Z','#fbbf24')+c(100,32,6,'#ef4444')],
  ['gorra','Gorra Plana',200,p('M48 52C46 8 154 8 152 52Z','#dc2626')+p('M118 40H188Q190 56 168 56H120Z','#991b1b')],
@@ -29,12 +29,16 @@ espalda:[['capa','Capa Real',400,p('M72 160L24 264Q100 246 176 264L128 160Z','#b
  ['fuego','Aura de Fuego',500,p('M20 262Q4 200 36 170Q34 196 50 200Q36 140 70 120L130 120Q164 140 150 200Q166 196 164 170Q196 200 180 262Z','#f97316','opacity=".85"')]],
 caja:[['clasica','Caja Clásica',150,['#dc2626','#7f1d1d']],['neon','Caja Neón',300,['#7c3aed','#22d3ee']],['oro','Caja de Oro',600,['#ca8a04','#fde047']],['hielo','Caja Hielo',300,['#0369a1','#bae6fd']]]};
 const esc=s=>String(s).replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';');
+I.traje=Object.entries(window.TRAJES||{}).map(([k,t])=>['tr_'+k,t[0],2000,'']);
+I.pelo=Object.entries(window.PELOS||{}).map(([h,v])=>['pelo'+h,v[0],v[2],'']);
 const datos=()=>{const s=(S.me&&shopS().csk)||{};return{own:s.own||[],on:s.on||{}}};
 const busca=(slot,id)=>(I[slot]||[]).find(x=>x[0]===id);
 function caja(inner,[a,b],nombre){return `<rect x="4" y="2" width="192" height="284" rx="12" fill="${a}" fill-opacity=".25"/><g transform="translate(22 36) scale(.78)">${inner}</g><path d="M14 36H186V258H14Z" fill="#fff" fill-opacity=".07" stroke="${b}" stroke-width="4"/><path d="M24 46L60 46L24 130Z" fill="#fff" opacity=".18"/><rect x="4" y="2" width="192" height="34" rx="12" fill="${a}" stroke="${b}" stroke-width="3"/><rect x="4" y="258" width="192" height="28" rx="10" fill="${a}" stroke="${b}" stroke-width="3"/><text x="100" y="25" font-size="17" font-weight="900" text-anchor="middle" fill="#fff">VOTAFMS</text><text x="100" y="277" font-size="14" font-weight="900" text-anchor="middle" fill="#fff">${esc(String(nombre).toUpperCase())}</text>`}
 /* viste el SVG de un cabezón; conCaja=false para las caras pequeñas */
 window.skVestir=(k,svg,conCaja=true,prueba)=>{const on={...datos().on[k],...prueba};if(!Object.values(on).some(Boolean))return svg;
- const de=s=>{const x=busca(s,on[s]);return x?x[3]:''};
+ const ropa=on.traje&&window.cbzTrajeSvg&&cbzTrajeSvg(k),nuevo=ropa||(on.pelo&&window.cbzSvg&&cbzSvg(k,{h:+on.pelo.slice(4)}));
+ if(nuevo)svg=svg.slice(0,svg.indexOf('>')+1)+nuevo.slice(nuevo.indexOf('>')+1);
+ const de=s=>{if(ropa&&s!=='caja')return '';const x=busca(s,on[s]);return x?x[3]:''};
  const ini=svg.indexOf('>')+1,fin=svg.lastIndexOf('</svg>');let in_=svg.slice(ini,fin);
  const corte=in_.indexOf('/>')+2;in_=in_.slice(0,corte)+de('espalda')+in_.slice(corte)+de('ropa')+de('cuello')+de('cara')+de('gorro');
  const x=conCaja&&busca('caja',on.caja);
@@ -43,8 +47,9 @@ let mc='',tab='gorro',ocupado=false;
 window.skMC=k=>{mc=k;R()};window.skTab=t=>{tab=t;R()};
 window.skUsar=async id=>{if(ocupado||!S.me)return;const d=datos(),it=busca(tab,id),tiene=d.own.includes(id);
  if(!tiene&&coinBal()<it[2])return achFail('Te faltan monedas: cuesta '+it[2]+'.');
- if(!tiene&&!confirm('¿Comprar «'+it[1]+'» por '+it[2]+' monedas?'))return;
+ if(!tiene&&it[2]&&!confirm('¿Comprar «'+it[1]+'» por '+it[2]+' monedas?'))return;
  ocupado=true;try{const s=shopS(),mio={...d.on[mc]},puesto=mio[tab]===id;mio[tab]=puesto&&tiene?'':id;
+  if(mio[tab]&&tab!=='caja')(tab==='traje'?['gorro','cara','cuello','ropa','espalda','pelo']:['traje']).forEach(x=>mio[x]='');
   await shopSave({...s,spent:(s.spent||0)+(tiene?0:it[2]),csk:{own:tiene?d.own:[...d.own,id],on:{...d.on,[mc]:mio}}},'No se pudo guardar la skin.')}
  finally{ocupado=false;R()}};
 function vestidor(){if(!S.me)return '<div class="card">Entra en tu cuenta para vestir a tus cabezones.</div>';
@@ -56,10 +61,11 @@ function vestidor(){if(!S.me)return '<div class="card">Entra en tu cuenta para v
  return `${volver}<div class="vs-esc"><h2>VESTIDOR</h2><div class="vs-big">${skVestir(mc,skDibujo(mc))}</div><small><i class="coin"></i> ${coinBal()}</small></div>
  <div class="vs-fila">${mios.map(x=>`<button class="vs-mc${x.k===mc?' on':''}" onclick="skMC('${x.k}')">${skVestir(x.k,skCara(x.k),false)}<small>${esc(x.n)}</small></button>`).join('')}</div>
  <div class="vs-tabs">${SLOTS.map(([s,n])=>`<button class="vs-tab${s===tab?' on':''}" onclick="skTab('${s}')">${n}</button>`).join('')}</div>
- <div class="vs-grid">${I[tab].map(([id,n,precio])=>{const tiene=d.own.includes(id),puesto=on[tab]===id;return `<div class="vs-it${puesto?' on':''}"><div>${skVestir(mc,skDibujo(mc),true,{gorro:'',cara:'',cuello:'',ropa:'',espalda:'',caja:'',[tab]:id})}</div><b>${n}</b><button class="btn" onclick="skUsar('${id}')">${puesto&&tiene?'✓ Quitar':tiene?'Poner':'<i class="coin"></i> '+precio}</button></div>`}).join('')}</div>`}
+ <div class="vs-grid${tab==='traje'?' tr':''}">${tab==='traje'&&!I.traje.some(x=>x[0]==='tr_'+mc)?'<p class="mu">Este MC aún no tiene traje icónico.</p>':''}${I[tab].filter(x=>tab==='traje'?x[0]==='tr_'+mc:tab!=='pelo'||PELOS[x[0].slice(4)][3].includes(cbzFem(mc)?'f':'m')).map(([id,n,precio])=>{const tiene=d.own.includes(id),puesto=on[tab]===id;return `<div class="vs-it${puesto?' on':''}"><div>${skVestir(mc,skDibujo(mc),true,{gorro:'',cara:'',cuello:'',ropa:'',espalda:'',caja:'',traje:'',pelo:'',[tab]:id})}</div><b>${n}</b><button class="btn" onclick="skUsar('${id}')">${puesto&&tiene?'✓ Quitar':tiene?'Poner':'<i class="coin"></i> '+precio}</button></div>`}).join('')}</div>`}
 VIEW.vestidor=vestidor;
 const v0=VIEW.cabezones;VIEW.cabezones=function(){const h=v0.apply(this,arguments);return S.me?`<button class="vs-entrar" onclick="go('vestidor')">👕 VESTIDOR · Skins y cajas</button>`+h:h};
 const st=document.createElement('style');st.textContent=`
+.vs-grid.tr{grid-template-columns:minmax(0,1fr)}.vs-grid.tr .vs-it svg{display:block;width:min(100%,250px);margin:auto}.vs-grid.tr b{font-size:16px}
 .vs-entrar{width:100%;padding:16px;margin:0 0 14px;border:2px solid #fde047;border-radius:20px;background:linear-gradient(100deg,#7c3aed,#db2777,#f59e0b);color:#fff;font:900 17px system-ui;box-shadow:0 0 22px #db277788;cursor:pointer}
 .vs-esc{text-align:center;color:#fff;margin:10px 0;padding:14px;border-radius:26px;background:radial-gradient(circle at 50% 30%,#a855f7,#1e1147 62%,#0b0720);box-shadow:inset 0 0 40px #0008}.vs-esc h2{margin:0;letter-spacing:4px;color:#fde047}.vs-big{width:min(250px,70%);margin:8px auto}
 .vs-fila{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}.vs-mc,.vs-tab{flex:none;border:2px solid var(--bd);border-radius:16px;background:var(--bg2);color:inherit;cursor:pointer}.vs-mc{width:76px;padding:4px}.vs-mc small{display:block;font-size:10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.vs-tab{padding:9px 2px;font-weight:800;font-size:12px}.vs-mc.on,.vs-tab.on{border-color:#fde047;box-shadow:0 0 12px #fde04788}

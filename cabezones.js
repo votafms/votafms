@@ -3,11 +3,11 @@
 let CFG={},loaded=false,q='',filtro='all',votesBusy=false,adm={k:''},admMsg='';
 const key=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9ñ]/g,'');
 /* Todas las cartas (fijas y del panel) agrupadas por MC; manda la más reciente */
-function lista(){const m=new Map();ALB.forEach(c=>{if(!c||!c.img)return;const k=key(c.n),o=m.get(k);const p=BASE[k]&&BASE[k].y;if(!o||(String(o.y)!==p&&(String(c.y)===p||String(c.y)>String(o.y))))m.set(k,c)});
+function lista(){const m=new Map();ALB.forEach(c=>{if(!c||!c.img)return;const k=key(c.n);if(k.startsWith('toylo'))return;const o=m.get(k);const p=BASE[k]&&BASE[k].y;if(!o||(String(o.y)!==p&&(String(c.y)===p||String(c.y)>String(o.y))))m.set(k,c)});
  return [...m].map(([k,c])=>({k,n:c.n,lg:c.lg,img:c.img})).sort((a,b)=>a.n.localeCompare(b.n,'es'))}
 /* MCs de tus votos (en parejas cuenta cada uno) */
 var KEEP=[],TIT='',perfil='';
-function votados(votos){const s=new Set(votos===undefined?KEEP:[]);((votos===undefined?S.myVotes:votos)||[]).filter(v=>v.mz!==0).forEach(v=>(window.odNombres?odNombres(v):[v.a,v.b]).forEach(n=>{if(!n)return;s.add(key(n));String(n).split(/\s*(?:\/|&|\+|,)\s*/).forEach(p=>s.add(key(p)))}));return s}
+function votados(votos){const s=new Set(votos===undefined?KEEP:[]);((votos===undefined?S.myVotes:votos)||[]).filter(v=>v.mz!==0).forEach(v=>(window.odNombres?odNombres(v):[v.a,v.b]).forEach(n=>{if(!n)return;s.add(key(n));String(n).split(/\s*(?:\/|&|\+|,)\s*/).forEach(p=>s.add(key(p)))}));if([...s].some(x=>x.startsWith('toylo')))s.add('jaze');return s}
 function cargar(){
  if(!loaded&&FB&&FB.db){loaded=true;FB.fm.getDoc(FB.fm.doc(FB.db,'config','cabezones')).then(d=>{CFG=(d.exists()&&d.data().m)||{};if(S.v==='cabezones'||(S.v==='admin'&&S.admTab==='cartas'))R()}).catch(()=>{loaded=false})}
  if(S.me&&!S.myVotes&&!votesBusy){votesBusy=true;cleanMine().then(v=>{S.myVotes=v;votesBusy=false;if(S.v==='cabezones'){R();aviso()}}).catch(()=>{votesBusy=false})}
@@ -20,10 +20,10 @@ const DEF={s:0,h:0,hc:1,b:0,r:0,c:0,m:0,gc:0,x:0,f:0};
 const SKIN=['#f4c6a1','#fbdcc4','#d9a074','#b07650','#7a4d33'];
 const HC=['#1d1613','#6b4224','#a9713d','#e3bd63','#b5462c','#d9d9d9','#efe6c8','#f2b8a8'];
 const ROPA=['#232228','#e8e8ea','#b91c1c','#1d4ed8','#15803d','#6d28d9','#b45309','#facc15','#9ca3af'];
-const OPT={f:['Diseño',['Masculino','Femenino']],s:['Piel',['Clara','Muy clara','Morena','Tostada','Oscura']],h:['Peinado',['Corto en punta','Rapado','Rizado','Largo','Gorra','Calvo','Gorro','Degradado','Rizos largos','Recogido']],hc:['Color de pelo',['Negro','Castaño','Castaño claro','Rubio','Pelirrojo','Canoso','Platino','Rubio rosado']],b:['Barba',['Sin barba','Perilla','Barba completa','Bigote']],r:['Accesorio',['Ninguno','Cadena','Gafas','Gafas y cadena','Gafas de sol','Gafas de sol y cadena']],c:['Ropa',['Negra','Blanca','Roja','Azul','Verde','Morada','Naranja','Amarilla','Gris']],gc:['Color de gorra',['Como la ropa','Negra','Blanca','Roja','Azul','Verde','Morada','Naranja','Amarilla','Gris']],x:['Seña propia',['Ninguna','Máscara','Bandera','Medalla','Franja en la ropa','Pañuelo','Tatuajes','Trofeo','Tapabocas']],m:['Mueca',['Media sonrisa','Sonrisa abierta','Serio','Sorprendido']]};
+const OPT={f:['Diseño',['Masculino','Femenino']],s:['Piel',['Clara','Muy clara','Morena','Tostada','Oscura']],h:['Peinado',['Corto en punta','Rapado','Rizado','Largo','Gorra','Calvo','Gorro','Degradado','Rizos largos','Recogido','Mohicano','Trenzas','Afro','Tupé','Raya al lado','Flequillo','Coleta alta','Melena lisa','Dos coletas','Moño alto','Corte bob']],hc:['Color de pelo',['Negro','Castaño','Castaño claro','Rubio','Pelirrojo','Canoso','Platino','Rubio rosado']],b:['Barba',['Sin barba','Perilla','Barba completa','Bigote']],r:['Accesorio',['Ninguno','Cadena','Gafas','Gafas y cadena','Gafas de sol','Gafas de sol y cadena']],c:['Ropa',['Negra','Blanca','Roja','Azul','Verde','Morada','Naranja','Amarilla','Gris']],gc:['Color de gorra',['Como la ropa','Negra','Blanca','Roja','Azul','Verde','Morada','Naranja','Amarilla','Gris']],x:['Seña propia',['Ninguna','Máscara','Bandera','Medalla','Franja en la ropa','Pañuelo','Tatuajes','Trofeo','Tapabocas']],m:['Mueca',['Media sonrisa','Sonrisa abierta','Serio','Sorprendido']]};
 const BASE={
 gazir:{y:'2021-2022',hc:0,h:7,x:2},bnet:{y:'2020',h:7,hc:2,b:1,r:1,x:7},chuty:{y:'2024',h:7,hc:1,b:2,c:0,x:7},
-aczino:{y:'2019',s:2,h:4,gc:2,c:1,x:4},wos:{y:'2018',h:7,hc:2,m:1},toylokazo:{y:'2021-2022',c:8,x:1},
+aczino:{y:'2019',s:2,h:4,gc:2,c:1,x:4},wos:{y:'2018',h:7,hc:2,m:1},
 mecha:{y:'2024',h:6,gc:1,c:1,x:5},papo:{y:'2021-2022',h:7,hc:1,b:2,r:1},vallest:{y:'2023',s:2,h:4,gc:9,c:7,x:7},
 elmenor:{y:'2024',h:7,hc:0,c:2,x:6,m:3},teorema:{y:'2019',s:2,h:2,hc:0,r:3,m:1},jaze:{y:'2020',h:8,hc:0,c:1,m:2},
 nitro:{y:'2021-2022',s:2,h:7,hc:0,b:1,m:2},loboestepario:{y:'2023',s:2,h:9,hc:1,b:2,r:1,c:8,x:6},
@@ -63,7 +63,7 @@ function svg(t){const sk=SKIN[t.s]||SKIN[0],hc=HC[t.hc]||HC[0],rp=ROPA[t.c]||ROP
   `<path d="M45 70C38 0 162 0 155 70Z" fill="${gc}"/><path d="M43 56Q100 44 157 56V74Q100 62 43 74Z" fill="${gc}"/>`,
   `<path d="M49 68C40 30 70 14 102 20C120 4 156 22 152 68Q142 44 124 48Q84 58 62 46Q52 54 49 68Z"/>`,
   `<path d="M42 118C18 96 26 66 42 54C38 26 68 12 86 22C98 4 128 8 134 26C160 24 172 52 158 66C178 84 172 112 154 120L148 74Q128 58 112 66Q94 46 76 66Q62 60 52 78L54 112Z"/>`,
-  `<circle cx="100" cy="24" r="19"/><path d="M46 80C36 18 164 18 154 80Q140 46 100 46T46 80Z"/>`][t.h]||'';
+  `<circle cx="100" cy="24" r="19"/><path d="M46 80C36 18 164 18 154 80Q140 46 100 46T46 80Z"/>`][t.h]||(window.PELOS&&PELOS[t.h]?`<path d="${PELOS[t.h][1]}"/>`:'');
  const barba=[``,ln('M84 119Q100 111 116 119',hc,6)+ln('M89 138Q100 144 111 138',hc,8),`<path d="M47 98Q62 112 78 112Q100 104 122 112Q138 112 153 98Q150 150 100 152Q50 150 47 98ZM86 122Q100 136 114 122Z" fill="${hc}" fill-rule="evenodd"/>`,ln('M82 119Q100 109 118 119',hc,7)][t.b]||'';
  const boca=[ln('M88 126Q101 133 114 123','#1c1411',4),`<path d="M84 122Q100 144 116 122Z" fill="#7f1d1d" ${K}/>`,ln('M88 127H112','#1c1411',4),`<ellipse cx="100" cy="128" rx="8" ry="10" fill="#7f1d1d" ${K}/>`][t.m]||'';
  const gafas=t.r==2||t.r==3?`<g fill="none" ${K}><circle cx="76" cy="90" r="15"/><circle cx="124" cy="90" r="15"/><path d="M91 90H109"/></g>`:t.r>3?`<path d="M56 80H96L92 100Q76 108 62 100ZM104 80H144L138 100Q124 108 108 100ZM96 84H104" fill="#111" ${K}/>`:'';
@@ -84,13 +84,14 @@ function svg(t){const sk=SKIN[t.s]||SKIN[0],hc=HC[t.hc]||HC[0],rp=ROPA[t.c]||ROP
  const aros=F?'<g fill="none" stroke="#f2c14e" stroke-width="4"><circle cx="43" cy="115" r="9"/><circle cx="157" cy="115" r="9"/></g>':'';
  return `<svg viewBox="0 0 200 290" width="100%" aria-hidden="true"><ellipse cx="100" cy="279" rx="62" ry="9" fill="#0006"/>
  ${t.x==2?`<path d="M74 160Q30 190 26 262Q100 244 174 262Q170 190 126 160Z" fill="#38bdf8" ${K}/>${ln('M46 214H74M126 214H158M48 186V246','#fde047',7)}`:''}
- ${melena}
+ ${melena}${t.under||''}
  <path d="M76 222H124L121 264H104L100 232L96 264H79Z" fill="#19181e" ${K}/><path d="M79 262H97V276Q97 280 92 280H68Q66 266 79 262ZM103 262H121Q134 266 132 280H108Q103 280 103 276Z" fill="#34333b" ${K}/>
  <path d="${F?'M80 156Q100 148 120 156L126 172Q108 194 132 226H68Q92 194 74 172Z':'M80 156Q100 148 120 156L126 172L130 224H70L74 172Z'}" fill="${rp}" ${K}/><path d="M80 157Q63 164 60 212H73L81 176ZM120 157Q137 164 140 212H127L119 176Z" fill="${rp}" ${K}/>
- <circle cx="66" cy="219" r="9" fill="${sk}" ${K}/><circle cx="134" cy="219" r="9" fill="${sk}" ${K}/><path d="M87 144H113V160H87Z" fill="${rp}" ${K}/>${cadena}
+ <circle cx="66" cy="219" r="9" fill="${sk}" ${K}/><circle cx="134" cy="219" r="9" fill="${sk}" ${K}/><path d="M87 144H113V160H87Z" fill="${rp}" ${K}/>${cadena}${t.body||''}
  <circle cx="46" cy="94" r="13" fill="${sk}" ${K}/><circle cx="154" cy="94" r="13" fill="${sk}" ${K}/><path d="${cara}" fill="${sk}" ${K}/>
  ${cejas}<g fill="#1c1411"><ellipse cx="76" cy="91" rx="8" ry="10"/><ellipse cx="124" cy="91" rx="8" ry="10"/></g><g fill="#fff"><circle cx="79" cy="87" r="3.2"/><circle cx="127" cy="87" r="3.2"/></g>
- ${ln('M99 98Q94 112 103 112','#0004',3.5)}${F?'':barba+boca}${fem}<g fill="${hc}" ${K}>${pelo}</g>${aros}${gafas}${extra}</svg>`}
+ ${ln('M99 98Q94 112 103 112','#0004',3.5)}${F?'':barba+boca}${fem}<g fill="${hc}" ${K}>${pelo}</g>${aros}${gafas}${extra}${t.head||''}${t.fin||''}</svg>`}
+window.cbzSvg=(k,o)=>svg({...rasgos(k),...o});window.cbzFem=k=>+rasgos(k).f===1;window.cbzPiel=k=>SKIN[rasgos(k).s]||SKIN[0];
 function muneco(c,on,i,f){const l=L.find(x=>x.i===c.lg)||{c:'#e53935',c2:'#b71c1c'};
  return `<div data-k="${c.k}" class="cbz${on?'':' off'}" style="--c1:${l.c};--c2:${l.c2};--d:${-(i%9)*.31}s"><div class="cbz-fig">${f?svg(f):vestir(c.k,svg(rasgos(c.k)))}</div>${on?'':'<span class="cbz-q">?</span>'}<div class="cbz-base"><b>${esc(c.n)}</b></div></div>`}
 function vestir(k,x,caja){return window.skVestir?skVestir(k,x,caja!==false):x}
@@ -418,7 +419,7 @@ const st=document.createElement('style');st.textContent=`
 .mz-salta{animation:mzsalta 1s infinite alternate}@keyframes mzsalta{to{transform:translateY(-14px) rotate(6deg)}}.mz-env{color:#fde047}
 .mz-tit{border:3px solid #fde047;border-radius:16px;padding:16px 20px;font-size:20px;font-weight:900;background:linear-gradient(135deg,var(--a),var(--b))}.mz-tit small{display:block;font-size:12px}
 .cbz-time{position:fixed;left:12px;bottom:84px;z-index:100002;pointer-events:none;background:#0e0b1aee;color:#fff;border:1px solid #fde047;border-radius:99px;padding:6px 12px;font-size:13px}
-.cbz-time.cbz-mini{left:8px;padding:3px 8px;font-size:11px;opacity:.75}@media(min-width:900px){.cbz-time.cbz-mini{bottom:8px}}
+.cbz-time.cbz-mini{left:auto;right:8px;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 96px);z-index:45;padding:4px 10px;font-size:11px}.cbz-time.cbz-mini::after{content:' Maestría';opacity:.7}
 .cbz-fx{position:fixed;inset:0;z-index:100000;pointer-events:none;display:flex;align-items:center;justify-content:center;text-align:center;color:#fde047;font-size:24px}.cbz-fx>div{width:200px;animation:cbzpop .7s both}
 .cbz-lv{list-style:none;padding:0;text-align:left}.cbz-lv li{display:flex;gap:10px;align-items:center;padding:8px;margin:6px 0;border-radius:14px;border:1px solid #8884;opacity:.55}.cbz-lv li.ok{opacity:1;border-color:#fde047}.cbz-lv i{width:26px;text-align:center;font-style:normal;font-weight:800}.cbz-lv span{flex:1}.cbz-lv small{display:block;opacity:.7}
 #cbzgrid [data-k]{cursor:pointer}
