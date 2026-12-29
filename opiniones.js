@@ -3,7 +3,7 @@
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';');
 const col=id=>FB.fm.collection(FB.db,'opiniones',id,'c'),ref=(id,u)=>FB.fm.doc(FB.db,'opiniones',id,'c',u);
 let id='',lista=[],mia=null,n=10,mas=false,ocupado=false,box=null,titulo='';
-const admin=()=>window.isAdmin&&isAdmin();
+const admin=()=>typeof isAdmin==='function'&&isAdmin();
 async function cargar(){const f=FB.fm,q=await f.getDocs(f.query(col(id),f.orderBy('ts','desc'),f.limit(n)));
  lista=q.docs.map(d=>({uid:d.id,...d.data()}));mas=q.size===n}
 function item(o){const u=S.me.uid,l=o.l||[],d=o.d||[],mio=o.uid===u,rep=(o.r||[]).length;

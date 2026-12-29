@@ -33,9 +33,10 @@ function editor(){return `<div class="card" style="display:flex;flex-direction:c
 <label class="mu">Precio<input class="alq" type="number" min="0" value="${+d.p}" oninput="esSet('p',+this.value)"></label>
 <label class="mu"><input type="checkbox" ${d.pub?'checked':''} onchange="esSet('pub',this.checked?1:0)"> Visible para todos</label>
 <button class="btn" onclick="esSave()">Guardar carta</button></div>`}
-VIEW.especiales=()=>{if(lista===null){lista=[];setTimeout(cargar,0)}const adm=window.isAdmin&&isAdmin(),l=lista.filter(c=>adm||c.pub);
+VIEW.especiales=()=>{if(lista===null){lista=[];setTimeout(cargar,0)}const adm=typeof isAdmin==='function'&&isAdmin(),l=lista.filter(c=>adm||c.pub);
  return `<div class="hero"><span class="kicker">Álbum</span><h1>Cartas especiales</h1><p>Personajes de VotaFMS. La compra y el mercado llegan pronto.</p></div>
 <button class="btn s" onclick="go('album')">← Volver al álbum</button><p class="mu">${esc(msg)}</p>${adm?editor():''}
 <div class="es-g">${l.map(c=>`<div ${adm?`onclick="esEdit('${esc(c.id)}')"`:''}>${carta(c)}</div>`).join('')||'<p class="mu">Todavía no hay cartas.</p>'}</div>`};
 const al=VIEW.album;VIEW.album=function(){return `<button class="btn" style="width:100%;margin-bottom:12px" onclick="go('especiales')">✨ Cartas especiales</button>`+al.apply(this,arguments)};
+const pa=VIEW.admin;if(pa)VIEW.admin=function(){const h=pa.apply(this,arguments);return isAdmin()?`<button class="btn" style="width:100%;margin-bottom:12px" onclick="go('especiales')">✨ Crear cartas especiales</button>`+h:h};
 })();
