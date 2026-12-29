@@ -13,10 +13,19 @@ const datos=()=>{if(!prueba())return shopS();if(demo.fecha!==hoy())demo={own:dem
 const estado=()=>{const c=datos().circo||{};return{usados:c.dia===turno()?c.usados:0,fallos:c.fallos||0}};
 const n=()=>P.filter(p=>tengo(p[0])).length;
 /* premios que ya se pueden equipar desde el baúl */
-TITLES.circo={t:'Rey del Circo',ic:'🤡'};
+TITLES.circo={t:'Rey del Circo',ic:'🤡'};TT_TIER.circo='rar';
+if(!FRAME_IDS.includes('circo'))FRAME_IDS.push('circo');
+P.find(p=>p[0]==='frame_circo')[2]='<span class="frw frw-circo"><span class="av">🤡</span></span>';
 SHOP_BASE.push({id:'frame_circo',k:'frame',fr:'circo',n:'Marco Carpa',d:'Premio del Circo.',p:0,until:1},{id:'title_circo',k:'title',tt:'circo',n:'Rey del Circo',d:'Premio del Circo.',p:0,until:1});
 const css=document.createElement('style');css.textContent=`
-.fr-circo{box-shadow:0 0 0 2px #fff,0 0 0 5px #e11d48,0 0 12px 6px #ffd60a!important}
+.av.fr-circo.fr-circo{box-shadow:0 0 0 2px #fff,0 0 0 4px #e11d48,0 0 10px 4px #ffd60a;animation:frCiMini 1.2s ease-in-out infinite}@keyframes frCiMini{0%,100%{box-shadow:0 0 0 2px #fff,0 0 0 4px #e11d48,0 0 10px 4px #ffd60a}50%{box-shadow:0 0 0 2px #ffd60a,0 0 0 4px #fff,0 0 12px 5px #e11d48}}
+.frw.frw-circo{padding:7px;background:repeating-conic-gradient(from var(--fa,0deg),#e11d48 0 20deg,#fff 20deg 40deg);box-shadow:0 0 0 2px #ffd60a,0 0 18px 4px rgba(255,214,10,.65)}
+.frw.frw-circo>.av{outline:2px solid #ffd60a}
+.frw.frw-circo::before{content:'🎪';font-size:22px;top:-20px;left:50%;right:auto;bottom:auto;transform:translateX(-50%);text-shadow:none;animation:frCiCarpa 1.4s ease-in-out infinite}
+.frw.frw-circo::after{content:'🎈';font-size:19px;right:-12px;bottom:-4px;left:auto;top:auto;text-shadow:none;animation:frCiGlobo 2.2s ease-in-out infinite}
+@keyframes frCiCarpa{0%,100%{transform:translateX(-50%) rotate(-10deg)}50%{transform:translateX(-50%) translateY(-4px) rotate(10deg)}}
+@keyframes frCiGlobo{0%,100%{transform:translateY(2px) rotate(-8deg)}50%{transform:translateY(-8px) rotate(10deg)}}
+.ci-pv .frw-circo>.av{width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:24px;background:#2a0f45}
 .ci-box{border:5px solid #ffd60a;border-radius:22px;background:#2a0f45;color:#fff;padding:0 10px 14px;overflow:hidden;text-align:center;max-width:460px;margin:0 auto 16px}
 .ci-awn{height:28px;margin:0 -10px;background:repeating-linear-gradient(90deg,#e11d48 0 28px,#fff 28px 56px)}.ci-box h2{margin:14px 0;color:#ffd60a;text-shadow:2px 2px #e11d48}
 .ci-num{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 18px}.ci-num div{padding:14px 6px;border-radius:16px;background:#ffffff14;border:2px solid #ffd60a;font-size:14px;font-weight:800}.ci-num b{display:block;font-size:38px;color:#ffd60a}
@@ -65,7 +74,7 @@ VIEW.comunidad=function(){if(!activo()){if(S.commTab==='circo')S.commTab='tablas
 /* Baúl: los premios se listan y se equipan como cualquier objeto  */
 const EQ={fx_circo:['cfx','conf','fx',1500],fx_globos:['cfx','glob','fx',700],th_circo:['cth','1','color',700],bg_circo:['cbg','1','bg',1500],snd_circo:['csnd','1','extra',200]};
 for(const id in EQ){const p=P.find(x=>x[0]===id);if(!p)continue;const[f,v,k,r]=EQ[id];SHOP_BASE.push({id,k,eq:[f,v],n:p[1],d:'Premio del Circo.',p:0,p0:r,until:1})}
-const pv0=window.shopPv;window.shopPv=it=>{const p=it.id!=='pl_circo'&&it.k!=='suit'&&/circo|globos/.test(it.id)&&P.find(x=>x[0]===it.id);return p?`<div class="shpv ci-pv">${p[2]}${probar(it.id)}</div>`:pv0(it)};
+const pv0=window.shopPv;window.shopPv=it=>{const p=it.id!=='pl_circo'&&!['suit','frame','title'].includes(it.k)&&/circo|globos/.test(it.id)&&P.find(x=>x[0]===it.id);return p?`<div class="shpv ci-pv">${p[2]}${probar(it.id)}</div>`:pv0(it)};
 /* en modo prueba, el Baúl también ve los premios de prueba */
 const own0=window.shopOwns;window.shopOwns=id=>own0(id)||(prueba()&&P.some(p=>p[0]===id)&&tengo(id));
 const usa=f=>S.me&&shopS()[f];
