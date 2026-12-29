@@ -48,9 +48,9 @@ function no(k,s){if(s.zz)return 'Está durmiendo';
  if(k==='dormir'&&s.e>=60)return 'No tiene sueño';return ''}
 const EF={comer:{c:35,l:-8},rap:{e:-25,c:-20,l:-20},jugar:{e:-20,c:-10,l:-25},banar:{l:100},dormir:{},gym:{e:-25,c:-15,l:-20},paseo:{e:-10,c:-5,l:-10},juegos:{e:-10,c:-5},helado:{c:15,l:-5}};
 const antojo=()=>['comer','rap','jugar','banar'][Math.floor(Date.now()/864e5)%4];
-/* guarda; cobra la acción y paga 1000 monedas por cada nivel nuevo (una sola vez por nivel) */
+/* guarda; cobra la acción y paga 200 monedas por cada nivel nuevo (una sola vez por nivel) */
 function guarda(d,s,x,coste){const t=shopS(),n=nivel(x),sube=Math.max(0,n-d.premio);
- return shopSave({...t,spent:(t.spent||0)+(coste||0),bonus:(t.bonus||0)+sube*1000,cuid:{id:d.id,premio:Math.max(d.premio,n),xp:{...d.xp,[d.id]:x},m:{...d.m,[d.id]:{...s,ts:Date.now()}}}},'No se pudo guardar.').then(ok=>{if(ok&&sube)setTimeout(()=>aviso('🎉 ¡Nivel '+n+'! +'+sube*1000+' monedas'),2600);return ok})}
+ return shopSave({...t,spent:(t.spent||0)+(coste||0),bonus:(t.bonus||0)+sube*200,cuid:{id:d.id,premio:Math.max(d.premio,n),xp:{...d.xp,[d.id]:x},m:{...d.m,[d.id]:{...s,ts:Date.now()}}}},'No se pudo guardar.').then(ok=>{if(ok&&sube)setTimeout(()=>aviso('🎉 ¡Nivel '+n+'! +'+sube*200+' monedas'),2600);return ok})}
 function aviso(t){const m=document.createElement('div');m.className='cu-ok';m.textContent=t;document.body.appendChild(m);setTimeout(()=>m.remove(),2500)}
 window.cuElegir=id=>{if(!ocupado)shopSave({...shopS(),cuid:{...datos(),id}},'No se pudo guardar.')};
 /* objetos de cada acción */

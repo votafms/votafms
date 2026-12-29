@@ -43,6 +43,7 @@ let mc='',tab='gorro',ocupado=false;
 window.skMC=k=>{mc=k;R()};window.skTab=t=>{tab=t;R()};
 window.skUsar=async id=>{if(ocupado||!S.me)return;const d=datos(),it=busca(tab,id),tiene=d.own.includes(id);
  if(!tiene&&coinBal()<it[2])return achFail('Te faltan monedas: cuesta '+it[2]+'.');
+ if(!tiene&&!confirm('¿Comprar «'+it[1]+'» por '+it[2]+' monedas?'))return;
  ocupado=true;try{const s=shopS(),mio={...d.on[mc]},puesto=mio[tab]===id;mio[tab]=puesto&&tiene?'':id;
   await shopSave({...s,spent:(s.spent||0)+(tiene?0:it[2]),csk:{own:tiene?d.own:[...d.own,id],on:{...d.on,[mc]:mio}}},'No se pudo guardar la skin.')}
  finally{ocupado=false;R()}};

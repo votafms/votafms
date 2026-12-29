@@ -6,7 +6,7 @@ const P=[
 {id:'fu',t:'Fundas y efectos de sobres',v:'album',k:[['Compra un sobre (cuesta monedas) y mira la funda nueva.','.alby:not(.no)']]},
 {id:'sk',t:'Cajas y skins de Cabezones',v:'vestidor',k:[['Este es el vestidor. Toca la pestaña «Caja».','.vs-tab[onclick*=caja]']]},
 {id:'es',t:'Cartas especiales',v:'especiales',k:[['Este es el mercado, con 10 cartas al día. Toca «Comprar» en la que te guste.','.es-buy:not([disabled])']]},
-{id:'cu',t:'Cuidar a tu Cabezón',v:'cuidar',k:[['Elige el Cabezón que quieres cuidar. Si ya lo tienes, tócalo.','.cu-fila button'],['Ahora haz una acción con él. Cuestan monedas y cada nivel nuevo te paga 1000.','.cu-acc button:not([disabled])']]},
+{id:'cu',t:'Cuidar a tu Cabezón',v:'cuidar',k:[['Elige el Cabezón que quieres cuidar. Si ya lo tienes, tócalo.','.cu-fila button'],['Ahora haz una acción con él. Cuestan monedas y cada nivel nuevo te paga 200.','.cu-acc button:not([disabled])']]},
 {id:'rx',t:'Reacciones para duelos',v:'tienda',k:[['Ahora puedes reaccionar en los duelos. Toca «Reacciones para duelos».','.rx-entrar'],['Toca «Probar» para ver y oír una. Cómprala y úsala con la carita en un duelo.','.rx-probar']]},
 {id:'ro',t:'Ropa mientras cuidas',v:'cuidar',k:[['Ya puedes cambiarle la ropa a tu Cabezón mientras lo cuidas. Toca «Cambiar ropa».','.cu-ropa']]}];
 /* lo ya visto se guarda en tu cuenta: solo sale lo que falta */

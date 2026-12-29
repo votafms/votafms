@@ -19,7 +19,7 @@ async function cargar(){let extra=[];try{const i=await FB.fm.getDoc(ref('especia
  const t=new Map(BASE.map(c=>[c.id,c]));extra.forEach(c=>t.set(c.id,c));lista=[...t.values()];R()}
 /* 10 del día: las que elija el administrador; si no elige, rotan solas */
 function delDia(){const v=lista.filter(c=>c.pub);if(hoy&&hoy.dia===dia())return v.filter(c=>hoy.ids.includes(c.id));
- const n=Math.floor(Date.parse(dia())/864e5);return Array.from({length:Math.min(10,v.length)},(_,k)=>v[((n*10+k)*7)%v.length]).filter((c,k,a)=>a.indexOf(c)===k)}
+ const n=Math.floor(Date.parse(dia())/864e5);const mcd=(a,b)=>b?mcd(b,a%b):a;let paso=7;while(v.length&&mcd(paso,v.length)>1)paso++;return Array.from({length:Math.min(10,v.length)},(_,k)=>v[((n*10+k)*paso)%v.length])}
 const prev=()=>{const e=document.getElementById('esprev');if(e)e.innerHTML=carta(d)};
 function dibuja(){if(!im)return;const c=document.createElement('canvas');c.width=300;c.height=420;const k=Math.max(300/im.width,420/im.height)*d.z,w=im.width*k,h=im.height*k;
  c.getContext('2d').drawImage(im,(300-w)*d.x/100,(420-h)*d.y/100,w,h);d.img=c.toDataURL('image/jpeg',.82);prev()}
