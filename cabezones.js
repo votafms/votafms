@@ -7,6 +7,8 @@ function lista(){const m=new Map();ALB.forEach(c=>{if(!c||!c.img)return;const k=
  return [...m].map(([k,c])=>({k,n:c.n,lg:c.lg,img:c.img})).sort((a,b)=>a.n.localeCompare(b.n,'es'))}
 /* MCs de tus votos (en parejas cuenta cada uno) */
 var KEEP=[],TIT='',perfil='';
+/* total de cabezones de un usuario (para Rendimiento) */
+window.cbzCuenta=(votos,guardados)=>{const s=new Set([...(guardados||KEEP),...votados(votos||[])]);return lista().filter(c=>s.has(c.k)).length};
 function votados(votos){const s=new Set(votos===undefined?KEEP:[]);((votos===undefined?S.myVotes:votos)||[]).filter(v=>v.mz!==0).forEach(v=>(window.odNombres?odNombres(v):[v.a,v.b]).forEach(n=>{if(!n)return;s.add(key(n));String(n).split(/\s*(?:\/|&|\+|,)\s*/).forEach(p=>s.add(key(p)))}));if([...s].some(x=>x.startsWith('toylo')))s.add('jaze');return s}
 function cargar(){
  if(!loaded&&FB&&FB.db){loaded=true;FB.fm.getDoc(FB.fm.doc(FB.db,'config','cabezones')).then(d=>{CFG=(d.exists()&&d.data().m)||{};if(S.v==='cabezones'||(S.v==='admin'&&S.admTab==='cartas'))R()}).catch(()=>{loaded=false})}
