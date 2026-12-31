@@ -16,7 +16,7 @@ function leer(t){
  return out;
 }
 window.vzLeer=leer;
-let on=false,rec=null,cur=null,pend=null,timer=0,last=null,confirmar=false,voz=true,T=0,lock=null,mudo=0;
+let on=false,rec=null,cur=null,oidos=[],last=null,confirmar=false,voz=true,T=0,lock=null,mudo=0;
 const $=id=>document.getElementById(id),key=c=>c.ri+'_'+c.m+'_'+c.idx;
 function cells(){
  if(S.fmt==='actual')return aOrder().map(c=>({...c,max:c.ri===1?repMaxA():ACT[c.idx].max,half:!!S.hf,q:`[onclick="pickA(${c.ri},${c.m},${c.idx})"]`}));
@@ -48,20 +48,22 @@ function mover(d){
   if(!l.length){cur=null;return di('Planilla completa. Di guardar.')}
  }
  i=Math.max(0,Math.min(l.length-1,i));cur=key(l[i]);R();marcar();
- const e=document.querySelector(l[i].q);if(e)e.scrollIntoView({block:'center',behavior:'smooth'});
+ const e=document.querySelector(l[i].q);if(e)e.scrollIntoView({block:'center',behavior:'auto'});
 }
-/* Espera 2 s antes de anotar, por si añades «y medio» */
-function esperar(v){
- confirma();const l=cells();if(!l.length)return;
- const c=l[pos(l)];
- if(v>c.max||(v%1&&!c.half))return di(v>c.max?'Máximo '+c.max:'Aquí no hay medios');
- pend={c,v,t0:Date.now()};info(mc(c)+': '+String(v).replace('.',',')+' …');reloj(2000);
+/* Anota al instante y pasa a la siguiente; «y medio» corrige la anterior */
+const txt=v=>String(v).replace('.',',');
+function vale(c,v){
+ if(v>c.max){di('Máximo '+c.max);return false}
+ if(v%1&&!c.half){di('Aquí no hay medios');return false}
+ return true;
 }
-function reloj(ms){clearTimeout(timer);timer=setTimeout(confirma,ms)}
-function confirma(){
- clearTimeout(timer);if(!pend)return;const {c,v}=pend;pend=null;
- poner(c,v);last=c;pitido();di(String(v).replace('.',','));mover(1);
+function anotar(v){
+ const l=cells();if(!l.length)return null;
+ const c=l[pos(l)];if(!vale(c,v))return null;
+ poner(c,v);last=c;pitido();info(mc(c)+': '+txt(v));mover(1);return c;
 }
+/* Cambia una casilla ya anotada (el teléfono afinó lo que oyó) */
+function corregir(c,v){if(!vale(c,v))return;poner(c,v);last=c;pitido();info(mc(c)+': '+txt(v));marcar()}
 function medio(c,v){
  if(v==null||v%1||v+.5>c.max||!c.half)return di('No se puede añadir medio');
  return v+.5;
@@ -70,15 +72,18 @@ function video(func,args){const f=document.querySelector('iframe[src*="youtube"]
 window.addEventListener('message',e=>{try{const t=JSON.parse(e.data).info.currentTime;if(typeof t==='number')T=t}catch(x){}});
 function orden(x){
  if(confirmar){confirmar=false;if(x==='si'){saveVote();return parar()}if(x==='no')return di('Sin guardar')}
- if(typeof x==='number')return esperar(x);
+ if(typeof x==='number')return anotar(x);
  if(x==='medio'){
-  if(pend){const n=medio(pend.c,pend.v);if(n!=null){pend.v=n;confirma()}}
-  else if(last){const n=medio(last,val(last));if(n!=null){poner(last,n);di(String(n).replace('.',','))}}
+  if(last){const n=medio(last,val(last));if(n!=null)corregir(last,n)}
   return;
  }
- if(x==='atras'){if(pend){pend=null;clearTimeout(timer);return di('Cancelado')}mover(-1);return di('Atrás')}
- if(x==='borrar'){if(pend){pend=null;clearTimeout(timer);return di('Cancelado')}const l=cells();if(l.length){poner(l[pos(l)],null);di('Borrado')}return}
- confirma();
+ if(x==='atras'){mover(-1);return di('Atrás')}
+ if(x==='borrar'){
+  const l=cells();if(!l.length&&!last)return;
+  let c=l[pos(l)];
+  if((!c||val(c)==null)&&last){if(c)mover(-1);c=last}
+  poner(c,null);last=null;marcar();return di('Borrado');
+ }
  if(x==='sig')mover(1);
  else if(x==='pausa')video('pauseVideo');
  else if(x==='play')video('playVideo');
@@ -93,17 +98,43 @@ function orden(x){
  }
  else if(x==='salir')parar();
 }
-function empezar(){
- on=true;pend=null;last=null;confirmar=false;
- rec=new SR();rec.lang='es-US';rec.continuous=true;rec.interimResults=true;
- rec.onresult=e=>{
-  if(Date.now()<mudo)return;
-  for(let i=e.resultIndex;i<e.results.length;i++){
-   const r=e.results[i];
-   if(!r.isFinal){if(pend&&Date.now()-pend.t0<4000)reloj(2000);continue}
-   for(const x of leer(r[0].transcript))if(on)orden(x);
+/* Los números se anotan sin esperar a que el teléfono cierre la frase; las órdenes sí esperan */
+function usar(o,final){
+ clearTimeout(o.t);
+ const l=leer(o.texto);
+ for(let k=0;k<l.length&&on;k++){
+  const x=l[k],h=o.hecho[k];
+  if(h){
+   if(typeof x==='number'&&typeof h.x==='number'&&x!==h.x){h.x=x;if(h.c)corregir(h.c,x);else h.c=anotar(x)}
+   else if(x==='medio'&&typeof h.x==='number'){h.x=x;orden(x)}
+   continue;
   }
- };
+  if(!final&&typeof x!=='number'&&x!=='medio')break;
+  o.hecho[k]={x,c:orden(x)};
+ }
+}
+function oir(e){
+ for(let i=e.resultIndex;i<e.results.length;i++){
+  const r=e.results[i],texto=r[0].transcript,ant=oidos[i-1];
+  let o=oidos[i];
+  if(!o){
+   o=oidos[i]={hecho:[],texto:'',t:0};
+   /* algunos Android repiten la frase anterior dentro de la nueva: no anotarla dos veces */
+   if(/android/i.test(navigator.userAgent)&&ant&&ant.texto&&Date.now()-ant.cuando<1500&&texto.trim().startsWith(ant.texto.trim())){clearTimeout(ant.t);o.hecho=ant.hecho.slice()}
+  }
+  o.texto=texto;o.cuando=Date.now();
+  clearTimeout(o.t);
+  if(Date.now()<mudo){leer(texto).forEach((x,k)=>{o.hecho[k]=o.hecho[k]||{x,c:null}});continue}
+  /* Android marca como «final» con confianza 0 lo que aún está oyendo */
+  if(r.isFinal&&r[0].confidence!==0)usar(o,true);
+  else o.t=setTimeout(()=>usar(o,r.isFinal),r.isFinal?120:250);
+ }
+}
+function empezar(){
+ on=true;oidos=[];last=null;confirmar=false;
+ rec=new SR();rec.lang='es-US';rec.continuous=true;rec.interimResults=true;
+ rec.onstart=()=>{oidos=[]};
+ rec.onresult=oir;
  rec.onerror=e=>{if(/not-allowed|service|network|audio-capture/.test(e.error)){parar();alert(e.error==='not-allowed'?'Activa el permiso del micrófono.':'Este navegador no puede usar la voz. Prueba con Chrome.')}};
  rec.onend=()=>{if(on)setTimeout(()=>{try{on&&rec.start()}catch(e){}},250)};
  rec.start();
@@ -112,14 +143,14 @@ function empezar(){
  $('vz-b').textContent='⏹ Apagar voz';info('Te escucho');marcar();
 }
 function parar(){
- on=false;pend=null;clearTimeout(timer);if(rec){rec.onend=null;try{rec.abort()}catch(e){}}
+ on=false;oidos.forEach(o=>o&&clearTimeout(o.t));if(rec){rec.onend=null;try{rec.abort()}catch(e){}}
  if(lock){lock.release().catch(()=>{});lock=null}
  if($('vz-b'))$('vz-b').textContent='🎙️ Votar con tu voz';info('');marcar();
 }
 function ayuda(){
  if(!SR)return alert('Este navegador no puede usar la voz. Prueba con Chrome.');
  const d=document.createElement('div');d.id='vz-d';
- d.innerHTML=`<div><h3>🎙️ Votar con tu voz</h3><p>Di el número y se anota en la casilla marcada. Hay 2 segundos para decir <b>«y medio»</b>.</p><p><b>atrás</b> · <b>siguiente</b> · <b>borrar</b><br><b>pausa</b> · <b>sigue</b> · <b>retrocede</b> · <b>adelanta</b><br><b>réplica</b> · <b>repite</b> · <b>total</b><br><b>guardar</b> (luego «sí») · <b>salir</b></p><p>Habla suelto, con una pequeña pausa.</p><p style="border:2px solid #ffd34d;border-radius:12px;padding:10px">🎧 <b>Para una mejor experiencia, usa audífonos</b> (de cable o inalámbricos). Sin audífonos, puede que no se escuche tu voz mientras suena el video.</p><label><input type="checkbox" id="vz-v" ${voz?'checked':''}> Leer en voz alta</label><button class="btn" id="vz-go">Empezar</button><button class="btn s" id="vz-no">Cancelar</button></div>`;
+ d.innerHTML=`<div><h3>🎙️ Votar con tu voz</h3><p>Di el número: suena un pitido y pasa a la siguiente casilla. Si dices <b>«y medio»</b>, se suma a la que acabas de poner.</p><p><b>atrás</b> · <b>siguiente</b> · <b>borrar</b><br><b>pausa</b> · <b>sigue</b> · <b>retrocede</b> · <b>adelanta</b><br><b>réplica</b> · <b>repite</b> · <b>total</b><br><b>guardar</b> (luego «sí») · <b>salir</b></p><p>Puedes decir los números seguidos.</p><p style="border:2px solid #ffd34d;border-radius:12px;padding:10px">🎧 <b>Para una mejor experiencia, usa audífonos</b> (de cable o inalámbricos). Sin audífonos, puede que no se escuche tu voz mientras suena el video.</p><label><input type="checkbox" id="vz-v" ${voz?'checked':''}> Leer en voz alta</label><button class="btn" id="vz-go">Empezar</button><button class="btn s" id="vz-no">Cancelar</button></div>`;
  document.body.appendChild(d);
  $('vz-go').onclick=()=>{voz=$('vz-v').checked;d.remove();empezar()};
  $('vz-no').onclick=()=>d.remove();
