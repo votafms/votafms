@@ -113,6 +113,9 @@ function premio(x,prueba){const t=T.find(a=>a.id===x.id)||{n:x.n||'Trofeo',d:''}
   const quedan=mios().some(a=>!n.trv.includes(a.id));if(!quedan){go('baul');setTimeout(()=>{const v=document.querySelector('.vtr');v&&v.scrollIntoView({block:'center',behavior:'smooth'})},400)}}}
 setInterval(()=>{try{revisa()}catch(e){console.error('premio',e)}},900);
 const s=document.createElement('style');s.textContent=`
+/* el ganador ve su vitrina aunque su cuenta no la tenga guardada o falle el guardado */
+if(typeof vitrinaH==='function'){const base=vitrinaH;vitrinaH=function(){const yo=S.me,l=yo?mios():[];if(!l.length)return base();
+ const sh=yo.shop||{},own=Array.isArray(sh.own)?sh.own:[];S.me={...yo,trofeos:l,shop:{...sh,own:[...own,'lk_vitrina']}};try{return base()}finally{S.me=yo}}}
 /* vitrina con trofeos grandes: 3 por fila */
 html .vtgl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}html .vtsh{display:contents}
 html .vts{min-height:112px;padding:6px 2px;border-bottom:6px solid #d99a16}html .vts i{font-size:52px}html .vts i img{width:100%!important;max-width:92px;height:auto!important}html .vts b{font-size:11px}
