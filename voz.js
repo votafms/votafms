@@ -6,12 +6,13 @@ const CMD={atras:'atras',siguiente:'sig',borrar:'borrar',borra:'borrar',pausa:'p
 /* Solo vale si TODA la frase son órdenes o números (así se ignora casi todo el rap) */
 function leer(t){
  t=t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/(\d),(\d)/g,'$1.$2').replace(/[¿?¡!,;]|\.(?!\d)/g,' ');
+ t=t.replace(/\ba ?tras\b|\bdetras\b|\btras\b/g,'atras').replace(/\b(humo|juno|one)\b/g,'uno');
  t=t.replace(/[a-z]+/g,w=>w in W?W[w]:w).replace(/(\d+) (y medio|y media|(punto|coma) (5|cinco))/g,'$1.5').replace(/\by medio\b/g,'medio');
  const out=[];
  for(const w of t.split(/\s+/).filter(Boolean)){
   if(/^\d+(\.5)?$/.test(w)){if(+w>10&&!w.includes('.'))for(const d of w)out.push(+d);else out.push(+w)}
   else if(CMD.hasOwnProperty(w))out.push(CMD[w]);
-  else return [];
+  else if(!/^(eh|ah|em|ok|y|el|la|va|pon|ponle|a)$/.test(w))return [];
  }
  return out;
 }
@@ -32,7 +33,18 @@ function decir(t){
  const u=new SpeechSynthesisUtterance(t);u.lang='es-US';u.rate=1.2;mudo=Date.now()+4000;u.onend=u.onerror=()=>mudo=Date.now()+300;speechSynthesis.speak(u);
 }
 function pitido(hz){try{const a=pitido.a=pitido.a||new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);g.gain.value=.08;o.frequency.value=hz||880;o.start();o.stop(a.currentTime+.09)}catch(e){}}
+let vista=null;
+const elegida=()=>{const h=S.sheet||(S.fmt==='actual'?S.selA:S.selB);return h&&h.idx!=null?(h.ri!=null?h.ri:S.ri)+'_'+h.m+'_'+h.idx:null};
+/* si la persona movió la selección, la voz va a esa casilla */
+function seguir(){const k=on&&elegida();if(k&&k!==vista){cur=k;vista=k;last=null}}
+/* y si se mueve la voz, la selección va con ella */
+function llevar(c){
+ const h={ri:c.ri,m:c.m,idx:c.idx};
+ if(S.sheet)S.sheet={...S.sheet,...h,max:c.max,str:''};else if(isPC()||elegida()){if(S.fmt==='actual')S.selA=h;else S.selB=h}
+ vista=elegida();
+}
 function marcar(){
+ seguir();
  document.querySelectorAll('.vz-on').forEach(e=>e.classList.remove('vz-on'));
  const l=on?cells():[];if(!l.length)return;
  const c=l[pos(l)];cur=key(c);const e=document.querySelector(c.q);if(e)e.classList.add('vz-on');
@@ -48,7 +60,7 @@ function mover(d){
   }
   if(!l.length){cur=null;return di('Planilla completa. Di guardar.')}
  }
- i=Math.max(0,Math.min(l.length-1,i));cur=key(l[i]);R();marcar();
+ i=Math.max(0,Math.min(l.length-1,i));cur=key(l[i]);llevar(l[i]);R();marcar();
  const e=document.querySelector(l[i].q);if(e)e.scrollIntoView({block:'center',behavior:'auto'});
 }
 /* Anota al instante y pasa a la siguiente; «y medio» corrige la anterior */
@@ -59,6 +71,7 @@ function vale(c,v){
  return true;
 }
 function anotar(v){
+ seguir();
  const l=cells();if(!l.length)return null;
  const c=l[pos(l)];if(!vale(c,v))return null;
  poner(c,v);last=c;pitido();info(mc(c)+': '+txt(v));mover(1);return c;
@@ -72,6 +85,7 @@ function medio(c,v){
 function video(func,args){const f=document.querySelector('iframe[src*="youtube"]');if(f)f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*')}
 window.addEventListener('message',e=>{try{const t=JSON.parse(e.data).info.currentTime;if(typeof t==='number')T=t}catch(x){}});
 function orden(x){
+ seguir();
  if(confirmar){confirmar=false;if(x==='si'){saveVote();return parar()}if(x==='no')return di('Sin guardar')}
  if(typeof x==='number')return anotar(x);
  if(x==='medio'){
@@ -110,13 +124,16 @@ function usar(o,final){
    else if(x==='medio'&&typeof h.x==='number'){h.x=x;orden(x)}
    continue;
   }
-  if(!final&&typeof x!=='number'&&x!=='medio')break;
+  if(!final&&typeof x!=='number'&&!/^(medio|atras|sig|borrar|pausa|play)$/.test(x))break;
   o.hecho[k]={x,c:orden(x)};
  }
 }
 function oir(e){
  for(let i=e.resultIndex;i<e.results.length;i++){
-  const r=e.results[i],texto=r[0].transcript,ant=oidos[i-1];
+  const r=e.results[i],ant=oidos[i-1];
+  /* si la primera interpretación no es un número ni una orden, probar las otras */
+  const texto=(Array.from(r).find(a=>leer(a.transcript).length)||r[0]).transcript;
+  if(r.isFinal&&!leer(texto).length&&texto.trim())info('Oí «'+texto.trim().slice(-30)+'», repite');
   let o=oidos[i];
   if(!o){
    o=oidos[i]={hecho:[],texto:'',t:0};
@@ -132,12 +149,12 @@ function oir(e){
  }
 }
 function empezar(){
- on=true;oidos=[];last=null;confirmar=false;
- rec=new SR();rec.lang='es-US';rec.continuous=true;rec.interimResults=true;
+ vista=null;on=true;oidos=[];last=null;confirmar=false;
+ rec=new SR();rec.lang='es-US';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;
  rec.onstart=()=>{oidos=[]};
  rec.onresult=oir;
  rec.onerror=e=>{if(/not-allowed|service|network|audio-capture/.test(e.error)){parar();alert(e.error==='not-allowed'?'Activa el permiso del micrófono.':'Este navegador no puede usar la voz. Prueba con Chrome.')}};
- rec.onend=()=>{if(on)setTimeout(()=>{try{on&&rec.start()}catch(e){}},250)};
+ rec.onend=()=>{if(on)setTimeout(()=>{try{on&&rec.start()}catch(e){}},60)};
  rec.start();
  navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>lock=l).catch(()=>{});
  const l=cells(),c=l.find(c=>val(c)==null);cur=c?key(c):null;
@@ -159,6 +176,7 @@ function ayuda(){
 /* el botón va dentro de la pantalla de voto, arriba de la planilla: no tapa nada */
 let vz=null;
 function pon(){const d=$('dsp-voz'),a=d&&d.offsetParent?d:$('app');if(vz&&a&&vz.parentNode!==a)a.prepend(vz)}
+['keyup','click'].forEach(n=>document.addEventListener(n,()=>{if(on)setTimeout(marcar,40)}));
 if($('app'))new MutationObserver(()=>{if(S.v==='vote'&&S.bt)pon()}).observe($('app'),{childList:true});
 const css=document.createElement('style');
 css.textContent=`body.votando .cbz-nav{display:none!important}
