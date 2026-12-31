@@ -119,7 +119,7 @@ function parar(){
 function ayuda(){
  if(!SR)return alert('Este navegador no puede usar la voz. Prueba con Chrome.');
  const d=document.createElement('div');d.id='vz-d';
- d.innerHTML=`<div><h3>🎙️ Votar con tu voz</h3><p>Di el número y se anota en la casilla marcada. Hay 2 segundos para decir <b>«y medio»</b>.</p><p><b>atrás</b> · <b>siguiente</b> · <b>borrar</b><br><b>pausa</b> · <b>sigue</b> · <b>retrocede</b> · <b>adelanta</b><br><b>réplica</b> · <b>repite</b> · <b>total</b><br><b>guardar</b> (luego «sí») · <b>salir</b></p><p>Habla suelto, con una pequeña pausa. Con audífonos funciona mejor.</p><label><input type="checkbox" id="vz-v" ${voz?'checked':''}> Leer en voz alta</label><button class="btn" id="vz-go">Empezar</button><button class="btn s" id="vz-no">Cancelar</button></div>`;
+ d.innerHTML=`<div><h3>🎙️ Votar con tu voz</h3><p>Di el número y se anota en la casilla marcada. Hay 2 segundos para decir <b>«y medio»</b>.</p><p><b>atrás</b> · <b>siguiente</b> · <b>borrar</b><br><b>pausa</b> · <b>sigue</b> · <b>retrocede</b> · <b>adelanta</b><br><b>réplica</b> · <b>repite</b> · <b>total</b><br><b>guardar</b> (luego «sí») · <b>salir</b></p><p>Habla suelto, con una pequeña pausa.</p><p style="border:2px solid #ffd34d;border-radius:12px;padding:10px">🎧 <b>Para una mejor experiencia, usa audífonos</b> (de cable o inalámbricos). Sin audífonos, puede que no se escuche tu voz mientras suena el video.</p><label><input type="checkbox" id="vz-v" ${voz?'checked':''}> Leer en voz alta</label><button class="btn" id="vz-go">Empezar</button><button class="btn s" id="vz-no">Cancelar</button></div>`;
  document.body.appendChild(d);
  $('vz-go').onclick=()=>{voz=$('vz-v').checked;d.remove();empezar()};
  $('vz-no').onclick=()=>d.remove();
