@@ -124,8 +124,13 @@ function ayuda(){
  $('vz-go').onclick=()=>{voz=$('vz-v').checked;d.remove();empezar()};
  $('vz-no').onclick=()=>d.remove();
 }
+/* el botón va dentro de la pantalla de voto, arriba de la planilla: no tapa nada */
+let vz=null;
+function pon(){const a=$('app');if(vz&&a&&vz.parentNode!==a)a.prepend(vz)}
+if($('app'))new MutationObserver(()=>{if(S.v==='vote'&&S.bt)pon()}).observe($('app'),{childList:true});
 const css=document.createElement('style');
-css.textContent=`#vz{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+css.textContent=`body.votando .cbz-nav{display:none!important}
+#vz{margin:0 0 10px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 #vz button,#vz span{border:0;border-radius:20px;padding:10px 14px;font-weight:800;background:#6d28d9;color:#fff}#vz span{background:#000c}#vz span:empty{display:none}
 .vz-on{outline:3px solid #ffd34d!important;outline-offset:2px;box-shadow:0 0 14px #ffd34d!important}
 #vz-d{position:fixed;inset:0;z-index:9999;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -133,9 +138,9 @@ css.textContent=`#vz{position:fixed;left:12px;bottom:calc(84px + env(safe-area-i
 document.head.appendChild(css);
 setInterval(()=>{
  const ver=typeof S!=='undefined'&&S.v==='vote'&&!!S.bt;
- let b=$('vz');
- if(!ver){if(on)parar();if(b)b.remove();return}
- if(!b){b=document.createElement('div');b.id='vz';b.innerHTML='<span id="vz-t"></span><button id="vz-b">🎙️ Votar con tu voz</button>';document.body.appendChild(b);$('vz-b').onclick=()=>on?parar():ayuda()}
- if(on)marcar();
+ document.body.classList.toggle('votando',ver);
+ if(!ver){if(on)parar();if(vz)vz.remove();return}
+ if(!vz){const b=vz=document.createElement('div');b.id='vz';b.innerHTML='<span id="vz-t"></span><button id="vz-b">🎙️ Votar con tu voz</button>';pon();$('vz-b').onclick=()=>on?parar():ayuda()}
+ pon();if(on)marcar();
 },500);
 })();

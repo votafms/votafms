@@ -334,15 +334,15 @@ async function abStrike(){
   S.me={...S.me,ab:nx};S._cev=null;abModal(pen?3:n);try{R()}catch(e){}}
  finally{S._abBusy=false}}
 {const st=document.createElement('style');st.textContent='.abp{font-style:normal;font-size:10px;font-weight:900;color:#F87171;margin-left:3px;letter-spacing:.2px}';document.head.appendChild(st)}
-function coinOf(v){if(!v||v.free||v.imp)return 0;const l=L.find(x=>x.i===v.l);if(!l)return 0;const nw=(+v.ts||0)>=COIN_NEW_FROM,tr=ecoTier(+v.ts||0),b=tr?(tr.L&&tr.L[v.l]!=null?tr.L[v.l]:tr.d):nw?(COIN_L[v.l]||COIN_DEF):(COIN_L_OLD[v.l]||COIN_DEF_OLD);const r=boostAt(v.ts)?b*2:b;return penAt(v.ts)?Math.max(1,Math.floor(r/2)):r}
+function coinOf(v){if(!v||v.free||v.imp)return 0;const l=L.find(x=>x.i===v.l);if(!l)return 0;const t=+(v.ts0||v.ts)||0;const nw=t>=COIN_NEW_FROM,tr=ecoTier(t),b=tr?(tr.L&&tr.L[v.l]!=null?tr.L[v.l]:tr.d):nw?(COIN_L[v.l]||COIN_DEF):(COIN_L_OLD[v.l]||COIN_DEF_OLD);const r=boostAt(t)?b*2:b;return penAt(t)?Math.max(1,Math.floor(r/2)):r}
 /* Reglas anti-trampa de las monedas por votar (se aplican desde la fecha "from"):
    minGap = segundos mínimos entre un voto de liga y el siguiente · perDay = batallas de liga con monedas por día. */
 const VOTE_RULES={minGap:45,perDay:20,from:Date.parse('2026-11-12T00:00:00-04:00')};
 function coinPass(list){
  const out=new Map();let prev=-1e15,day='',cnt=0;
- [...(list||[])].filter(v=>v&&!v.free).sort((a,b)=>(a.ts||0)-(b.ts||0)).forEach(v=>{
+ [...(list||[])].filter(v=>v&&!v.free).sort((a,b)=>(a.ts0||a.ts||0)-(b.ts0||b.ts||0)).forEach(v=>{
   const base=coinOf(v);if(!base){out.set(v,{c:0,why:v.imp?'imp':''});return}
-  const t=+v.ts||0;let why='';
+  const t=+(v.ts0||v.ts)||0;let why='';
   if(t>=VOTE_RULES.from){const d=new Date(t).toDateString();if(d!==day){day=d;cnt=0}
    const RL=ecoRule(t);if(t-prev<RL.minGap*1000)why='rapido';else if(cnt>=RL.perDay)why='tope';else cnt++}
   prev=t;out.set(v,{c:why?0:base,why})});
