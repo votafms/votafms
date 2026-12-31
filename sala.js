@@ -84,12 +84,14 @@ const nh=navH;navH=function(){let x=nh.apply(this,arguments);if(!S.me)return x;c
 
 /* ===== Animación cuando te entregan un trofeo ===== */
 let datos=null,uid=null,off=null,ov=null;
+/* la vitrina usa la lista oficial de la gala, según el nombre de usuario */
+const mios=()=>{const u=low((S.me&&S.me.u)||'');return T.filter(t=>(t.id==='clan'?CLAN:G[t.id]).some(x=>low(x)===u)).map(t=>({id:t.id,n:t.n,ic:'🏆'}))};
 function escucha(){const me=typeof S!=='undefined'&&S.me&&S.me.uid;if(me===uid||(me&&!(typeof FB!=='undefined'&&FB&&FB.db)))return;
  if(off)off();off=datos=null;uid=me||null;if(ov){ov.remove();ov=null}if(!me)return;
  off=FB.fm.onSnapshot(FB.fm.doc(FB.db,'users',me),d=>{datos=d.exists()?d.data():null},e=>{console.error('premio',e);uid=null})}
 function revisa(){escucha();if(!datos||!S.me||S.me.uid!==uid||S.duelOn||document.getElementById('tutbox')||document.getElementById('waov'))return;
  if(typeof SHQ!=='undefined'&&SHQ.n>0)return;
- const l=Array.isArray(datos.trofeos)?datos.trofeos:[],sh=datos.shop;if(!sh||!(sh.v>=2))return;
+ const l=mios(),sh=datos.shop;if(!sh||!(sh.v>=2))return;
  const ids=l.map(x=>x.id),own=Array.isArray(sh.own)?sh.own:[],antes=Array.isArray(sh.trv)?sh.trv:[],vistos=antes.filter(i=>ids.includes(i));
  const sinVitrina=ids.length&&!own.includes('lk_vitrina'),cambio=JSON.stringify(S.me.trofeos||[])!==JSON.stringify(l);
  /* si no tienes la vitrina, se te da sin cobrar */
@@ -108,7 +110,7 @@ function premio(x,prueba){const t=T.find(a=>a.id===x.id)||{n:x.n||'Trofeo',d:''}
  document.body.appendChild(ov);
  const son=n=>setTimeout(()=>{try{SFX[n]()}catch(e){}},n==='horn'?100:1300);son('horn');son('clap');try{navigator.vibrate&&navigator.vibrate([80,60,80,60,300])}catch(e){}
  ov.querySelector('button').onclick=()=>{if(prueba)return vitrinaPrueba(x,t.n);const sh=S.me.shop||datos.shop,n={...sh,trv:[...new Set([...(sh.trv||[]),x.id])]};datos={...datos,shop:n};ov.remove();ov=null;shopSave(n,'No se pudo guardar tu trofeo.');
-  const quedan=(datos.trofeos||[]).some(a=>!n.trv.includes(a.id));if(!quedan){go('baul');setTimeout(()=>{const v=document.querySelector('.vtr');v&&v.scrollIntoView({block:'center',behavior:'smooth'})},400)}}}
+  const quedan=mios().some(a=>!n.trv.includes(a.id));if(!quedan){go('baul');setTimeout(()=>{const v=document.querySelector('.vtr');v&&v.scrollIntoView({block:'center',behavior:'smooth'})},400)}}}
 setInterval(()=>{try{revisa()}catch(e){console.error('premio',e)}},900);
 const s=document.createElement('style');s.textContent=`
 /* vitrina con trofeos grandes: 3 por fila */
