@@ -15,14 +15,16 @@ const T=[
 ['mic','Micrófono de Oro','Más batallas','gerardmarxismo tfk03 maz copo libaniel17 gonmar mau linexs17 eutanestesia yuanyifms tiagomc'],
 ['mvp','El MVP','#1 en Rendimiento','linexs17 fandemecha gerardmarxismo eutanestesia tiagomc tfk03 mau yuanyifms gonmar pancu22 copo']
 ].map(([id,n,d,l])=>({id,n,d,l:Array.isArray(l)?l:l.split(' ').filter(Boolean)}));
-let G=null,err='',host=null,raiz=null,vivo=null;
+let G=null,err='',host=null,raiz=null,vivo=null,vivoH=null,NH=[];
 const low=x=>String(x).trim().toLowerCase();
 /* ganadores en directo: la sala cambia sola mientras se van entregando */
 function enVivo(){if(vivo||!(typeof FB!=='undefined'&&FB&&FB.db))return;err='';const fm=FB.fm;
  vivo=fm.onSnapshot(fm.query(fm.collection(FB.db,'users'),fm.where('trofeos','!=',null)),async us=>{
-  const g={},ids={};us.docs.forEach(d=>{const u=d.data();if(u.ban)return;(u.trofeos||[]).forEach(t=>{(g[t.id]=g[t.id]||[]).push(u.u||'?');if(t.id==='clan')ids[d.id]=1})});
-  if(g.clan)try{const cl=await fm.getDocs(fm.collection(FB.db,'clanes')),n=cl.docs.map(d=>d.data()).filter(c=>c.st!=='x'&&(c.ids||[]).some(i=>ids[i])).map(c=>c.n||c.t||'Clan');if(n.length)g.clan=n}catch(e){console.error(e)}
-  G=g;pinta()},e=>{console.error(e);vivo=null;err='No se pudieron cargar los ganadores.';pinta()})}
+  const g={},ids={};us.docs.forEach(d=>{const u=d.data();if(u.ban)return;(u.trofeos||[]).forEach(t=>{(g[t.id]=g[t.id]||[]).push(u.u||'?');if(t.id==='clan')ids[d.id]=u.u||'?'})});
+  if(g.clan)try{const cl=await fm.getDocs(fm.collection(FB.db,'clanes')),m=cl.docs.map(d=>d.data()).filter(c=>c.st!=='x'&&(c.ids||[]).some(i=>ids[i])).map(c=>[c.n||c.t||'Clan',(c.ids||[]).filter(i=>ids[i]).map(i=>ids[i])]);if(m.length){g.cm=m;g.clan=m.map(c=>c[0])}}catch(e){console.error(e)}
+  G=g;pinta()},e=>{console.error(e);vivo=null;err='No se pudieron cargar los ganadores.';pinta()});
+ /* nominados del Modo Historia: las 10 mejores partidas subidas */
+ if(!vivoH)vivoH=fm.onSnapshot(fm.query(fm.collection(FB.db,'users'),fm.where('hist','!=',null)),q=>{NH=q.docs.map(d=>d.data()).filter(u=>!u.ban&&u.hist.e>0).sort((a,b)=>b.hist.e-a.hist.e).slice(0,10).map(u=>u.u||'?');T.find(t=>t.id==='cypher').l=NH;pinta()},e=>console.error('nominados historia',e))}
 window.salaAbrir=()=>{err='';go('sala');sync()};
 const art=(id,z)=>window.trImg?trImg(id,z):'🏆';
 const CI={'Mundillo Freestyle':['#a855f7','💀'],'Los goats':['#ec4899','🔥'],'Español HDP':['#f97316','💎'],'Fanáticos del Lápiz':['#facc15','👑'],ARGENVOTOS:['#06b6d4','🛡️'],'Pichitas Flacidas':['#06b6d4','⚡'],TripleG:['#a855f7','🎤'],jm1:['#ef4444','🛡️'],pesados:['#ef4444','🛡️'],tlf:['#ec4899','👑']};
@@ -31,7 +33,7 @@ const html=()=>`<div class="sl"><button class="sl-v" onclick="go('home')">← Vo
  ${err?`<div class="sl-e">${err} <button onclick="salaAbrir()">Reintentar</button></div>`:''}
  <div class="sl-g">${T.map(t=>{const w=(G&&G[t.id])||[],ws=w.map(low);
   return `<section class="sl-c${w.length?' ok':''}">${art(t.id,170)}<h2>${t.n}</h2><i class="sl-r"></i><small>${t.d}</small>
-  <div class="sl-w">${w.length?`<em>🏆 Ganador${w.length>1?'es':''}</em>${w.map(x=>`<b>${esc(x)}</b>`).join('')}`:`<em>${G?'Se revela pronto':'Cargando…'}</em>`}</div>
+  <div class="sl-w">${w.length?`<em>🏆 Ganador${w.length>1?'es':''}</em>${w.map(x=>`<b>${esc(x)}</b>`).join('')}${t.id==='clan'&&G.cm?G.cm.map(([n,l])=>`<details><summary>Ver los ${l.length} ganadores de ${esc(n)}</summary><div>${l.map(x=>`<span>${esc(x)}</span>`).join('')}</div></details>`).join(''):''}`:`<em>${G?'Se revela pronto':'Cargando…'}</em>`}</div>
   ${t.l.length?`<h3>Nominados</h3><ul class="${t.id==='clan'?'cl':''}">${t.l.map(x=>`<li${ws.includes(low(x))?' class="g"':''}>${t.id==='clan'?`<span style="border-color:${CI[x][0]}">${CI[x][1]}</span>`:''}${esc(x)}</li>`).join('')}</ul>`:''}</section>`}).join('')}</div></div>`;
 /* La sala va en su propia capa aislada: los estilos y temas de la página no la pueden descuadrar */
 const CSS=`:host{position:fixed;inset:0;z-index:6;overflow-y:auto;overscroll-behavior:contain;background:#120c2b;color:#fff;font:14px/1.35 system-ui,Roboto,sans-serif;text-align:left;-webkit-text-size-adjust:100%}
@@ -48,10 +50,30 @@ const CSS=`:host{position:fixed;inset:0;z-index:6;overflow-y:auto;overscroll-beh
 .sl-c>img{max-width:70%;height:auto!important}.sl-r{display:block;width:90px;height:3px;margin:6px auto;background:#ffc83d}
 .sl-c ul.cl{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.sl-c ul.cl li{display:flex;align-items:center;gap:6px;text-align:left}.sl-c ul.cl span{flex:none;display:grid;place-items:center;width:30px;height:30px;border:3px solid;border-radius:50%;background:#0d0b16;font-size:13px}
 @media(min-width:700px){.sl-c{flex:0 1 320px}}
-@media(min-width:900px){.sl{padding-top:90px}}`;
-function pinta(){if(raiz)raiz.getElementById('c').innerHTML=html()}
+@media(min-width:900px){.sl{padding-top:90px}}
+:host{background:radial-gradient(ellipse at 50% 0,#3b1d7a,#120c2b 45%,#08061a)}
+.sl{max-width:1400px}.sl-h h1{font-size:30px;letter-spacing:2px}.sl-h p{font-size:15px}
+.sl-c{background:linear-gradient(#2b1d60,#1a1140);border:2px solid #d9a52a;border-radius:24px;padding:20px 16px;box-shadow:0 0 22px #ffc83d26}
+.sl-c.ok{border:3px solid #ffd35a;box-shadow:0 0 26px #ffc83d66}
+.sl-c>img{width:200px!important;max-width:70%}.sl-c h2{font-size:24px}.sl-c>small{color:#ffd35a;font-size:15px}.sl-r{display:none}
+.sl-w{margin:14px 0;border:1px solid #5b449f}.sl-w b{font-size:22px}.sl-c h3{display:none}
+.sl-c ul{font-size:16px;gap:7px 8px;border-top:1px solid #5b449f;padding-top:14px}.sl-c ul.cl{grid-template-columns:1fr 1fr}.sl-c ul.cl li{justify-content:center;text-align:center}.sl-c ul.cl span{display:none}
+.sl-w details{margin-top:8px}.sl-w summary{cursor:pointer;color:#c4b5fd;font-weight:700;padding:6px}.sl-w details div{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-top:6px;overflow-wrap:anywhere}
+@media(min-width:700px){.sl-g{display:grid;grid-template-columns:repeat(2,1fr);align-items:stretch}}
+@media(min-width:1000px){.sl-g{grid-template-columns:repeat(4,1fr)}.sl-w b{font-size:20px}.sl-c ul{font-size:14px}}
+/* siempre 4, 4 y 4, igual que en PC; en el celular se desliza a los lados */
+:host{overflow:auto}
+.sl{box-sizing:border-box;width:100%;min-width:820px;padding-left:10px;padding-right:10px}
+.sl-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch}
+.sl-c{padding:14px 8px;border-radius:18px}.sl-c>img{width:140px!important;max-width:85%}
+.sl-c h2{font-size:18px}.sl-c>small{font-size:13px}.sl-w{padding:8px 4px}.sl-w b{font-size:18px}
+.sl-c ul,.sl-c ul.cl{grid-template-columns:repeat(2,minmax(0,1fr));font-size:11.5px;gap:6px 3px}.sl-w details div{grid-template-columns:1fr}
+.sl-h h1{font-size:38px}`;
+/* en pantallas angostas se encoge toda la sala para que quepan las 4 columnas */
+const ajusta=()=>{const e=raiz&&raiz.querySelector('.sl');if(e)e.style.zoom=Math.min(1,innerWidth/820)};addEventListener('resize',ajusta);
+function pinta(){if(!raiz)return;const c=raiz.getElementById('c'),a=[...c.querySelectorAll('details')].map(d=>d.open);c.innerHTML=html();c.querySelectorAll('details').forEach((d,i)=>d.open=!!a[i]);ajusta()}
 function sync(){const on=typeof S!=='undefined'&&!!S.me&&S.v==='sala';
- if(!on){if(host){host.remove();host=raiz=null}if(vivo){vivo();vivo=null}G=null;return}
+ if(!on){if(host){host.remove();host=raiz=null}if(vivo){vivo();vivo=null}if(vivoH){vivoH();vivoH=null}G=null;return}
  if(!host){host=document.createElement('div');host.id='vfaw';raiz=host.attachShadow({mode:'open'});raiz.innerHTML=`<style>${CSS}</style><div id="c"></div>`;document.body.appendChild(host);pinta()}
  enVivo()}
 VIEW.sala=()=>{setTimeout(sync,0);return ''};
