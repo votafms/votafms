@@ -16,7 +16,7 @@ function leer(t){
  return out;
 }
 window.vzLeer=leer;
-let on=false,rec=null,cur=null,oidos=[],last=null,confirmar=false,voz=true,T=0,lock=null,mudo=0;
+let on=false,rec=null,cur=null,oidos=[],last=null,confirmar=false,T=0,lock=null,mudo=0;
 const $=id=>document.getElementById(id),key=c=>c.ri+'_'+c.m+'_'+c.idx;
 function cells(){
  if(S.fmt==='actual')return aOrder().map(c=>({...c,max:c.ri===1?repMaxA():ACT[c.idx].max,half:!!S.hf,q:`[onclick="pickA(${c.ri},${c.m},${c.idx})"]`}));
@@ -26,11 +26,12 @@ const pos=l=>{const i=l.findIndex(c=>key(c)===cur);return i<0?0:i};
 const val=c=>S.sc[c.ri][c.m][c.idx];
 const mc=c=>c.m?S.bt.b:S.bt.a;
 function info(t){const e=$('vz-t');if(e)e.textContent=t}
-function di(t){
- info(t);if(!voz||!window.speechSynthesis)return;
+const di=info;
+function decir(t){
+ info(t);if(!window.speechSynthesis)return;
  const u=new SpeechSynthesisUtterance(t);u.lang='es-US';u.rate=1.2;mudo=Date.now()+4000;u.onend=u.onerror=()=>mudo=Date.now()+300;speechSynthesis.speak(u);
 }
-function pitido(){try{const a=pitido.a=pitido.a||new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);g.gain.value=.08;o.frequency.value=880;o.start();o.stop(a.currentTime+.09)}catch(e){}}
+function pitido(hz){try{const a=pitido.a=pitido.a||new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);g.gain.value=.08;o.frequency.value=hz||880;o.start();o.stop(a.currentTime+.09)}catch(e){}}
 function marcar(){
  document.querySelectorAll('.vz-on').forEach(e=>e.classList.remove('vz-on'));
  const l=on?cells():[];if(!l.length)return;
@@ -53,8 +54,8 @@ function mover(d){
 /* Anota al instante y pasa a la siguiente; «y medio» corrige la anterior */
 const txt=v=>String(v).replace('.',',');
 function vale(c,v){
- if(v>c.max){di('Máximo '+c.max);return false}
- if(v%1&&!c.half){di('Aquí no hay medios');return false}
+ if(v>c.max){pitido(220);di('Máximo '+c.max);return false}
+ if(v%1&&!c.half){pitido(220);di('Aquí no hay medios');return false}
  return true;
 }
 function anotar(v){
@@ -89,8 +90,8 @@ function orden(x){
  else if(x==='play')video('playVideo');
  else if(x==='retro'||x==='adel')video('seekTo',[Math.max(0,T+(x==='adel'?10:-10)),true]);
  else if(x==='rep'){if(S.rep!=='voted'){S.fmt==='actual'?votarReplicaA():votarReplica();cur=null;const l=cells(),c=l.find(c=>val(c)==null);if(c){cur=key(c);R()}di('Réplica')}}
- else if(x==='repite')di(last&&val(last)!=null?mc(last)+', '+String(val(last)).replace('.',','):'Nada todavía');
- else if(x==='total'){const s=m=>String(S.sc.filter((r,i)=>S.fmt==='actual'?i===0:!(S.rounds[i]&&S.rounds[i].rep)).reduce((a,r)=>a+r[m].reduce((b,v)=>b+(v||0),0),0)).replace('.',',');di(S.bt.a+' '+s(0)+', '+S.bt.b+' '+s(1))}
+ else if(x==='repite')decir(last&&val(last)!=null?mc(last)+', '+String(val(last)).replace('.',','):'Nada todavía');
+ else if(x==='total'){const s=m=>String(S.sc.filter((r,i)=>S.fmt==='actual'?i===0:!(S.rounds[i]&&S.rounds[i].rep)).reduce((a,r)=>a+r[m].reduce((b,v)=>b+(v||0),0),0)).replace('.',',');decir(S.bt.a+' '+s(0)+', '+S.bt.b+' '+s(1))}
  else if(x==='guardar'){
   const falta=S.fmt==='actual'?cells().some(c=>val(c)==null):S.ri<S.rounds.length;
   if(falta)return di('Todavía faltan puntos');
@@ -150,9 +151,9 @@ function parar(){
 function ayuda(){
  if(!SR)return alert('Este navegador no puede usar la voz. Prueba con Chrome.');
  const d=document.createElement('div');d.id='vz-d';
- d.innerHTML=`<div><h3>🎙️ Votar con tu voz</h3><p>Di el número: suena un pitido y pasa a la siguiente casilla. Si dices <b>«y medio»</b>, se suma a la que acabas de poner.</p><p><b>atrás</b> · <b>siguiente</b> · <b>borrar</b><br><b>pausa</b> · <b>sigue</b> · <b>retrocede</b> · <b>adelanta</b><br><b>réplica</b> · <b>repite</b> · <b>total</b><br><b>guardar</b> (luego «sí») · <b>salir</b></p><p>Puedes decir los números seguidos.</p><p style="border:2px solid #ffd34d;border-radius:12px;padding:10px">🎧 <b>Para una mejor experiencia, usa audífonos</b> (de cable o inalámbricos). Sin audífonos, puede que no se escuche tu voz mientras suena el video.</p><label><input type="checkbox" id="vz-v" ${voz?'checked':''}> Leer en voz alta</label><button class="btn" id="vz-go">Empezar</button><button class="btn s" id="vz-no">Cancelar</button></div>`;
+ d.innerHTML=`<div><h3>🎙️ Votar con tu voz</h3><p>Di el número: suena un pitido y pasa a la siguiente casilla. Si dices <b>«y medio»</b>, se suma a la que acabas de poner.</p><p><b>atrás</b> · <b>siguiente</b> · <b>borrar</b><br><b>pausa</b> · <b>sigue</b> · <b>retrocede</b> · <b>adelanta</b><br><b>réplica</b> · <b>repite</b> · <b>total</b><br><b>guardar</b> (luego «sí») · <b>salir</b></p><p>Puedes decir los números seguidos.</p><p style="border:2px solid #ffd34d;border-radius:12px;padding:10px">🎧 <b>Para una mejor experiencia, usa audífonos</b> (de cable o inalámbricos). Sin audífonos, puede que no se escuche tu voz mientras suena el video.</p><p>La app no habla mientras votas: solo pita. Te lee en voz alta únicamente si dices <b>total</b> o <b>repite</b>.</p><button class="btn" id="vz-go">Empezar</button><button class="btn s" id="vz-no">Cancelar</button></div>`;
  document.body.appendChild(d);
- $('vz-go').onclick=()=>{voz=$('vz-v').checked;d.remove();empezar()};
+ $('vz-go').onclick=()=>{d.remove();empezar()};
  $('vz-no').onclick=()=>d.remove();
 }
 /* el botón va dentro de la pantalla de voto, arriba de la planilla: no tapa nada */
