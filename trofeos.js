@@ -1,11 +1,12 @@
 /* Trofeos VotaFMS: listas de destacados (solo administrador) y entrega */
 (function(){
-const T=[['mic','Micrófono de Oro','batallas','v'],['mvp','El MVP','puntos','t'],['llama','Llama Eterna','días de racha','r'],['magnate','El Magnate','monedas','c'],['album','Maestro del Álbum','cartas','a'],['cabezon','Rey Cabezón','cabezones','z'],['estrella','Superestrella','especiales','es'],['logros','Cazalogros','logros','l'],['percha','Percha de Oro','objetos','o'],['cypher','Leyenda del Cypher','',null],['clan','Escudo del Clan','puntos del clan','clan'],['querido','El Más Querido','likes','likes']];
+const T=[['mic','Micrófono de Oro','batallas','v'],['mvp','El MVP','puntos','t'],['llama','Llama Eterna','días de racha','r'],['magnate','El Magnate','monedas','c'],['album','Maestro del Álbum','cartas','a'],['cabezon','Rey Cabezón','cabezones','z'],['estrella','Superestrella','especiales','es'],['logros','Cazalogros','logros','l'],['percha','Percha de Oro','objetos','o'],['cypher','Leyenda del Cypher','estrellas de historia','hi'],['clan','Escudo del Clan','puntos del clan','clan'],['querido','El Más Querido','likes','likes']];
 const W={v:10,st:5,o:8,a:4,l:15,z:3,es:10};
 let D=null,busy=false,msg='';
 function stats(u){const r=u.rend||{},sh=u.shop||{},st=u.st||{},own=Array.isArray(sh.own)?sh.own.length:0;
  const x={v:+r.v||0,c:r.e==null?+r.c||0:Math.max(0,+r.e+Math.max(0,+sh.bonus||0)-(+sh.spent||0)),o:own+(+r.o||0),a:+r.a||0,l:+r.l||0,z:+r.z||0,es:+r.es||0,r:Math.max(+st.best||0,+st.n||0)};
  const act=st.last&&dgap(st.last,dkey())<=1?+st.n||0:0;
+ x.hi=+(u.hist&&u.hist.e)||0;
  x.t=x.v*W.v+act*W.st+x.o*W.o+x.a*W.a+x.l*W.l+x.z*W.z+x.es*W.es+Math.floor(x.c/20);return x}
 async function load(){if(busy)return;busy=true;msg='Cargando…';R();
  try{const fm=FB.fm;usersCacheClear();
@@ -29,6 +30,12 @@ async function give(id,uids){const t=T.find(x=>x[0]===id);if(busy||!confirm('¿E
    await vitrina(uid,p);ok++}catch(e){console.error(e);bad++}}
  msg='«'+t[1]+'»: entregado a '+ok+(bad?', fallaron '+bad:'')+'.';busy=false;R()}
 window.trLoad=load;
+/* Modo Historia: cada celular sube su mejor partida (estrellas y misiones) */
+async function subeHistoria(){try{if(!(typeof S!=='undefined'&&S.me&&S.me.uid&&typeof FB!=='undefined'&&FB&&FB.db))return;const id=S.me.uid;let e=0,m=0;
+ for(const n of ['','_s2','_s3']){const d=JSON.parse(localStorage.getItem('vfms_hist_'+id+n)||'null');if(!d||!d.done)continue;const v=Object.values(d.done),s=v.reduce((a,b)=>a+(+b||0),0);if(s>e||(s===e&&v.length>m)){e=s;m=v.length}}
+ const k='vfms_hist_pub_'+id,sig=e+'/'+m,[pe,pm]=(localStorage.getItem(k)||'0/0').split('/').map(Number);if(e<pe||(e===pe&&m<=pm))return;
+ await B.updateUser(id,{hist:{e,m}});localStorage.setItem(k,sig)}catch(x){console.error('historia',x)}}
+setTimeout(subeHistoria,9000);setInterval(subeHistoria,30000);
 window.trAll=async()=>{await rendAll();load()};
 window.trGive=id=>give(id,win(T.find(x=>x[0]===id)[3]).map(r=>r.uid));
 function panel(){
@@ -36,7 +43,6 @@ function panel(){
  if(!D)return top;
  const man=`<div class="card"><b>Entregar o quitar a mano</b><div class="mu">Marca uno o varios usuarios y elige el trofeo.</div><div style="max-height:220px;overflow:auto;margin:6px 0">${[...D].sort((a,b)=>a.u.localeCompare(b.u)).map(r=>`<label style="display:flex;gap:10px;align-items:center;padding:7px 2px"><input type="checkbox" class="tr-mu" value="${r.uid}" style="width:20px;height:20px;flex:none">${esc(r.u)}</label>`).join('')}</div><select id="tr-mt">${T.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('')}</select><button class="btn s" onclick="salaPrueba(document.getElementById('tr-mt').value)">👁 Probar (solo yo)</button><button class="btn" onclick="trMan()">Entregar</button><button class="btn s" onclick="trDel()">Quitar</button></div>`;
  return top+man+T.map(([id,n,un,k])=>{const h=`<div class="card"><b>${trImg(id,34)} ${n}</b>`;
-  if(!k)return h+`<div class="mu">El Modo Historia se guarda en cada celular: marca a los ganadores arriba, en «Entregar o quitar a mano».</div></div>`;
   const l=rank(k);if(!l.length)return h+'<div class="mu">Sin datos todavía.</div></div>';
   const w=win(k),row=r=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0"><span>${r.x[k]===l[0].x[k]?'🥇 ':''}${esc(r.u)}${k==='clan'?' · '+esc(r.cn):''}</span><b>${r.x[k]}</b></div>`;
   return h+w.map(row).join('')+`<details><summary class="mu">Ver los siguientes (${un})</summary>${l.slice(w.length,w.length+10).map(row).join('')}</details><button class="btn" onclick="trGive('${id}')">Entregar a ${w.length===1?'1 ganador':w.length+' ganadores'}</button></div>`}).join('')}
