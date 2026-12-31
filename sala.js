@@ -85,7 +85,7 @@ const nh=navH;navH=function(){let x=nh.apply(this,arguments);if(!S.me)return x;c
 /* ===== Animación cuando te entregan un trofeo ===== */
 let datos=null,uid=null,off=null,ov=null;
 /* la vitrina usa la lista oficial de la gala, según el nombre de usuario */
-const mios=()=>{const u=low((S.me&&S.me.u)||'');return T.filter(t=>(t.id==='clan'?CLAN:G[t.id]).some(x=>low(x)===u)).map(t=>({id:t.id,n:t.n,ic:'🏆'}))};
+const mios=nom=>{const u=low(nom||(S.me&&S.me.u)||'');return T.filter(t=>(t.id==='clan'?CLAN:G[t.id]).some(x=>low(x)===u)).map(t=>({id:t.id,n:t.n,ic:'🏆'}))};
 function escucha(){const me=typeof S!=='undefined'&&S.me&&S.me.uid;if(me===uid||(me&&!(typeof FB!=='undefined'&&FB&&FB.db)))return;
  if(off)off();off=datos=null;uid=me||null;if(ov){ov.remove();ov=null}if(!me)return;
  off=FB.fm.onSnapshot(FB.fm.doc(FB.db,'users',me),d=>{datos=d.exists()?d.data():null},e=>{console.error('premio',e);uid=null})}
@@ -112,10 +112,28 @@ function premio(x,prueba){const t=T.find(a=>a.id===x.id)||{n:x.n||'Trofeo',d:''}
  ov.querySelector('button').onclick=()=>{if(prueba)return vitrinaPrueba(x,t.n);const sh=S.me.shop||datos.shop,n={...sh,trv:[...new Set([...(sh.trv||[]),x.id])]};datos={...datos,shop:n};ov.remove();ov=null;shopSave(n,'No se pudo guardar tu trofeo.');
   const quedan=mios().some(a=>!n.trv.includes(a.id));if(!quedan){go('baul');setTimeout(()=>{const v=document.querySelector('.vtr');v&&v.scrollIntoView({block:'center',behavior:'smooth'})},400)}}}
 setInterval(()=>{try{revisa()}catch(e){console.error('premio',e)}},900);
-const s=document.createElement('style');s.textContent=`
 /* el ganador ve su vitrina aunque su cuenta no la tenga guardada o falle el guardado */
 if(typeof vitrinaH==='function'){const base=vitrinaH;vitrinaH=function(){const yo=S.me,l=yo?mios():[];if(!l.length)return base();
  const sh=yo.shop||{},own=Array.isArray(sh.own)?sh.own:[];S.me={...yo,trofeos:l,shop:{...sh,own:[...own,'lk_vitrina']}};try{return base()}finally{S.me=yo}}}
+/* ===== Trofeos en el perfil: 2 a la vista, se desliza. El dueño elige (shop.trp) ===== */
+const TP={};let editar=false,pos={};
+function perfilTrofeos(u,isMe,uid){const todos=mios(u&&u.u);if(!todos.length)return '';const k=isMe?'yo':uid;let sel;
+ if(isMe)sel=((S.me&&S.me.shop)||{}).trp;
+ else{if(!(k in TP)){TP[k]=null;B.getUser(uid).then(p=>{TP[k]=(p&&p.shop&&p.shop.trp)||0;R()}).catch(()=>{delete TP[k]})}
+  if(TP[k]===null)return '';sel=TP[k]}
+ const l=Array.isArray(sel)?todos.filter(t=>sel.includes(t.id)):todos;if(!l.length&&!isMe)return '';
+ setTimeout(()=>{const e=document.getElementById('trfila');if(e)e.scrollLeft=pos[k]||0},0);
+ return `<div class="pv-h">🏆 Trofeos · ${l.length}</div>
+ <div id="trfila" onscroll="trPos('${k}',this.scrollLeft)" style="display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 4px;padding:2px 4px 10px;scrollbar-width:none">${l.map(t=>`<div class="card" style="flex:0 0 calc(50% - 6px);box-sizing:border-box;min-width:0;margin:0;padding:12px 6px;text-align:center;scroll-snap-align:start;border:2px solid #ffc83d">${art(t.id,110)}<b style="display:block;font-size:14px;margin-top:6px">${t.n}</b></div>`).join('')}</div>
+ ${l.length>2?'<div class="mu" style="text-align:center;font-size:12px">‹ Desliza para ver más ›</div>':''}
+ ${isMe?`<button class="btn s" onclick="trEditar()">${editar?'Listo':'Elegir trofeos'}</button>${editar?`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${todos.map(t=>{const on=l.some(x=>x.id===t.id);return `<button style="border:2px solid #d9a52a;border-radius:20px;padding:7px 12px;font:700 13px system-ui,sans-serif;background:${on?'#ffd35a':'transparent'};color:${on?'#241653':'inherit'}" aria-pressed="${on}" onclick="trElegir('${t.id}')">${on?'✓ ':''}${t.n}</button>`}).join('')}</div>`:''}`:''}`}
+window.trPos=(k,x)=>{pos[k]=x};
+window.trEditar=()=>{editar=!editar;R()};
+window.trElegir=id=>{const sh=S.me.shop;if(!sh||!(sh.v>=2))return alert('Tu cuenta aún no puede guardar la elección. Recarga la página.');
+ const todos=mios().map(t=>t.id),act=Array.isArray(sh.trp)?sh.trp:todos;
+ shopSave({...sh,trp:act.includes(id)?act.filter(x=>x!==id):todos.filter(x=>x===id||act.includes(x))},'No se pudo guardar tus trofeos.')};
+if(typeof profileHead==='function'){const base=profileHead;profileHead=function(u,isMe,uid){return base.apply(this,arguments)+perfilTrofeos(u,isMe,uid)}}
+const s=document.createElement('style');s.textContent=`
 /* vitrina con trofeos grandes: 3 por fila */
 html .vtgl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}html .vtsh{display:contents}
 html .vts{min-height:112px;padding:6px 2px;border-bottom:6px solid #d99a16}html .vts i{font-size:52px}html .vts i img{width:100%!important;max-width:92px;height:auto!important}html .vts b{font-size:11px}
