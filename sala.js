@@ -72,16 +72,21 @@ function revisa(){escucha();if(!datos||!S.me||S.me.uid!==uid||S.duelOn||document
  const ids=l.map(x=>x.id),own=Array.isArray(sh.own)?sh.own:[],antes=Array.isArray(sh.trv)?sh.trv:[],vistos=antes.filter(i=>ids.includes(i));
  const sinVitrina=ids.length&&!own.includes('lk_vitrina'),cambio=JSON.stringify(S.me.trofeos||[])!==JSON.stringify(l);
  /* si no tienes la vitrina, se te da sin cobrar */
- if(sinVitrina||vistos.length!==antes.length){const n={...sh,own:sinVitrina?[...own,'lk_vitrina']:own,trv:vistos};datos={...datos,shop:n};S.me={...S.me,trofeos:l};shopSave(n,'No se pudo guardar tu vitrina.');return}
+ if(sinVitrina||vistos.length!==antes.length){const n={...sh,own:sinVitrina?[...own,'lk_vitrina']:own,trv:vistos};datos={...datos,shop:n};S.me={...S.me,trofeos:l,shop:sh};shopSave(n,'No se pudo guardar tu vitrina.');return}
  if(cambio){S.me={...S.me,trofeos:l,shop:sh};R()}
  const x=l.find(t=>!vistos.includes(t.id));if(x&&!ov)premio(x)}
-function premio(x){const t=T.find(a=>a.id===x.id)||{n:x.n||'Trofeo',d:''};
+window.salaPrueba=id=>{if(!ov)premio({id},true)};
+/* prueba: no guarda nada en Firebase, solo se ve en este celular */
+function vitrinaPrueba(x,n){const yo=S.me;let h='';try{const sh=yo.shop||{};S.me={...yo,trofeos:[{id:x.id,n}],shop:{...sh,own:[...(sh.own||[]),'lk_vitrina']}};h=vitrinaH()}finally{S.me=yo}
+ ov.innerHTML=`<div class="pm-in"><div class="pm-k">PRUEBA · NADIE MÁS LO VE</div>${h}<button style="animation:none">Cerrar prueba</button></div>`;
+ ov.querySelector('button').onclick=()=>{ov.remove();ov=null}}
+function premio(x,prueba){const t=T.find(a=>a.id===x.id)||{n:x.n||'Trofeo',d:''};
  ov=document.createElement('div');ov.id='premov';ov.setAttribute('role','dialog');
  ov.innerHTML=`<div class="pm-rayos"></div><div class="pm-flash"></div>${Array.from({length:70},()=>`<i class="pm-c" style="left:${Math.random()*100}%;background:${['#ffd35a','#fff0a8','#f59e0b','#db2777','#8b5cf6','#22d3ee'][Math.random()*6|0]};animation-delay:${(1.4+Math.random()*3).toFixed(2)}s;animation-duration:${(2.4+Math.random()*2.5).toFixed(2)}s"></i>`).join('')}
  <div class="pm-in"><div class="pm-k">¡HAS GANADO EL TROFEO!</div><div class="pm-t"><div class="pm-aro"></div><div class="pm-aro b"></div>${art(x.id,280)}</div><h2>${esc(t.n)}</h2><p>${esc(t.d)} · VotaFMS Awards 2026</p><button>Guardar en mi vitrina</button></div>`;
  document.body.appendChild(ov);
  const son=n=>setTimeout(()=>{try{SFX[n]()}catch(e){}},n==='horn'?100:1300);son('horn');son('clap');try{navigator.vibrate&&navigator.vibrate([80,60,80,60,300])}catch(e){}
- ov.querySelector('button').onclick=()=>{const sh=S.me.shop||datos.shop,n={...sh,trv:[...new Set([...(sh.trv||[]),x.id])]};datos={...datos,shop:n};ov.remove();ov=null;shopSave(n,'No se pudo guardar tu trofeo.');
+ ov.querySelector('button').onclick=()=>{if(prueba)return vitrinaPrueba(x,t.n);const sh=S.me.shop||datos.shop,n={...sh,trv:[...new Set([...(sh.trv||[]),x.id])]};datos={...datos,shop:n};ov.remove();ov=null;shopSave(n,'No se pudo guardar tu trofeo.');
   const quedan=(datos.trofeos||[]).some(a=>!n.trv.includes(a.id));if(!quedan){go('baul');setTimeout(()=>{const v=document.querySelector('.vtr');v&&v.scrollIntoView({block:'center',behavior:'smooth'})},400)}}}
 setInterval(()=>{try{revisa()}catch(e){console.error('premio',e)}},900);
 const s=document.createElement('style');s.textContent=`

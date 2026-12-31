@@ -18,7 +18,7 @@ const rank=k=>D.filter(r=>r.x[k]>0).sort((a,b)=>b.x[k]-a.x[k]);
 const win=k=>{const l=rank(k);return l.filter(r=>r.x[k]===l[0].x[k])};
 /* La vitrina se regala sin cobrar monedas */
 async function vitrina(uid,p){const sh=p.shop&&p.shop.v>=2?p.shop:shopPatch(p).shop,own=Array.isArray(sh.own)?sh.own:[];
- if(own.includes('lk_vitrina'))return;const shop={...sh,own:[...own,'lk_vitrina']};await B.updateUser(uid,{shop});if(S.me.uid===uid)S.me={...S.me,shop}}
+ if(own.includes('lk_vitrina'))return;const shop={...sh,own:[...own,'lk_vitrina']};await B.updateUser(uid,p.shop&&p.shop.v>=2?{'shop.own':FB.fm.arrayUnion('lk_vitrina')}:{shop});if(S.me.uid===uid)S.me={...S.me,shop}}
 const sel=()=>[[...document.querySelectorAll('.tr-mu:checked')].map(x=>x.value),document.getElementById('tr-mt').value];
 window.trMan=()=>{const [u,id]=sel();if(u.length)give(id,u);else alert('Marca al menos un usuario.')};
 window.trDel=async()=>{const [u,id]=sel();if(!u.length||busy||!confirm('¿Quitar este trofeo a '+u.length+' usuario(s)?'))return;busy=true;
@@ -34,7 +34,7 @@ window.trGive=id=>give(id,win(T.find(x=>x[0]===id)[3]).map(r=>r.uid));
 function panel(){
  const top=`<div class="card"><b>🏆 Trofeos</b><div class="mu">Primero actualiza los datos y después revisa las listas. Los empatados en el primer lugar reciben el trofeo.</div><button class="btn" onclick="trAll()">Actualizar datos de todos</button>${msg?`<div class="mu">${esc(msg)}</div>`:''}${D?`<div class="mu">${D.length} usuarios</div>`:`<button class="btn s" onclick="trLoad()">Ver listas sin actualizar</button>`}</div>`;
  if(!D)return top;
- const man=`<div class="card"><b>Entregar o quitar a mano</b><div class="mu">Marca uno o varios usuarios y elige el trofeo.</div><div style="max-height:220px;overflow:auto;margin:6px 0">${[...D].sort((a,b)=>a.u.localeCompare(b.u)).map(r=>`<label style="display:flex;gap:10px;align-items:center;padding:7px 2px"><input type="checkbox" class="tr-mu" value="${r.uid}" style="width:20px;height:20px;flex:none">${esc(r.u)}</label>`).join('')}</div><select id="tr-mt">${T.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('')}</select><button class="btn" onclick="trMan()">Entregar</button><button class="btn s" onclick="trDel()">Quitar</button></div>`;
+ const man=`<div class="card"><b>Entregar o quitar a mano</b><div class="mu">Marca uno o varios usuarios y elige el trofeo.</div><div style="max-height:220px;overflow:auto;margin:6px 0">${[...D].sort((a,b)=>a.u.localeCompare(b.u)).map(r=>`<label style="display:flex;gap:10px;align-items:center;padding:7px 2px"><input type="checkbox" class="tr-mu" value="${r.uid}" style="width:20px;height:20px;flex:none">${esc(r.u)}</label>`).join('')}</div><select id="tr-mt">${T.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('')}</select><button class="btn s" onclick="salaPrueba(document.getElementById('tr-mt').value)">👁 Probar (solo yo)</button><button class="btn" onclick="trMan()">Entregar</button><button class="btn s" onclick="trDel()">Quitar</button></div>`;
  return top+man+T.map(([id,n,un,k])=>{const h=`<div class="card"><b>${trImg(id,34)} ${n}</b>`;
   if(!k)return h+`<div class="mu">El Modo Historia se guarda en cada celular: marca a los ganadores arriba, en «Entregar o quitar a mano».</div></div>`;
   const l=rank(k);if(!l.length)return h+'<div class="mu">Sin datos todavía.</div></div>';
