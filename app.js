@@ -297,7 +297,7 @@ const SHOP_DS={boost:'Duplica todas tus monedas durante 1 o 3 horas. Se puede co
 function shopRar(p){return p>=500?['leg','Legendario']:p>=300?['epi','Épico']:p>=150?['rar','Raro']:['com','Común']}
 const NEON_C=['#22D3EE','#F472B6','#A3E635','#FB923C'];
 function shopS(){const s=S.me&&S.me.shop;return s&&typeof s==='object'?s:{own:[],spent:0}}
-function shopOwns(id){const s=shopS();return Array.isArray(s.own)&&s.own.includes(id)}
+function shopOwns(id){const s=shopS();return (Array.isArray(s.own)&&s.own.includes(id))||(id==='lk_vitrina'&&!!((S.me&&S.me.lk&&S.me.lk.owned)||[]).includes(id))}
 function boostEnd(){const l=shopS().boostLog;return Array.isArray(l)&&l.length?(+l[l.length-1].e||0):0}
 function boostOn(){return boostEnd()>Date.now()}
 function boostAt(ts){const l=(S._blo||shopS()).boostLog;if(!Array.isArray(l))return false;ts=+ts||0;return l.some(w=>ts>=w.s&&ts<w.e)}
@@ -524,6 +524,7 @@ async function suitEq(on,sid){if(!S.me)return;const IDS=suitIds(sid),prev=Array.
  let nx=prev.filter(x=>{const q=OUTFITS.find(y=>y.id===x);return q&&!IDS.includes(x)&&!(on&&sl.includes(q.slot))});if(on)nx=[...nx,...IDS];
  S.me={...S.me,fit:nx};R();try{await B.updateUser(S.me.uid,{fit:nx})}catch(e){S.me={...S.me,fit:prev};R();try{achFail('No se pudo guardar el atuendo.')}catch(_){}}}
 function shopPv(it){
+ if(it.id==='lk_vitrina')return `<div class="shpv"><div class="lqvt"><i>🏆</i><i>👑</i><i>🔥</i><i>⭐</i></div></div>`;
  if(it.k==='suit'){const S0=SUITS[it.id]||SUITS.suit_familia;return `<div class="shpv"><div class="suitm big" style="--f1:${S0.f1};--f2:${S0.f2}">${stkSvg(30,true,S0.ids)}</div></div>`}
  if(it.k==='boost')return `<div class="shpv"><div class="bstv"><span class="bz">⚡</span><div><b>x2</b><em>todas tus monedas · ${it.bh||1} hora${(it.bh||1)>1?'s':''}</em></div></div></div>`;
  if(it.k==='fx')return `<div class="shpv"><div class="fxv">${it.ic}</div><button class="shtry" onclick="event.stopPropagation();shopTry('${it.id}')">▶ Probar</button></div>`;
