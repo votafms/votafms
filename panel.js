@@ -8,11 +8,12 @@
  if(!ADM_TABS.some(x=>x[0]==='hist'))ADM_TABS.push(['hist','📖 Modo historia']);
 
  const CATS=[
-  ['cont','📅','Contenido',['cal','vid','plan','cartas']],
-  ['eco','💰','Economía',['coins','eco','sorteo','pase','lim','hist']],
-  ['com','👥','Comunidad',['regalos','col','com','msg','ban','enc','clan']],
+  ['cont','📅','Contenido',['cal','vid','plan','cartas','esp','hist']],
+  ['eco','💰','Economía',['coins','eco','sorteo','pase','lim']],
+  ['com','👥','Comunidad',['regalos','col','com','msg','ban','enc','clan','rach']],
   ['are','🎴','Medias',['arena']],
-  ['sys','⚙️','Sistema',['mnt','avi','ver']]
+  ['pre','🏆','Premios',['trofeos','t27']],
+  ['sys','⚙️','Sistema',['mnt','avi','ver','herr','rx','uso']]
  ];
  const lab=t=>{const m=String(t).match(/^([^\p{L}\p{N}]+)\s*(.*)$/u);return m?[m[1].trim(),m[2]]:['',String(t)]};
  const cats=()=>{const have=new Set(ADM_TABS.map(x=>x[0])),known=new Set();CATS.forEach(c=>c[3].forEach(k=>known.add(k)));

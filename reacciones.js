@@ -137,8 +137,8 @@ const vb=VIEW.baul;if(vb)VIEW.baul=function(){const h=vb.apply(this,arguments),l
 /* ---- administrador ---- */
 window.rxAdmin=async id=>{if(!(typeof isAdmin==='function'&&isAdmin()))return;const n=off.includes(id)?off.filter(x=>x!==id):[...off,id];
  try{await FB.fm.setDoc(ref(),{off:n});off=n;R()}catch(e){achFail('No se pudo guardar.')}};
-const va=VIEW.admin;VIEW.admin=function(){const h=va.apply(this,arguments);if(!(typeof isAdmin==='function'&&isAdmin()))return h;if(Date.now()-visto>30000){visto=Date.now();setTimeout(cargar,0)}
- return `<details class="card"><summary><b>😄 Reacciones (activar o desactivar)</b></summary>${L.map(c=>`<button class="btn s" onclick="rxAdmin('${c[0]}')">${off.includes(c[0])?'❌ Apagada':'✅ Activa'} · ${c[1]}</button>`).join('')}</details>`+h};
+window.ADM_RX=()=>{if(Date.now()-visto>30000){visto=Date.now();setTimeout(cargar,0)}
+ return `<div class="card"><b>😄 Reacciones (activar o desactivar)</b>${L.map(c=>`<button class="btn s" onclick="rxAdmin('${c[0]}')">${off.includes(c[0])?'❌ Apagada':'✅ Activa'} · ${c[1]}</button>`).join('')}</div>`};
 const st=document.createElement('style');st.textContent=`
 .rx-pop{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));z-index:12500;pointer-events:none}.rx-el{left:12px}.rx-yo{right:12px}
 .rx-glo{position:relative;width:112px;padding:5px 6px 3px;background:#fff;border:3px solid #160f12;border-radius:22px;box-shadow:0 0 0 2px var(--c),0 6px 16px #0008;text-align:center;color:#160f12;animation:rx-in .4s cubic-bezier(.2,1.8,.4,1)}

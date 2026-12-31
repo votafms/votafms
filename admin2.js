@@ -83,8 +83,9 @@ async function recoger(){const uid=S.me&&S.me.uid;if(!uid||visto===uid||!window.
 setInterval(recoger,5000);
 
 /* botones que solo ve el administrador */
-const va=VIEW.admin;VIEW.admin=function(){const h=va.apply(this,arguments);if(!adm())return h;
- return `<div class="card"><b>Herramientas nuevas</b><button class="a2b" onclick="a2Ultra()">🐢 Modo PC lenta en este aparato: ${leer()?'ACTIVADO':'apagado'}</button><button class="a2b" onclick="a2Rachas()">🔥 Devolver rachas</button>${Object.keys(N).map(k=>`<button class="a2b" onclick="a2Uso('${k}')">👁 Quién usa: ${N[k]}</button>`).join('')}</div>`+h};
+window.ADM_HERR=()=>`<div class="card"><b>Rendimiento de este aparato</b><button class="a2b" onclick="a2Ultra()">🐢 Modo PC lenta en este aparato: ${leer()?'ACTIVADO':'apagado'}</button></div>`;
+window.ADM_RACH=()=>`<div class="card"><b>Rachas</b><button class="a2b" onclick="a2Rachas()">🔥 Devolver rachas</button></div>`;
+window.ADM_USO=()=>`<div class="card"><b>Quién usa cada cosa</b>${Object.keys(N).map(k=>`<button class="a2b" onclick="a2Uso('${k}')">👁 Quién usa: ${N[k]}</button>`).join('')}</div>`;
 setInterval(()=>{let b=document.getElementById('a2f');const k=adm()?donde(null):null;
  if(!k){if(b)b.remove();return}
  if(!b){b=document.createElement('button');b.id='a2f';b.className='a2b';document.body.appendChild(b)}

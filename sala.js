@@ -76,7 +76,7 @@ function sync(){const on=typeof S!=='undefined'&&!!S.me&&S.v==='sala';
  if(!host){host=document.createElement('div');host.id='vfaw';raiz=host.attachShadow({mode:'open'});raiz.innerHTML=`<style>${CSS}</style><div id="c"></div>`;document.body.appendChild(host);pinta()}
  enVivo()}
 VIEW.sala=()=>{setTimeout(sync,0);return ''};
-setInterval(sync,300);
+setInterval(sync,500);
 /* pestaña «Awards» en la barra de abajo, al lado de Historia */
 const nh=navH;navH=function(){let x=nh.apply(this,arguments);if(!S.me)return x;const on=S.v==='sala';
  if(on)x=x.replace(/ class="on"/g,' class=""').replace(/ aria-current="page"/g,'');
@@ -111,7 +111,7 @@ function premio(x,prueba){const t=T.find(a=>a.id===x.id)||{n:x.n||'Trofeo',d:''}
  const son=n=>setTimeout(()=>{try{SFX[n]()}catch(e){}},n==='horn'?100:1300);son('horn');son('clap');try{navigator.vibrate&&navigator.vibrate([80,60,80,60,300])}catch(e){}
  ov.querySelector('button').onclick=()=>{if(prueba)return vitrinaPrueba(x,t.n);const sh=S.me.shop||datos.shop,n={...sh,trv:[...new Set([...(sh.trv||[]),x.id])]};datos={...datos,shop:n};ov.remove();ov=null;shopSave(n,'No se pudo guardar tu trofeo.');
   const quedan=mios().some(a=>!n.trv.includes(a.id));if(!quedan){go('baul');setTimeout(()=>{const v=document.querySelector('.vtr');v&&v.scrollIntoView({block:'center',behavior:'smooth'})},400)}}}
-setInterval(()=>{try{revisa()}catch(e){console.error('premio',e)}},900);
+setInterval(()=>{try{revisa()}catch(e){console.error('premio',e)}},3000);
 /* el ganador ve su vitrina aunque su cuenta no la tenga guardada o falle el guardado */
 if(typeof vitrinaH==='function'){const base=vitrinaH;vitrinaH=function(){const yo=S.me,l=yo?mios():[];if(!l.length)return base();
  const sh=yo.shop||{},own=Array.isArray(sh.own)?sh.own:[];S.me={...yo,trofeos:l,shop:{...sh,own:[...own,'lk_vitrina']}};try{return base()}finally{S.me=yo}}}

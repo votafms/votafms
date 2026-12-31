@@ -101,7 +101,7 @@ window.esDia=async id=>{if(!isAdmin()||busy)return;let ids=delDia().map(c=>c.id)
 function panel(){pedir();const on=delDia().map(c=>c.id);
  return `<p class="mu">${esc(msg)}</p>${editor()}<div class="card"><b>Mercado de hoy (${on.length}/10)</b><p class="mu">Toca para poner o quitar. Con «Editar» cambias la carta.</p>
 <div class="es-g">${lista.map(c=>`<div>${carta(c)}<button class="es-buy" onclick="esDia('${esc(c.id)}')" ${c.pub?'':'disabled'}>${on.includes(c.id)?'✕ Quitar de hoy':'+ Poner hoy'}</button><button class="btn s" onclick="esEdit('${esc(c.id)}')">Editar</button></div>`).join('')}</div></div>`}
-const pa=VIEW.admin;if(pa)VIEW.admin=function(){const h=pa.apply(this,arguments);return isAdmin()?`<button class="es-big" onclick="esPanel()">✨ ${abierto?'Cerrar':'Gestionar'} cartas especiales</button>${abierto?panel():''}`+h:h};
+window.ADM_ESP=()=>`<button class="es-big" onclick="esPanel()">✨ ${abierto?'Cerrar':'Gestionar'} cartas especiales</button>${abierto?panel():''}`;
 css.textContent+=`.es-big{display:flex;justify-content:center;gap:8px;width:100%;margin:16px 0;padding:16px;border:2px solid #ffd45e;border-radius:18px;background:linear-gradient(120deg,#4c1d95,#c026d3,#f59e0b);color:#fff;font-weight:800;font-size:17px;box-shadow:0 6px 22px #c026d366;cursor:pointer}
 .es-t{display:flex;gap:8px;margin:12px 0}.es-t button,.es-buy{flex:1;width:100%;padding:11px;border:0;border-radius:14px;background:#ffffff1f;color:#fff;font-weight:800;cursor:pointer}.es-buy{margin-top:8px}
 .es-t button.on,.es-buy{background:linear-gradient(120deg,#7c3aed,#db2777)}.es-buy:disabled{background:#374151;cursor:default}`;
