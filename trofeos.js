@@ -11,7 +11,7 @@ async function load(){if(busy)return;busy=true;msg='Cargando…';R();
  try{const fm=FB.fm;usersCacheClear();
   const [us,lk,cl]=await Promise.all([B.listUsersFull(),fm.getDocs(fm.collection(FB.db,'likes')),fm.getDocs(fm.collection(FB.db,'clanes'))]);
   const likes={};lk.docs.forEach(d=>{const to=d.data().to;likes[to]=(likes[to]||0)+1});
-  const clan={};cl.docs.forEach(d=>{const c=d.data();if(c.st==='x')return;const ids=c.ids||[],p=ids.reduce((a,i)=>a+(+((c.m||{})[i]||{}).p||0),0);ids.forEach(i=>clan[i]={p,n:c.n||c.t||'Clan'})});
+  const clan={};cl.docs.forEach(d=>{const c=d.data();if(c.st==='x')return;const ids=c.ids||[],p=+c.pts||0; /* los mismos puntos que se ven en el ranking de clanes */ids.forEach(i=>clan[i]={p,n:c.n||c.t||'Clan'})});
   D=us.filter(u=>!u.ban).map(u=>({uid:u.uid,u:u.u||'?',x:{...stats(u),likes:likes[u.uid]||0,clan:(clan[u.uid]||{}).p||0},cn:(clan[u.uid]||{}).n||''}));msg=''}
  catch(e){console.error(e);msg='No se pudo cargar: '+(e.code||e.message)}busy=false;R()}
 const rank=k=>D.filter(r=>r.x[k]>0).sort((a,b)=>b.x[k]-a.x[k]);
@@ -19,10 +19,10 @@ const win=k=>{const l=rank(k);return l.filter(r=>r.x[k]===l[0].x[k])};
 /* La vitrina se regala sin cobrar monedas */
 async function vitrina(uid,p){const sh=p.shop&&p.shop.v>=2?p.shop:shopPatch(p).shop,own=Array.isArray(sh.own)?sh.own:[];
  if(own.includes('lk_vitrina'))return;const shop={...sh,own:[...own,'lk_vitrina']};await B.updateUser(uid,{shop});if(S.me.uid===uid)S.me={...S.me,shop}}
-const sel=()=>[document.getElementById('tr-mu').value,document.getElementById('tr-mt').value];
-window.trMan=()=>{const [u,id]=sel();if(u)give(id,[u])};
-window.trDel=async()=>{const [uid,id]=sel();if(!uid||busy||!confirm('¿Quitar este trofeo a este usuario?'))return;busy=true;
- try{const p=await B.getUser(uid),nx=(p.trofeos||[]).filter(x=>x.id!==id);await B.updateUser(uid,{trofeos:nx});if(S.me.uid===uid)S.me={...S.me,trofeos:nx};msg='Trofeo quitado.'}catch(e){console.error(e);msg='No se pudo quitar: '+(e.code||e.message)}busy=false;R()};
+const sel=()=>[[...document.querySelectorAll('.tr-mu:checked')].map(x=>x.value),document.getElementById('tr-mt').value];
+window.trMan=()=>{const [u,id]=sel();if(u.length)give(id,u);else alert('Marca al menos un usuario.')};
+window.trDel=async()=>{const [u,id]=sel();if(!u.length||busy||!confirm('¿Quitar este trofeo a '+u.length+' usuario(s)?'))return;busy=true;
+ try{for(const uid of u){const p=await B.getUser(uid),nx=(p.trofeos||[]).filter(x=>x.id!==id);await B.updateUser(uid,{trofeos:nx});if(S.me.uid===uid)S.me={...S.me,trofeos:nx}}msg='Trofeo quitado.'}catch(e){console.error(e);msg='No se pudo quitar.'}busy=false;R()};
 async function give(id,uids){const t=T.find(x=>x[0]===id);if(busy||!confirm('¿Entregar «'+t[1]+'» a '+uids.length+' usuario(s)?'))return;busy=true;msg='Entregando…';R();
  let ok=0,bad=0;for(const uid of uids){try{const p=await B.getUser(uid),l=Array.isArray(p.trofeos)?p.trofeos:[];
    if(!l.some(x=>x.id===id)){const nx=[...l,{id,n:t[1],ic:'🏆'}];await B.updateUser(uid,{trofeos:nx});if(S.me.uid===uid)S.me={...S.me,trofeos:nx}}
@@ -31,13 +31,12 @@ async function give(id,uids){const t=T.find(x=>x[0]===id);if(busy||!confirm('¿E
 window.trLoad=load;
 window.trAll=async()=>{await rendAll();load()};
 window.trGive=id=>give(id,win(T.find(x=>x[0]===id)[3]).map(r=>r.uid));
-window.trOne=()=>{const v=document.getElementById('tr-u').value;if(v)give('cypher',[v])};
 function panel(){
  const top=`<div class="card"><b>🏆 Trofeos</b><div class="mu">Primero actualiza los datos y después revisa las listas. Los empatados en el primer lugar reciben el trofeo.</div><button class="btn" onclick="trAll()">Actualizar datos de todos</button>${msg?`<div class="mu">${esc(msg)}</div>`:''}${D?`<div class="mu">${D.length} usuarios</div>`:`<button class="btn s" onclick="trLoad()">Ver listas sin actualizar</button>`}</div>`;
  if(!D)return top;
- const man=`<div class="card"><b>Entregar o quitar a mano</b><select id="tr-mu"><option value="">Elegir usuario</option>${[...D].sort((a,b)=>a.u.localeCompare(b.u)).map(r=>`<option value="${r.uid}">${esc(r.u)}</option>`).join('')}</select><select id="tr-mt">${T.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('')}</select><button class="btn" onclick="trMan()">Entregar</button><button class="btn s" onclick="trDel()">Quitar</button></div>`;
+ const man=`<div class="card"><b>Entregar o quitar a mano</b><div class="mu">Marca uno o varios usuarios y elige el trofeo.</div><div style="max-height:220px;overflow:auto;margin:6px 0">${[...D].sort((a,b)=>a.u.localeCompare(b.u)).map(r=>`<label style="display:flex;gap:10px;align-items:center;padding:7px 2px"><input type="checkbox" class="tr-mu" value="${r.uid}" style="width:20px;height:20px;flex:none">${esc(r.u)}</label>`).join('')}</div><select id="tr-mt">${T.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('')}</select><button class="btn" onclick="trMan()">Entregar</button><button class="btn s" onclick="trDel()">Quitar</button></div>`;
  return top+man+T.map(([id,n,un,k])=>{const h=`<div class="card"><b>${trImg(id,34)} ${n}</b>`;
-  if(!k)return h+`<div class="mu">El Modo Historia se guarda en cada celular: elige tú al ganador.</div><select id="tr-u"><option value="">Elegir usuario</option>${[...D].sort((a,b)=>a.u.localeCompare(b.u)).map(r=>`<option value="${r.uid}">${esc(r.u)}</option>`).join('')}</select><button class="btn" onclick="trOne()">Entregar</button></div>`;
+  if(!k)return h+`<div class="mu">El Modo Historia se guarda en cada celular: marca a los ganadores arriba, en «Entregar o quitar a mano».</div></div>`;
   const l=rank(k);if(!l.length)return h+'<div class="mu">Sin datos todavía.</div></div>';
   const w=win(k),row=r=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0"><span>${r.x[k]===l[0].x[k]?'🥇 ':''}${esc(r.u)}${k==='clan'?' · '+esc(r.cn):''}</span><b>${r.x[k]}</b></div>`;
   return h+w.map(row).join('')+`<details><summary class="mu">Ver los siguientes (${un})</summary>${l.slice(w.length,w.length+10).map(row).join('')}</details><button class="btn" onclick="trGive('${id}')">Entregar a ${w.length===1?'1 ganador':w.length+' ganadores'}</button></div>`}).join('')}

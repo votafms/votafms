@@ -1,0 +1,97 @@
+/* ===== Sala de Trofeos: VotaFMS Awards 2026 (la ven todos los usuarios) ===== */
+(function(){
+/* [id, nombre, por qué se gana, nominados] */
+const T=[
+['percha','Percha de Oro','Más ropa y objetos','pancu22 copo gonmar manixsk1 fandemecha tiagomc juliana mau jecik eutanestesia linexs17'],
+['magnate','El Magnate','Más monedas','eltorment eugenius fandemecha gonmar libaniel17 maz sensus gerardmarxismo eutanestesia tfk03 jm1'],
+['cabezon','Rey Cabezón','Más Cabezones','vince copo gonmar linexs17 betaw idantet tiagomc eutanestesia tfk03 mau gerardmarxismo'],
+['estrella','Superestrella','Más cartas especiales','eltorment gazir_000 gonmar betaw ceodeincognito matias pollo_mc sergio_free linexs17 lidkylw unazir'],
+['album','Maestro del Álbum','Más cartas','fandemecha linexs17 ceodeincognito arz jul gerardmarxismo ibaieltrollerxd7 gonmar betaw copo eutanestesia yuanyifms pancu22 xdanix16'],
+['logros','Cazalogros','Más logros','yuanyifms betaw fandemecha juliana xdanix16 gonmar pancu22 jul copo eutanestesia linexs17'],
+['querido','El Más Querido','Más likes en su perfil','manixsk1 linexs17 pancu22 jecik fandemecha copo eutanestesia zait juliana gonmar medster'],
+['llama','Llama Eterna','Mayor racha','juliana ceodeincognito eutanestesia dagr tiagomc linexs17 zanto_ms copo xdanix16 gonmar pancu22'],
+['clan','Escudo del Clan','Mejor clan',['Mundillo Freestyle','Los goats','Español HDP','Fanáticos del Lápiz','ARGENVOTOS','Pichitas Flacidas','TripleG','jm1','pesados','tlf']],
+['cypher','Leyenda del Cypher','Modo Historia',''],
+['mic','Micrófono de Oro','Más batallas','gerardmarxismo tfk03 maz copo libaniel17 gonmar mau linexs17 eutanestesia yuanyifms tiagomc'],
+['mvp','El MVP','#1 en Rendimiento','linexs17 fandemecha gerardmarxismo eutanestesia tiagomc tfk03 mau yuanyifms gonmar pancu22 copo']
+].map(([id,n,d,l])=>({id,n,d,l:Array.isArray(l)?l:l.split(' ').filter(Boolean)}));
+let G=null,busy=false,err='',at=0;
+const low=x=>String(x).trim().toLowerCase();
+/* ganadores = quien ya tiene el trofeo entregado en su cuenta */
+async function cargar(){if(busy)return;busy=true;err='';
+ try{const fm=FB.fm,us=await fm.getDocs(fm.query(fm.collection(FB.db,'users'),fm.where('trofeos','!=',null)));
+  const g={},ids={};us.docs.forEach(d=>{const u=d.data();if(u.ban)return;(u.trofeos||[]).forEach(t=>{(g[t.id]=g[t.id]||[]).push(u.u||'?');if(t.id==='clan')ids[d.id]=u.u||'?'})});
+  if(g.clan)try{const cl=await fm.getDocs(fm.collection(FB.db,'clanes')),n=cl.docs.map(d=>d.data()).filter(c=>c.st!=='x'&&(c.ids||[]).some(i=>ids[i])).map(c=>c.n||c.t||'Clan');if(n.length)g.clan=n}catch(e){console.error(e)}
+  G=g}
+ catch(e){console.error(e);err='No se pudieron cargar los ganadores.'}
+ busy=false;at=Date.now();if(S.v==='sala')R()}
+window.salaAbrir=()=>{at=0;go('sala')};
+const art=(id,z)=>window.trImg?trImg(id,z):'🏆';
+const CI={'Mundillo Freestyle':['#a855f7','💀'],'Los goats':['#ec4899','🔥'],'Español HDP':['#f97316','💎'],'Fanáticos del Lápiz':['#facc15','👑'],ARGENVOTOS:['#06b6d4','🛡️'],'Pichitas Flacidas':['#06b6d4','⚡'],TripleG:['#a855f7','🎤'],jm1:['#ef4444','🛡️'],pesados:['#ef4444','🛡️'],tlf:['#ec4899','👑']};
+VIEW.sala=()=>{if(!busy&&Date.now()-at>30000)cargar();
+ return `<div class="sl"><button class="sl-v" onclick="go('home')">← Volver</button>
+ <div class="sl-h"><h1>VOTAFMS AWARDS 2026</h1><p>Sala de Trofeos</p></div>
+ ${err?`<div class="sl-e">${err} <button onclick="salaAbrir()">Reintentar</button></div>`:''}
+ <div class="sl-g">${T.map(t=>{const w=(G&&G[t.id])||[],ws=w.map(low);
+  return `<section class="sl-c${w.length?' ok':''}">${art(t.id,170)}<h2>${t.n}</h2><i class="sl-r"></i><small>${t.d}</small>
+  <div class="sl-w">${w.length?`<em>🏆 Ganador${w.length>1?'es':''}</em>${w.map(x=>`<b>${esc(x)}</b>`).join('')}`:`<em>${G?'Se revela pronto':'Cargando…'}</em>`}</div>
+  ${t.l.length?`<h3>Nominados</h3><ul class="${t.id==='clan'?'cl':''}">${t.l.map(x=>`<li${ws.includes(low(x))?' class="g"':''}>${t.id==='clan'?`<span style="border-color:${CI[x][0]}">${CI[x][1]}</span>`:''}${esc(x)}</li>`).join('')}</ul>`:''}</section>`}).join('')}</div></div>`};
+/* pestaña «Awards» en la barra de abajo, al lado de Historia */
+const nh=navH;navH=function(){let x=nh.apply(this,arguments);if(!S.me)return x;const on=S.v==='sala';
+ if(on)x=x.replace(/ class="on"/g,' class=""').replace(/ aria-current="page"/g,'');
+ return x+`<button class="${on?'on':''}" onclick="salaAbrir()" aria-label="Awards"${on?' aria-current="page"':''}><span class="ni" style="font-size:18px;line-height:20px">🏆</span><span class="nl">Awards</span></button>`};
+
+/* ===== Animación cuando te entregan un trofeo ===== */
+let datos=null,uid=null,off=null,ov=null;
+function escucha(){const me=typeof S!=='undefined'&&S.me&&S.me.uid;if(me===uid||(me&&!(typeof FB!=='undefined'&&FB&&FB.db)))return;
+ if(off)off();off=datos=null;uid=me||null;if(ov){ov.remove();ov=null}if(!me)return;
+ off=FB.fm.onSnapshot(FB.fm.doc(FB.db,'users',me),d=>{datos=d.exists()?d.data():null},e=>{console.error('premio',e);uid=null})}
+function revisa(){escucha();if(!datos||!S.me||S.me.uid!==uid||S.duelOn||document.getElementById('tutbox')||document.getElementById('waov'))return;
+ if(typeof SHQ!=='undefined'&&SHQ.n>0)return;
+ const l=Array.isArray(datos.trofeos)?datos.trofeos:[],sh=datos.shop;if(!sh||!(sh.v>=2))return;
+ const ids=l.map(x=>x.id),own=Array.isArray(sh.own)?sh.own:[],antes=Array.isArray(sh.trv)?sh.trv:[],vistos=antes.filter(i=>ids.includes(i));
+ const sinVitrina=ids.length&&!own.includes('lk_vitrina'),cambio=JSON.stringify(S.me.trofeos||[])!==JSON.stringify(l);
+ /* si no tienes la vitrina, se te da sin cobrar */
+ if(sinVitrina||vistos.length!==antes.length){const n={...sh,own:sinVitrina?[...own,'lk_vitrina']:own,trv:vistos};datos={...datos,shop:n};S.me={...S.me,trofeos:l};shopSave(n,'No se pudo guardar tu vitrina.');return}
+ if(cambio){S.me={...S.me,trofeos:l,shop:sh};at=0;R()}
+ const x=l.find(t=>!vistos.includes(t.id));if(x&&!ov)premio(x)}
+function premio(x){const t=T.find(a=>a.id===x.id)||{n:x.n||'Trofeo',d:''};
+ ov=document.createElement('div');ov.id='premov';ov.setAttribute('role','dialog');
+ ov.innerHTML=`<div class="pm-rayos"></div><div class="pm-flash"></div>${Array.from({length:70},()=>`<i class="pm-c" style="left:${Math.random()*100}%;background:${['#ffd35a','#fff0a8','#f59e0b','#db2777','#8b5cf6','#22d3ee'][Math.random()*6|0]};animation-delay:${(1.4+Math.random()*3).toFixed(2)}s;animation-duration:${(2.4+Math.random()*2.5).toFixed(2)}s"></i>`).join('')}
+ <div class="pm-in"><div class="pm-k">¡HAS GANADO EL TROFEO!</div><div class="pm-t"><div class="pm-aro"></div><div class="pm-aro b"></div>${art(x.id,280)}</div><h2>${esc(t.n)}</h2><p>${esc(t.d)} · VotaFMS Awards 2026</p><button>Guardar en mi vitrina</button></div>`;
+ document.body.appendChild(ov);
+ const son=n=>setTimeout(()=>{try{SFX[n]()}catch(e){}},n==='horn'?100:1300);son('horn');son('clap');try{navigator.vibrate&&navigator.vibrate([80,60,80,60,300])}catch(e){}
+ ov.querySelector('button').onclick=()=>{const sh=S.me.shop||datos.shop,n={...sh,trv:[...new Set([...(sh.trv||[]),x.id])]};datos={...datos,shop:n};ov.remove();ov=null;shopSave(n,'No se pudo guardar tu trofeo.');
+  const quedan=(datos.trofeos||[]).some(a=>!n.trv.includes(a.id));if(!quedan){go('baul');setTimeout(()=>{const v=document.querySelector('.vtr');v&&v.scrollIntoView({block:'center',behavior:'smooth'})},400)}}}
+setInterval(()=>{try{revisa()}catch(e){console.error('premio',e)}},900);
+const s=document.createElement('style');s.textContent=`
+.sl{grid-column:1/-1;background:#120c2b;color:#fff;border-radius:20px;padding:14px 10px}
+.sl-v{border:0;background:#251853;color:#fff;border-radius:10px;padding:8px 14px;font-weight:700}
+.sl-h{text-align:center;margin:12px 0 16px}.sl-h h1{margin:0;color:#ffd35a;font-size:24px}.sl-h p{margin:4px 0 0;color:#c4b5fd;font-size:13px}
+.sl-e{text-align:center;margin-bottom:12px}
+.sl-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.sl-c{background:#251853;border:1px solid #43307f;border-radius:18px;padding:14px;text-align:center;min-width:0}.sl-c.ok{border:2px solid #ffc83d;box-shadow:0 0 18px #ffc83d44}
+.sl-c h2{margin:6px 0 2px;font-size:18px;color:#fff}.sl-c>small{color:#c4b5fd}
+.sl-w{margin:10px 0;padding:8px;border-radius:12px;background:#140f2e}.sl-w em{display:block;font-style:normal;font-size:12px;color:#c4b5fd}.sl-w b{display:inline-block;margin:2px 6px;color:#ffd35a;font-size:18px;overflow-wrap:anywhere}
+.sl-c h3{margin:8px 0 6px;font-size:12px;color:#c4b5fd;text-transform:uppercase;letter-spacing:1px}
+.sl-c ul{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin:0;padding:0;list-style:none;font-size:13px}.sl-c li{overflow-wrap:anywhere;color:#fff}.sl-c li.g{color:#ffd35a;font-weight:800}
+.sl-c>img{max-width:70%;height:auto!important}.sl-r{display:block;width:90px;height:3px;margin:6px auto;background:#ffc83d}
+.sl-c ul.cl{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.sl-c ul.cl li{display:flex;align-items:center;gap:6px;text-align:left}.sl-c ul.cl span{flex:none;display:grid;place-items:center;width:30px;height:30px;border:3px solid;border-radius:50%;background:#0d0b16;font-size:13px}
+/* vitrina con trofeos grandes: 3 por fila */
+html .vtgl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}html .vtsh{display:contents}
+html .vts{min-height:112px;padding:6px 2px;border-bottom:6px solid #d99a16}html .vts i{font-size:52px}html .vts i img{width:100%!important;max-width:92px;height:auto!important}html .vts b{font-size:11px}
+#premov{position:fixed;inset:0;z-index:100020;display:flex;overflow:auto;background:radial-gradient(circle at 50% 42%,#4c1d95,#120c2b 55%,#05030d);color:#fff;text-align:center;animation:pm-fade .4s}
+.pm-rayos{position:fixed;left:50%;top:42%;width:220vmax;height:220vmax;margin:-110vmax;background:repeating-conic-gradient(#ffd35a33 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(#000,transparent 65%);mask:radial-gradient(#000,transparent 65%);animation:pm-gira 18s linear infinite}
+.pm-flash{position:fixed;inset:0;background:#fff8d6;opacity:0;pointer-events:none;animation:pm-flash .9s 1.1s}
+.pm-in{position:relative;margin:auto;padding:24px 18px;width:min(100%,460px)}
+.pm-k{font:900 clamp(20px,6.4vw,30px)/1.15 Impact,'Arial Black',sans-serif;letter-spacing:.04em;color:#ffd35a;text-shadow:0 0 18px #f59e0b;animation:pm-baja .7s .1s backwards}
+.pm-t{position:relative;display:grid;place-items:center;height:320px}.pm-t>img{position:relative;max-width:82vw;filter:drop-shadow(0 0 28px #ffc83d);animation:pm-sube 1.3s cubic-bezier(.2,1.5,.4,1) backwards,pm-flota 3s 1.3s ease-in-out infinite}
+.pm-aro{position:absolute;width:240px;height:240px;border:4px solid #ffd35a;border-radius:50%;opacity:0;animation:pm-aro 2.2s 1.2s ease-out infinite}.pm-aro.b{animation-delay:2.3s}
+.pm-in h2{margin:4px 0;font-size:30px;color:#fff;animation:pm-zoom .6s 1.3s cubic-bezier(.2,1.7,.4,1) backwards}.pm-in p{margin:0 0 18px;color:#c4b5fd;animation:pm-fade .6s 1.7s backwards}
+.pm-in button{width:100%;padding:15px;border:0;border-radius:16px;background:linear-gradient(100deg,#f59e0b,#fff0a8,#f59e0b);color:#2a1700;font-weight:900;font-size:16px;animation:pm-fade .5s 2.4s backwards}
+.pm-c{position:fixed;top:-20px;width:8px;height:14px;pointer-events:none;animation:pm-cae linear infinite backwards}
+@keyframes pm-fade{from{opacity:0}}@keyframes pm-gira{to{transform:rotate(360deg)}}@keyframes pm-flash{30%{opacity:.85}}@keyframes pm-baja{from{opacity:0;transform:translateY(-40px)}}
+@keyframes pm-sube{from{opacity:0;transform:translateY(60vh) scale(.2) rotateY(720deg)}}@keyframes pm-flota{50%{transform:translateY(-12px)}}@keyframes pm-aro{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(1.7)}}
+@keyframes pm-zoom{from{opacity:0;transform:scale(2.4)}}@keyframes pm-cae{to{transform:translateY(110vh) rotate(720deg)}}`;
+document.head.appendChild(s);
+})();
