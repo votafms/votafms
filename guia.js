@@ -40,7 +40,7 @@ const luz=()=>{document.querySelectorAll('.gu-luz').forEach(e=>e.classList.remov
 /* si hay otra ventana abierta (recompensa diaria, avisos…), la guía se aparta hasta que la cierres */
 function otra(){for(const y of [.5,.3]){let e=document.elementsFromPoint(innerWidth/2,innerHeight*y).find(n=>!ov.contains(n));
  for(;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){const s=getComputedStyle(e);if(s.position!=='fixed')continue;const r=e.getBoundingClientRect();
-  if(r.width>=innerWidth*.8&&r.height>=innerHeight*.8&&!(sel&&e.querySelector(sel)))return e}}return null}
+  if(e.id!=='vfaw'&&r.width>=innerWidth*.8&&r.height>=innerHeight*.8&&!(sel&&e.querySelector(sel)))return e}}return null}
 /* además, el cuadro de la guía nunca tapa el botón señalado; si aun así no se puede tocar, deja seguir */
 let mal=0,fuera=0;
 setInterval(()=>{if(!ov)return;const o=otra();ov.style.display=o?'none':'';const e=!o&&vis();marco(e);
