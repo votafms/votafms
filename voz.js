@@ -158,7 +158,7 @@ function ayuda(){
 }
 /* el botón va dentro de la pantalla de voto, arriba de la planilla: no tapa nada */
 let vz=null;
-function pon(){const a=$('app');if(vz&&a&&vz.parentNode!==a)a.prepend(vz)}
+function pon(){const d=$('dsp-voz'),a=d&&d.offsetParent?d:$('app');if(vz&&a&&vz.parentNode!==a)a.prepend(vz)}
 if($('app'))new MutationObserver(()=>{if(S.v==='vote'&&S.bt)pon()}).observe($('app'),{childList:true});
 const css=document.createElement('style');
 css.textContent=`body.votando .cbz-nav{display:none!important}
