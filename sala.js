@@ -12,19 +12,18 @@ const T=[
 ['llama','Llama Eterna','Mayor racha','juliana ceodeincognito eutanestesia dagr tiagomc linexs17 zanto_ms copo xdanix16 gonmar pancu22'],
 ['clan','Escudo del Clan','Mejor clan',['Mundillo Freestyle','Los goats','Español HDP','Fanáticos del Lápiz','ARGENVOTOS','Pichitas Flacidas','TripleG','jm1','pesados','tlf']],
 ['cypher','Leyenda del Cypher','Modo Historia',''],
-['mic','Micrófono de Oro','Más batallas','gerardmarxismo tfk03 maz copo libaniel17 gonmar mau linexs17 eutanestesia yuanyifms tiagomc'],
-['mvp','El MVP','#1 en Rendimiento','linexs17 fandemecha gerardmarxismo eutanestesia tiagomc tfk03 mau yuanyifms gonmar pancu22 copo']
+['mic','Micrófono de Oro','El más constante','gerardmarxismo tfk03 maz copo libaniel17 gonmar mau linexs17 eutanestesia yuanyifms tiagomc'],
+['mvp','El MVP','El GOAT','linexs17 fandemecha gerardmarxismo eutanestesia tiagomc tfk03 mau yuanyifms gonmar pancu22 copo']
 ].map(([id,n,d,l])=>({id,n,d,l:Array.isArray(l)?l:l.split(' ').filter(Boolean)}));
-let G=null,err='',host=null,raiz=null,vivo=null,vivoH=null,NH=[];
+/* ganadores oficiales de la gala 2026 */
+const CLAN='taktill.yg juliana gonmar ceb fandemecha idantet eternal betaw tfk03 linexs17 jecik hectorcris02 tiagomc xdanix16 copo ceodeincognito pancu22 poseidox_jurado goaten77 mau'.split(' ');
+const G={percha:['tiagomc'],magnate:['tfk03'],cabezon:['eutanestesia'],estrella:['linexs17'],querido:['linexs17'],album:['gonmar','linexs17','copo','pancu22'],logros:['linexs17'],llama:['linexs17'],clan:['Fanáticos del Lápiz'],cypher:['pollo_mc'],mic:['eutanestesia'],mvp:['gonmar']};
+T.find(t=>t.id==='cypher').l=[...G.cypher];
+let err='',host=null,raiz=null,vivoH=null,NH=[];
 const low=x=>String(x).trim().toLowerCase();
-/* ganadores en directo: la sala cambia sola mientras se van entregando */
-function enVivo(){if(vivo||!(typeof FB!=='undefined'&&FB&&FB.db))return;err='';const fm=FB.fm;
- vivo=fm.onSnapshot(fm.query(fm.collection(FB.db,'users'),fm.where('trofeos','!=',null)),async us=>{
-  const g={},ids={};us.docs.forEach(d=>{const u=d.data();if(u.ban)return;(u.trofeos||[]).forEach(t=>{(g[t.id]=g[t.id]||[]).push(u.u||'?');if(t.id==='clan')ids[d.id]=u.u||'?'})});
-  if(g.clan)try{const cl=await fm.getDocs(fm.collection(FB.db,'clanes')),m=cl.docs.map(d=>d.data()).filter(c=>c.st!=='x'&&(c.ids||[]).some(i=>ids[i])).map(c=>[c.n||c.t||'Clan',(c.ids||[]).filter(i=>ids[i]).map(i=>ids[i])]);if(m.length){g.cm=m;g.clan=m.map(c=>c[0])}}catch(e){console.error(e)}
-  G=g;pinta()},e=>{console.error(e);vivo=null;err='No se pudieron cargar los ganadores.';pinta()});
+function enVivo(){if(!(typeof FB!=='undefined'&&FB&&FB.db))return;const fm=FB.fm;
  /* nominados del Modo Historia: las 10 mejores partidas subidas */
- if(!vivoH)vivoH=fm.onSnapshot(fm.query(fm.collection(FB.db,'users'),fm.where('hist','!=',null)),q=>{NH=q.docs.map(d=>d.data()).filter(u=>!u.ban&&u.hist.e>0).sort((a,b)=>b.hist.e-a.hist.e).slice(0,10).map(u=>u.u||'?');T.find(t=>t.id==='cypher').l=NH;pinta()},e=>console.error('nominados historia',e))}
+ if(!vivoH)vivoH=fm.onSnapshot(fm.query(fm.collection(FB.db,'users'),fm.where('hist','!=',null)),q=>{NH=q.docs.map(d=>d.data()).filter(u=>!u.ban&&u.hist.e>0).sort((a,b)=>b.hist.e-a.hist.e).slice(0,10).map(u=>u.u||'?');T.find(t=>t.id==='cypher').l=[...new Set([...G.cypher,...NH])];pinta()},e=>console.error('nominados historia',e))}
 window.salaAbrir=()=>{err='';go('sala');sync()};
 const art=(id,z)=>window.trImg?trImg(id,z):'🏆';
 const CI={'Mundillo Freestyle':['#a855f7','💀'],'Los goats':['#ec4899','🔥'],'Español HDP':['#f97316','💎'],'Fanáticos del Lápiz':['#facc15','👑'],ARGENVOTOS:['#06b6d4','🛡️'],'Pichitas Flacidas':['#06b6d4','⚡'],TripleG:['#a855f7','🎤'],jm1:['#ef4444','🛡️'],pesados:['#ef4444','🛡️'],tlf:['#ec4899','👑']};
@@ -33,7 +32,7 @@ const html=()=>`<div class="sl"><button class="sl-v" onclick="go('home')">← Vo
  ${err?`<div class="sl-e">${err} <button onclick="salaAbrir()">Reintentar</button></div>`:''}
  <div class="sl-g">${T.map(t=>{const w=(G&&G[t.id])||[],ws=w.map(low);
   return `<section class="sl-c${w.length?' ok':''}">${art(t.id,170)}<h2>${t.n}</h2><i class="sl-r"></i><small>${t.d}</small>
-  <div class="sl-w">${w.length?`<em>🏆 Ganador${w.length>1?'es':''}</em>${w.map(x=>`<b>${esc(x)}</b>`).join('')}${t.id==='clan'&&G.cm?G.cm.map(([n,l])=>`<details><summary>Ver los ${l.length} ganadores de ${esc(n)}</summary><div>${l.map(x=>`<span>${esc(x)}</span>`).join('')}</div></details>`).join(''):''}`:`<em>${G?'Se revela pronto':'Cargando…'}</em>`}</div>
+  <div class="sl-w">${w.length?`<em>🏆 Ganador${w.length>1?'es':''}</em>${w.map(x=>`<b>${esc(x)}</b>`).join('')}${t.id==='clan'?`<details open><summary>Miembros ganadores</summary><div>${CLAN.map(x=>`<span>${esc(x)}</span>`).join('')}</div></details>`:''}`:`<em>${G?'Se revela pronto':'Cargando…'}</em>`}</div>
   ${t.l.length?`<h3>Nominados</h3><ul class="${t.id==='clan'?'cl':''}">${t.l.map(x=>`<li${ws.includes(low(x))?' class="g"':''}>${t.id==='clan'?`<span style="border-color:${CI[x][0]}">${CI[x][1]}</span>`:''}${esc(x)}</li>`).join('')}</ul>`:''}</section>`}).join('')}</div></div>`;
 /* La sala va en su propia capa aislada: los estilos y temas de la página no la pueden descuadrar */
 const CSS=`:host{position:fixed;inset:0;z-index:6;overflow-y:auto;overscroll-behavior:contain;background:#120c2b;color:#fff;font:14px/1.35 system-ui,Roboto,sans-serif;text-align:left;-webkit-text-size-adjust:100%}
@@ -73,7 +72,7 @@ const CSS=`:host{position:fixed;inset:0;z-index:6;overflow-y:auto;overscroll-beh
 const ajusta=()=>{const e=raiz&&raiz.querySelector('.sl');if(e)e.style.zoom=Math.min(1,innerWidth/820)};addEventListener('resize',ajusta);
 function pinta(){if(!raiz)return;const c=raiz.getElementById('c'),a=[...c.querySelectorAll('details')].map(d=>d.open);c.innerHTML=html();c.querySelectorAll('details').forEach((d,i)=>d.open=!!a[i]);ajusta()}
 function sync(){const on=typeof S!=='undefined'&&!!S.me&&S.v==='sala';
- if(!on){if(host){host.remove();host=raiz=null}if(vivo){vivo();vivo=null}if(vivoH){vivoH();vivoH=null}G=null;return}
+ if(!on){if(host){host.remove();host=raiz=null}if(vivoH){vivoH();vivoH=null}return}
  if(!host){host=document.createElement('div');host.id='vfaw';raiz=host.attachShadow({mode:'open'});raiz.innerHTML=`<style>${CSS}</style><div id="c"></div>`;document.body.appendChild(host);pinta()}
  enVivo()}
 VIEW.sala=()=>{setTimeout(sync,0);return ''};
