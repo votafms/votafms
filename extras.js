@@ -1253,3 +1253,17 @@ const _t=P27.tile;P27.tile=function(it){let h=_t(it);const s=shopS();if(!shopOwn
 {const st=document.createElement('style');st.textContent=`
 .frw-reloj::before,.frw-brindis::before{-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));z-index:2!important;pointer-events:none}
 .pf-pl.pf-e15 .plv,.pf-pl.pf-e15 .pl-card{background:linear-gradient(160deg,#0b0826,#2a1660)!important}`;document.head.appendChild(st)}
+
+/* Atuendos en la mascota de racha: todos los obtenidos, con vista completa y en orden */
+document.addEventListener('DOMContentLoaded',()=>{
+const nombre=s=>s==='suit_rey'?'Rey de Año Nuevo':((SHOP.find(x=>x.id===s)||{}).n||'Traje');
+stkFitH=function(){
+ const cur=Array.isArray(S.me&&S.me.fit)?S.me.fit:[],dias=stkDays();
+ const sueltos=OUTFITS.filter(o=>!o.set).sort((a,b)=>a.need-b.need),mios=sueltos.filter(fitOk);
+ const own=shopS().own||[],sets=[...new Set(OUTFITS.filter(o=>o.set&&fitOk(o)).map(o=>o.set))].sort((a,b)=>own.indexOf(a)-own.indexOf(b));
+ const card=(ids,n,on,click)=>`<button class="at27${on?' on':''}" onclick="${click}"><span>${stkSvg(0,true,ids)}</span><b>${esc(n)}</b><em>${on?'✓ Puesto':'Poner'}</em></button>`;
+ const completo=s=>{const ids=OUTFITS.filter(o=>o.set===s).map(o=>o.id),on=ids.every(i=>cur.includes(i));return card(ids,nombre(s),on,`suitEq(${on?0:1},'${s}')`)};
+ const nx=sueltos.find(o=>!fitOk(o));
+ return `<div class="sec"><span>Atuendos de tu mascota</span><span>${sets.length+mios.length} obtenidos</span></div><div class="card" style="--f1:#ffd76a;--f2:#7e22ce">${sets.length?`<b>Conjuntos (${sets.length})</b><div class="ag27">${sets.map(completo).join('')}</div>`:''}<b>Por racha (${mios.length}/${sueltos.length})</b><div class="ag27">${mios.map(o=>card([o.id],o.n,cur.includes(o.id),`stkToggleFit('${o.id}')`)).join('')}</div>${nx?`<div class="fh">Siguiente: ${nx.ic} ${esc(nx.n)}, a los ${nx.need} días de racha (llevas ${dias})</div>`:''}</div>`};
+const st=document.createElement('style');st.textContent=`.ag27{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0 16px}.at27{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border-radius:14px;border:2px solid var(--bd);background:var(--cd2);color:var(--tx);font:inherit;cursor:pointer}.at27 svg{width:96px;height:120px}.at27 em{font-style:normal;font-size:12px;color:var(--mu)}.at27.on{border-color:var(--ac)}.at27.on em{color:var(--ac);font-weight:800}`;document.head.appendChild(st);
+});
