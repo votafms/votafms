@@ -1278,3 +1278,15 @@ const _v=cartasAdminV0;cartasAdminV0=function(){const h=_v();if(!(window.pfLive&
  return h.replace(/<button class="btn s sm" onclick="cdEdit\('([^']+)'\)">/g,(m,id)=>(ids.includes(id)?'<button class="btn s sm" disabled>✓ En el pase</button>':`<button class="btn s sm" onclick="cdAlPase('${id}')">Al pase</button>`)+m)};
 });
 {const st=document.createElement('style');st.textContent=`.pfalc .shpv{display:flex;justify-content:center;align-items:center}.pfalc .shpv .alk{width:224px!important;flex:none;zoom:.6;aspect-ratio:auto;height:auto}.pfalc .shpv .alk-ph{flex:none;height:auto;aspect-ratio:1/1;background-size:cover;background-position:center 20%}.pfalc .shpv .alk-nm b{font-size:19px!important}.pfalc .shrar{display:none}`;document.head.appendChild(st)}
+
+/* --- Reclamar todo el pase de una vez (un solo guardado) --- */
+const pfPend=()=>PF.slice(0,N).map((it,i)=>({it,n:i+1})).filter(x=>x.it&&open(x.n)&&!shopOwns(x.it.id));
+window.pfClaimAll=async function(){if(!S.me||S.pfBusy||!live())return;const l=pfPend();if(!l.length)return;S.pfBusy=true;
+ const s=shopS(),al={...albOwn()},ids=[];
+ for(const {it} of l){if(it.k==='al'){const c=ALB.find(x=>x.id===(it.card||'cl19_teorema'));if(!c)continue;al[c.id]=(al[c.id]||0)+1}ids.push(it.id)}
+ const extra={};if(ids.includes('pf_e3')&&!(s.rx||{}).fz_copa){const t=Date.now();extra.rx={...s.rx,fz_copa:t,fz_fuego:t,fz_27:t}}
+ const ok=await shopSave({...s,...extra,own:[...(Array.isArray(s.own)?s.own:[]),...ids],alb:al},'No se pudieron reclamar los premios.');
+ S.pfBusy=false;if(ok){R()}};
+{const v=VIEW.pase;VIEW.pase=function(){const h=v.apply(this,arguments),k=S.me&&live()?pfPend().length:0;if(!k)return h;
+ const b=`<button class="btn" style="width:100%;margin:0 0 10px" onclick="pfClaimAll()">🎁 Reclamar todo (${k})</button>`;
+ return h.includes('<div class="pftrk')?h.replace('<div class="pftrk',b+'<div class="pftrk'):h+b}}
