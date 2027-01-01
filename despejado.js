@@ -35,7 +35,6 @@ VIEW.vote=function(){
 document.addEventListener('click',e=>{if(e.target.closest('#dsp .vchips button,#dsp .vchips a'))setTimeout(()=>{S.vopt=false;R()},50)});
 const css=document.createElement('style');
 css.textContent=`@media (max-width:899px){
-body[data-v=vote] .cbz-time,body[data-v=vote] #cntm{display:none!important}
 .vw .vleft{display:contents}
 .vw .vmatch{padding:6px 10px;margin-bottom:8px}
 .vw .vmatch .match>.pl>:not(.n),.vw .vmatch .vj{display:none}

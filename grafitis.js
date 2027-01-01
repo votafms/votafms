@@ -167,10 +167,10 @@ setInterval(()=>{const ahora=Date.now(),paso=Math.min(ahora-antes,2000)/1000;ant
  if(!S.me||S.v!='vote'||S.editId||(S.libre&&!S.duelOn)||full(gf())){chip?.remove();return}
  const ponlo=(clase,txt)=>{if(!chip){chip=document.createElement('div');chip.id='gfchip';document.body.appendChild(chip)}
   const h=document.getElementById('top');chip.style.top=Math.max(8,(h?h.getBoundingClientRect().bottom:60)+8)+'px';chip.className=clase;chip.textContent=txt};
- if(!puede(gf())){ponlo('','🎁 Ya tienes los 15 cofres de hoy');return}
+ if(!puede(gf())){ponlo('','🎁 15/15 cofres hoy');return}
  const k=clave();if(!document.hidden){tiempos[k]=Math.min(MINIMO,(tiempos[k]||0)+paso);guardaT()}
  const falta=Math.ceil(MINIMO-(tiempos[k]||0));
- ponlo(falta>0?'':'listo',falta>0?'🎁 Cofre: faltan '+mmss(falta)+' de 3:00':'🎁 Cofre listo: guarda tu voto')},1000);
+ ponlo(falta>0?'':'listo',falta>0?'🎁 '+mmss(falta)+' Cofre':'🎁 ✅ Cofre')},1000);
 
 const push=pushVote;pushVote=async function(v){const duelo=S.duelOn,editando=S.editId,kt=S.me?clave():'';await push.apply(this,arguments);
  if(!S.me||S.last!==v||editando||S.dupNote||v.imp||(v.free&&!duelo))return;
