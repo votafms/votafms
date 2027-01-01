@@ -44,16 +44,27 @@ function lata(c,off){const r=c.r,j=c.j,n=r*13+j,h=(n*67)%360,S=r==0?35:r==3?45:8
  return s+'</svg>'}
 
 const CF=[['Madera','#a0622f','#5f3418','#9aa0ac','#3a2220','#c98a4b'],['Plata','#a9b9d0','#6d7b94','#eef2ff','#172a4d','#7fb0e8'],['Oro','#eda817','#a56f0c','#ffe88f','#4a2e07','#ffd23f'],['Cristal','#7d31d4','#4d1a8a','#ff8be0','#2c0f52','#c77dff'],['Fuego','#5c1622','#360a12','#f5bb2c','#55150a','#ff7a1e']];
-const cofre=s=>{const[,a,o,b,fondo,luz]=CF[s-1],k='#150c1e';
- return `<svg viewBox="0 0 240 200" width="100%" style="max-width:340px;border-radius:24px;background:${fondo};box-shadow:0 0 ${s*12}px ${luz}">${s>1?rayos(120,110,200,luz,.16):''}
- ${Array.from({length:s*6},(_,i)=>`<polygon points="${pts((i*53+17)%230+5,(i*37+11)%185+6,4,3+i%4,1)}" fill="${i%2?'#fff':luz}"/>`).join('')}
- ${s==5?'<path d="M30 165L42 80 62 125 70 60 92 130M150 130L170 60 178 125 200 80 210 165z" fill="#ff8a1e"/><path d="M45 165l9-45 18 25 10-40 16 60M140 165l18-60 10 40 18-25 9 45z" fill="#ffe066"/>':''}
- ${s==4?'<path d="M52 165l-22-50 14-32 20 38zM188 165l22-50-14-32-20 38z" fill="#c77dff" stroke="#150c1e" stroke-width="3"/>':''}
- <g stroke="${k}" stroke-width="4" stroke-linejoin="round"><path d="M165 95l25-16v66l-25 20z" fill="${o}"/><path d="M50 95q0-38 28-38h85q27 2 27 22l-25 16z" fill="${a}"/><rect x="50" y="95" width="115" height="70" fill="${a}"/>
- <path d="M62 66v99h11V60zM142 58v107h11V66z" fill="${b}"/><path d="M46 98h119l27-17v12l-27 17H46z" fill="${b}"/><rect x="46" y="160" width="123" height="10" fill="${b}"/><path d="M96 88h23l11 11v24l-11 11H96l-11-11V99z" fill="${b}"/><circle cx="107.5" cy="111" r="15" fill="${o}"/></g>
- <g fill="none" stroke="${b}" stroke-width="3" stroke-linecap="round"><rect x="103" y="101" width="9" height="14" rx="4.5" fill="${b}"/><path d="M98 111q0 9 9.500 9t9.500-9M107.500 120v5"/></g>
- ${s<3?'':[[67,120],[67,147],[147,120],[147,147]].map(p=>`<polygon points="${pts(p[0],p[1],2,8,4.5)}" fill="${['#22d3ee','#ff3d6e','#5eead4'][s-3]}" stroke="${k}" stroke-width="1.5"/>`).join('')}
- ${s==5?'<g fill="#f5bb2c" stroke="#150c1e" stroke-width="3"><path d="M58 92L12 72 34 70 20 36 66 66zM172 82l48-40-14 32 24 2-40 22z"/><path d="M86 56l-6-32 18 15 12-22 12 22 18-15-6 32z"/></g>':''}</svg>`};
+const cofre=s=>{const[,a,o,b,,luz]=CF[s-1],k='#150c1e';
+ const remache=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.5" fill="${b}" stroke="${k}" stroke-width="1.5"/>`;
+ return `<svg viewBox="0 0 240 210" width="100%" style="overflow:visible">
+ ${s==5?'<g class="gfll"><path d="M34 180Q6 130 40 92Q40 122 54 130Q46 74 92 40Q86 78 108 90Q112 46 140 24Q136 70 164 92Q176 74 172 54Q212 96 196 132Q208 124 214 104Q236 150 206 180Z" fill="#ff7a1a"/><path d="M52 180Q38 140 62 118Q68 142 82 146Q76 104 118 72Q112 112 140 124Q146 104 160 96Q154 130 176 140Q190 132 192 120Q210 156 188 180Z" fill="#ffd54a"/></g>':''}
+ ${s==4?'<g fill="#d9a6ff" stroke="#150c1e" stroke-width="3" stroke-linejoin="round"><path d="M48 182L12 132 24 102 54 140ZM192 182L228 132 216 102 186 140Z"/><path d="M48 150L30 84 48 66 62 120ZM192 150L210 84 192 66 178 120Z" opacity=".85"/></g>':''}
+ <g stroke="${k}" stroke-width="4" stroke-linejoin="round">
+  <ellipse class="gfin" cx="120" cy="112" rx="70" ry="13" fill="${luz}"/>
+  <path d="M48 112H192V178Q192 190 180 190H60Q48 190 48 178Z" fill="${a}"/>
+  <path d="M48 166H192V178Q192 190 180 190H60Q48 190 48 178Z" fill="${o}"/>
+  <path d="M68 112h18v78H68ZM154 112h18v78h-18Z" fill="${b}"/></g>
+ <path d="M90 132H150M90 150H150" stroke="${o}" stroke-width="4" stroke-linecap="round"/>
+ ${[124,154,178].map(y=>remache(77,y)+remache(163,y)).join('')}
+ <g class="gftp"><g stroke="${k}" stroke-width="4" stroke-linejoin="round">
+  <path d="M42 112V96Q42 54 88 54H152Q198 54 198 96V112Z" fill="${a}"/>
+  <path d="M68 112V58h18v54ZM154 112V58h18v54Z" fill="${b}"/>
+  <rect x="38" y="102" width="164" height="16" rx="5" fill="${b}"/></g>
+  <path d="M54 82Q60 66 78 64M96 64H144" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/>
+  ${s==5?`<path d="M90 56L84 22 104 38 120 12 136 38 156 22 150 56Z" fill="${b}" stroke="${k}" stroke-width="4" stroke-linejoin="round"/>`:''}
+  <path d="M100 98H140V128Q140 144 120 148Q100 144 100 128Z" fill="${b}" stroke="${k}" stroke-width="4" stroke-linejoin="round"/>
+  ${s>=3?`<polygon points="${pts(120,120,2,14,8)}" fill="${['#22d3ee','#ff3d6e','#5eead4'][s-3]}" stroke="${k}" stroke-width="2.5"/>`:`<circle cx="120" cy="117" r="6" fill="${k}"/><path d="M120 119v13" stroke="${k}" stroke-width="5" stroke-linecap="round"/>`}
+ </g></svg>`};
 
 function sortear(g){const libres=r=>L_.filter(c=>c.r==r&&(!g.o[c.id]||g.o[c.id][0]+g.o[c.id][1]<3));
  const rs=R_.map((x,i)=>i).filter(i=>libres(i).length);let t=Math.random()*rs.reduce((s,i)=>s+R_[i][2],0),r=rs[0];
@@ -68,20 +79,53 @@ function chispas(d,col,n){for(let i=0;i<n;i++){const p=document.createElement('i
  const an=mueve(p,[{transform:'none',opacity:1},{transform:`translate(${Math.cos(t)*q}px,${Math.sin(t)*q}px) rotate(400deg)`,opacity:0}],700+Math.random()*600);if(an)an.onfinish=()=>p.remove();else p.remove()}}
 const estrellas=n=>`<div class="gfst">${'★'.repeat(n)}<i>${'★'.repeat(5-n)}</i></div>`;
 let abriendo=false;
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+const juega=(e,k,ms,o)=>{if(e&&e.animate)e.animate(k,Object.assign({duration:ms,easing:'ease-in-out'},o));return espera(ms)};
+const tiembla=(e,f,ms)=>juega(e,[0,-1,1,-1,1,-.6,.6,0].map(v=>({transform:`translateX(${v*f}px) rotate(${v*f/3}deg)`})),ms);
 window.gfAbrir=async()=>{const g=gf();if(abriendo||g.n<1||full(g))return;abriendo=true;
  const c=sortear(g),o={...g.o},nueva=!o[c.id];o[c.id]=nueva?[0,0]:[o[c.id][0]+1,o[c.id][1]];
  if(!await save({...g,o,n:g.n-1,rep:nueva?0:g.rep+1})){abriendo=false;return}
  const fin=R_[c.r][1],col=R_[c.r][4],pasos=[0,0,0,0];for(let i=1;i<fin;i++)pasos[Math.floor(Math.random()*4)]++;
- let s=1,t=0,listo=0;const d=capa('');
- const pinta=()=>{d.innerHTML=`${estrellas(s)}<div class="gfbox">${cofre(s)}</div><b style="font-size:26px">${CF[s-1][0]}</b><div class="gfq">${[0,1,2,3].map(i=>`<span class="${i<t?'u':''}">?</span>`).join('')}</div><small>${t<4?'Toca para mejorar el cofre':'Toca para abrirlo'}</small>`};
- pinta();anim(d.querySelector('svg'));
- d.onclick=()=>{if(Date.now()<listo)return;listo=Date.now()+450;
-  if(t<4){const sube=pasos[t++];s+=sube;pinta();const box=d.querySelector('.gfbox');
-   if(sube){anim(box);chispas(d,CF[s-1][5],sube*14+s*4);if(s==5)mueve(d,[{background:'#fff'},{background:'#0f091cf5'}],600)}
-   else mueve(box,[0,-9,9,-7,7,0].map(x=>({transform:`translateX(${x}px) rotate(${x/3}deg)`})),420);return}
-  if(t==4){t++;listo=Date.now()+900;d.innerHTML=`${estrellas(fin)}<b style="color:${col};font-size:24px">${R_[c.r][0]}</b><div class="gfpr" style="filter:drop-shadow(0 0 ${fin*7}px ${col})">${lata(c)}</div><h2>${c.n}</h2><div>${nueva?'¡Nuevo grafiti!':'Repetido: puedes venderlo'}</div><small>Toca para cerrar</small>`;
-   anim(d.querySelector('.gfpr'));chispas(d,col,fin*22);if(fin>=4)setTimeout(()=>chispas(d,col,fin*16),500);return}
-  d.remove();abriendo=false;R()}};
+ let s=1,t=0,ocupado=true;
+ const d=capa(`<div class="gfst">${'<span>★</span>'.repeat(5)}</div><div class="gfesc"><div class="gfray"></div><div class="gfsom"></div><div class="gfonda"></div><div class="gfbox"><div class="gfflo">${cofre(1)}</div></div></div><b class="gfnom"></b><div class="gfq">${'<span></span>'.repeat(4)}</div><small>Toca para mejorar el cofre</small>`);
+ const $=q=>d.querySelector(q),esc_=$('.gfesc'),box=$('.gfbox'),flo=$('.gfflo');
+ const marca=()=>{d.style.setProperty('--luz',CF[s-1][5]);$('.gfnom').textContent='Cofre de '+CF[s-1][0].toLowerCase();
+  d.querySelectorAll('.gfst span').forEach((e,i)=>{if(i<s&&!e.classList.contains('on')){e.classList.add('on');juega(e,[{transform:'scale(2.4)'},{transform:'scale(1)'}],320)}});
+  $('.gfray').style.opacity=s>1?.15+s*.08:0};
+ marca();
+ await juega(box,[{transform:'translateY(-70vh)'},{transform:'translateY(0) scale(1.14,.84)',offset:.65},{transform:'translateY(-14px) scale(.96,1.05)',offset:.82},{transform:'none'}],620);
+ ocupado=false;
+ d.onclick=async()=>{if(ocupado)return;
+  if(t>4){d.remove();abriendo=false;R();return}
+  ocupado=true;
+  if(t<4){const sube=pasos[t],punto=d.querySelectorAll('.gfq span')[t];t++;
+   await juega(box,[{transform:'none'},{transform:'scale(1.12,.86)'}],130,{fill:'forwards'});
+   box.getAnimations?.().forEach(a=>a.cancel());
+   if(sube){juega(box,[{transform:'scale(1.12,.86)'},{transform:'translateY(-46px) scale(.92,1.1)',offset:.45},{transform:'translateY(0) scale(1.12,.88)',offset:.8},{transform:'none'}],560);
+    await espera(240);s+=sube;flo.innerHTML=cofre(s);marca();
+    juega($('.gfonda'),[{transform:'scale(.3)',opacity:.9},{transform:'scale(2.2)',opacity:0}],550,{easing:'ease-out'});
+    juega(flo,[{filter:'brightness(3)'},{filter:'brightness(1)'}],320);chispas(d,CF[s-1][5],12+s*6);await espera(320)}
+   else await tiembla(box,7,380);
+   punto.className=sube?'si':'no';punto.textContent=sube?'▲':'–';
+   if(t==4)$('small').textContent='Toca para abrirlo';
+   ocupado=false;return}
+  t++;$('small').textContent='';$('.gfq').style.visibility='hidden';
+  flo.style.animation='none';
+  await tiembla(box,5,380);await tiembla(box,11,420);
+  const tapa=$('.gftp');
+  juega(tapa,[{transform:'none'},{transform:'translateY(-58px) rotate(-9deg) scaleY(.6)',offset:.7},{transform:'translateY(-48px) rotate(-7deg) scaleY(.6)'}],420,{fill:'forwards',easing:'ease-out'});
+  esc_.classList.add('abierto');chispas(d,col,fin*18);
+  await juega($('.gfin'),[{filter:'brightness(1)'},{filter:'brightness(2.5)'}],420,{fill:'forwards'});
+  const premio_=document.createElement('div');premio_.className='gfsale';premio_.innerHTML=lata(c);esc_.appendChild(premio_);
+  juega(box,[{transform:'none',opacity:1},{transform:'translateY(22px) scale(.68)',opacity:.3}],600,{fill:'forwards'});
+  await juega(premio_,[{transform:'translate(-50%,60px) scale(.2)',opacity:0},{transform:'translate(-50%,-34px) scale(1.12)',opacity:1,offset:.7},{transform:'translate(-50%,-14px) scale(1)',opacity:1}],750,{easing:'ease-out'});
+  premio_.style.transform='translate(-50%,-14px)';
+  $('.gfray').style.opacity=.2+fin*.1;d.style.setProperty('--luz',col);
+  $('.gfnom').innerHTML=`<span style="color:${col}">${R_[c.r][0]}</span><br><span class="gfn2">${c.n}</span>`;
+  juega($('.gfnom'),[{transform:'translateY(16px)',opacity:0},{transform:'none',opacity:1}],300);
+  $('small').textContent=(nueva?'¡Nuevo grafiti!':'Repetido, puedes venderlo.')+' Toca para cerrar';
+  if(fin>=4)chispas(d,col,fin*14);
+  await espera(250);ocupado=false}};
 
 window.gfVender=async id=>{const g=gf(),x=g.o[id];if(!x||x[0]<1||x[1]>=3)return;const c=L_.find(c=>c.id==id);
  await save({...g,o:{...g.o,[id]:[x[0]-1,x[1]+1]}},{bonus:(+shopS().bonus||0)+R_[c.r][3]})};
@@ -110,10 +154,28 @@ VIEW.grafitis=function(){if(!S.me)return '<div class="card">Crea una cuenta para
  <div class="gfch"><select class="alq" onchange="gfF('r',this.value)">${op([['','Todas las rarezas'],...R_.map((r,i)=>[String(i),r[0]])],rar)}</select><select class="alq" onchange="gfF('o',this.value)">${op([['rareza','Más raros'],['comun','Más comunes'],['nombre','Nombre']],ord)}</select></div>
  <div class="gf5" id="gf5">${rejilla()}</div>`};
 
-const push=pushVote;pushVote=async function(v){const duelo=S.duelOn,editando=S.editId;await push.apply(this,arguments);
+const MINIMO=180,TK='gf_tiempo';
+const leeT=()=>{try{return JSON.parse(localStorage.getItem(TK))||{}}catch(e){return {}}};
+let tiempos=leeT();
+const guardaT=()=>{try{const k=Object.keys(tiempos);while(k.length>40)delete tiempos[k.shift()];localStorage.setItem(TK,JSON.stringify(tiempos))}catch(e){}};
+const clave=()=>{try{const b=S.bt||{};return JSON.stringify([S.me.uid,S.lg,S.temp,b.a,b.b,b.j,b.y,!!S.duelOn])}catch(e){return ''}};
+const mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+const puede=g=>!full(g)&&!(g.d==new Date().toDateString()&&g.c>=15);
+let antes=Date.now();
+setInterval(()=>{const ahora=Date.now(),paso=Math.min(ahora-antes,2000)/1000;antes=ahora;
+ let chip=document.getElementById('gfchip');
+ if(!S.me||S.v!='vote'||S.editId||(S.libre&&!S.duelOn)||!puede(gf())){chip?.remove();return}
+ const k=clave();if(!document.hidden){tiempos[k]=Math.min(MINIMO,(tiempos[k]||0)+paso);guardaT()}
+ const falta=Math.ceil(MINIMO-(tiempos[k]||0));
+ if(!chip){chip=document.createElement('div');chip.id='gfchip';document.body.appendChild(chip)}
+ chip.className=falta>0?'':'listo';chip.textContent=falta>0?'🎁 Cofre en '+mmss(falta):'🎁 Cofre listo: guarda tu voto'},1000);
+
+const push=pushVote;pushVote=async function(v){const duelo=S.duelOn,editando=S.editId,kt=S.me?clave():'';await push.apply(this,arguments);
  if(!S.me||S.last!==v||editando||S.dupNote||v.imp||(v.free&&!duelo))return;
  const g=gf(),hoy=new Date().toDateString(),k=bkey(v)+(v.free?'|'+v.ts:''),c=g.d==hoy?g.c:0;
  if(full(g)||c>=15||g.k.includes(k))return;
+ const llevo=tiempos[kt]||0;delete tiempos[kt];guardaT();document.getElementById('gfchip')?.remove();
+ if(llevo<MINIMO){const m='Voto guardado. Sin cofre: hay que estar 3 minutos votando.';if(typeof drToast=='function')drToast(m);return}
  if(await save({...g,d:hoy,c:c+1,n:g.n+1,k:[...g.k,k]}))gfAbrir()};
 
 const nv=navH;navH=function(){let x=nv.apply(this,arguments);if(S.v=='grafitis')x=x.replace('class="on"','class=""');
@@ -130,12 +192,23 @@ const habla=(txt,si,no,fin)=>{const d=document.createElement('div');d.className=
  const[a,b]=d.querySelectorAll('button');a.onclick=()=>{d.remove();fin(1)};if(b)b.onclick=()=>{d.remove();fin(0)}};
 let guiando=false;setInterval(()=>{if(guiando||abriendo||!S.me||!S.me.shop||S.v!='home'||gf().tut||document.querySelector('.gu,.gfov,#tutbox,#waov,#premov'))return;guiando=true;
  habla('¡Nuevo apartado: grafitis! Te llevo a verlo.','Ir a Grafitis','Saltar tutorial',ir=>{save({...gf(),tut:1});if(!ir)return;go('grafitis');
-  habla('Vota en ligas o duelos y gana cofres, hasta 15 al día. Tienes 4 toques para subirlos de estrella. Junta las 150 latas y serás Maestro de los grafitis.','Entendido','',()=>{})})},1500);
+  habla('Vota en ligas o duelos, quédate al menos 3 minutos en la votación y gana cofres, hasta 15 al día. Tienes 4 toques para subirlos de estrella. Junta las 150 latas y serás Maestro de los grafitis.','Entendido','',()=>{})})},1500);
 
 const st=document.createElement('style');st.textContent=`#nav{display:flex!important}#nav button{flex:1;min-width:0}
 .gfov{overflow:hidden;position:fixed;inset:0;z-index:9999;background:rgba(15,9,28,.96);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px}
-.gfst{font-size:36px;color:#ffd83d}.gfst i{color:#453d5c;font-style:normal}
-.gfbox{width:min(100%,340px)}.gfpr{width:190px}.gfq{display:flex;gap:10px}.gfq span{width:34px;height:34px;border-radius:50%;background:#ffc42e;color:#6b3a05;font-weight:900;display:flex;align-items:center;justify-content:center}.gfq .u{opacity:.25}
+.gfst{display:flex;gap:4px;font-size:38px;line-height:1}.gfst span{color:#453d5c}.gfst span.on{color:#ffd83d;text-shadow:0 0 12px #ffb300}
+.gfesc{position:relative;width:min(86vw,320px);aspect-ratio:1/1;flex:none}
+.gfbox{position:absolute;left:0;right:0;bottom:4%;z-index:1;transform-origin:50% 100%}.gfflo{animation:gfflota 2.4s ease-in-out infinite}
+.gfray{position:absolute;inset:-35%;border-radius:50%;opacity:0;transition:opacity .4s;background:repeating-conic-gradient(var(--luz,#fff) 0 9deg,transparent 9deg 30deg);-webkit-mask:radial-gradient(circle,#000 15%,transparent 68%);mask:radial-gradient(circle,#000 15%,transparent 68%);animation:gfgira 16s linear infinite}
+.gfsom{position:absolute;left:18%;right:18%;bottom:5%;height:8%;border-radius:50%;background:#0009;filter:blur(6px)}
+.gfonda{position:absolute;inset:18%;border-radius:50%;border:6px solid var(--luz,#fff);opacity:0}
+.gftp{transform-box:fill-box;transform-origin:50% 100%}.gfin{opacity:0}.abierto .gfin{opacity:1}
+.gfsale{position:absolute;left:50%;top:6%;width:52%;z-index:2;filter:drop-shadow(0 0 18px var(--luz,#fff))}
+.gfnom{position:relative;z-index:3;font-size:24px;min-height:62px}.gfsale svg{-webkit-mask:radial-gradient(closest-side,#000 82%,transparent);mask:radial-gradient(closest-side,#000 82%,transparent)}.gfn2{color:#fff;font-size:30px}
+.gfpr{width:190px}.gfq{display:flex;gap:10px}.gfq span{width:34px;height:34px;border-radius:50%;border:2px solid #6b5f8c;font-weight:900;display:flex;align-items:center;justify-content:center}.gfq .si{background:#ffc42e;border-color:#ffc42e;color:#6b3a05}.gfq .no{background:#2a2142;color:#8d83a8}
+#gfchip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 78px);z-index:60;pointer-events:none;white-space:nowrap;padding:6px 14px;border-radius:20px;background:#1d172eee;color:#fff;font-size:13px;font-weight:700;border:1px solid #6b5f8c}#gfchip.listo{background:#ffc42e;color:#3a2204;border-color:#ffc42e}
+@keyframes gfflota{50%{transform:translateY(-8px)}}@keyframes gfgira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.gfflo,.gfray{animation:none}}
 .gf5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}.gf5 button{display:flex;flex-direction:column;min-width:0;padding:2px;border:2px solid var(--c);border-radius:10px;background:#110d22;color:#fff;overflow:hidden}.gf5 b{font-size:9px}.gf5 small{font-size:8px;opacity:.7}.gfg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gfg>div{border:2px solid;border-radius:14px;padding:6px;text-align:center;background:#1d172e;color:#fff;display:flex;flex-direction:column}.gfg small{font-size:10px}
 .gfch{display:flex;gap:6px;margin:8px 0}.gfch select{flex:1;min-width:0}.gfch button{flex:1;border-radius:20px;border:0;padding:8px 2px;background:#2a2142;color:#fff}.gfch .on{background:#ec4899}`;document.head.appendChild(st);
 try{R()}catch(e){}
