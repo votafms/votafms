@@ -1267,3 +1267,14 @@ stkFitH=function(){
  return `<div class="sec"><span>Atuendos de tu mascota</span><span>${sets.length+mios.length} obtenidos</span></div><div class="card" style="--f1:#ffd76a;--f2:#7e22ce">${sets.length?`<b>Conjuntos (${sets.length})</b><div class="ag27">${sets.map(completo).join('')}</div>`:''}<b>Por racha (${mios.length}/${sueltos.length})</b><div class="ag27">${mios.map(o=>card([o.id],o.n,cur.includes(o.id),`stkToggleFit('${o.id}')`)).join('')}</div>${nx?`<div class="fh">Siguiente: ${nx.ic} ${esc(nx.n)}, a los ${nx.need} días de racha (llevas ${dias})</div>`:''}</div>`};
 const st=document.createElement('style');st.textContent=`.ag27{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0 16px}.at27{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border-radius:14px;border:2px solid var(--bd);background:var(--cd2);color:var(--tx);font:inherit;cursor:pointer}.at27 svg{width:96px;height:120px}.at27 em{font-style:normal;font-size:12px;color:var(--mu)}.at27.on{border-color:var(--ac)}.at27.on em{color:var(--ac);font-weight:800}`;document.head.appendChild(st);
 });
+
+/* Admin: botón para meter una carta al pase desde su propia fila */
+document.addEventListener('DOMContentLoaded',()=>{
+if(typeof cartasAdminV0!=='function')return;
+window.cdAlPase=async function(id){
+ if(!ALB.some(c=>c.id===id)){achFail('Esta carta no cargó bien. Edítala y vuelve a subir la imagen.');return}
+ S.pfSel=id;await pfAdmAdd();if(!pfAdmIds().includes(id))achFail(S.pfMsg||'No se pudo añadir al pase.')};
+const _v=cartasAdminV0;cartasAdminV0=function(){const h=_v();if(!(window.pfLive&&pfLive()))return h;const ids=pfAdmIds();
+ return h.replace(/<button class="btn s sm" onclick="cdEdit\('([^']+)'\)">/g,(m,id)=>(ids.includes(id)?'<button class="btn s sm" disabled>✓ En el pase</button>':`<button class="btn s sm" onclick="cdAlPase('${id}')">Al pase</button>`)+m)};
+});
+{const st=document.createElement('style');st.textContent=`.pfalc .shpv{display:flex;justify-content:center;align-items:center}.pfalc .shpv .alk{width:224px!important;flex:none;zoom:.6;aspect-ratio:auto;height:auto}.pfalc .shpv .alk-ph{flex:none;height:auto;aspect-ratio:1/1;background-size:cover;background-position:center 20%}.pfalc .shpv .alk-nm b{font-size:19px!important}.pfalc .shrar{display:none}`;document.head.appendChild(st)}
