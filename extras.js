@@ -699,6 +699,7 @@ VIEW.baul=function(){const back=`<button class="back" onclick="go('home')">‹ L
 .pbn.bn-pf5,.bnv.bn-pf5{background:linear-gradient(135deg,#92400e,#451a03);box-shadow:inset 0 0 0 4px #f5c542,inset 0 0 0 7px #92400e}.pbn.bn-pf12,.bnv.bn-pf12{background:radial-gradient(circle at 20% 80%,#22c55e55,transparent 40%),radial-gradient(circle at 80% 20%,#f5c54255,transparent 40%),linear-gradient(160deg,#166534,#14532d);background-size:200% 200%,200% 200%,100% 100%;animation:bnMove 8s ease infinite}
 #pfbg{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.3;overflow:hidden}.pfbg1{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='%23f472b6'%3E%3Ccircle cx='22' cy='14' r='7'/%3E%3Ccircle cx='32' cy='22' r='7'/%3E%3Ccircle cx='28' cy='34' r='7'/%3E%3Ccircle cx='16' cy='34' r='7'/%3E%3Ccircle cx='12' cy='22' r='7'/%3E%3C/g%3E%3Ccircle cx='22' cy='25' r='5' fill='%23fde047'/%3E%3Cpath d='M62 60q12-10 20 0q-10 10-20 0z' fill='%2322c55e'/%3E%3C/svg%3E");animation:pfSway 9s ease-in-out infinite alternate}@keyframes pfSway{from{background-position:0 0;transform:translateX(-8px)}to{background-position:45px 22px;transform:translateX(8px)}}
 .pfbg2{background:radial-gradient(90% 60% at 50% 100%,rgba(253,186,116,.7),transparent 70%)}.pfbg2 i{position:absolute;bottom:-40px;width:46px;height:120px;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(16px);animation:pfSteam 7s ease-in infinite}@keyframes pfSteam{from{transform:translateY(0) scaleX(.8);opacity:0}25%{opacity:.8}to{transform:translateY(-70vh) scaleX(1.6);opacity:0}}@keyframes pfDust{to{background-position:0 0,0 260px,0 340px,0 300px,0 220px}}`;document.head.appendChild(st)}
+window.P27={PF,PF0,KEY,get tile(){return pfTile},set tile(f){pfTile=f}};
 }
 
 /* --- estilos del pase de Navidad --- */
@@ -1177,6 +1178,7 @@ function impManual(){const I=S.imp;if(!I||I.busy)return;impFillGrid({a:[],b:[]})
 
 /* Enero 2027: vistas previas y equipar */
 (()=>{
+const {PF,KEY}=window.P27;
 const oro='#ffd76a';
 const box=h=>`<div class="shpv pv27">${h}</div>`;
 Object.defineProperties(window.pfArt,{
@@ -1193,7 +1195,7 @@ const _eq=window.pfEq;window.pfEq=async function(n){const it=PF[n-1];if(!it||!S.
  if(it.k==='rx'){const s=shopS(),t=Date.now();if(!(s.rx||{}).fz_copa)await shopSave({...s,rx:{...s.rx,fz_copa:t,fz_fuego:t,fz_27:t}},'No se pudieron dar las reacciones.');return}
  if(shopS()[KEY[it.k]]!==it.id){if(it.k==='th'&&S.me.tema)await setTema('co');if(it.k==='pl'&&S.me.pl)await setPl('')}
  return _eq(n)};
-const _tile=pfTile;pfTile=function(it){const h=_tile(it);return it.id==='pf_e3'&&shopOwns(it.id)?h.replace(/<button class="shbuy (own|eq)"[^>]*>[^<]*<\/button>/,'<button class="shbuy eq" onclick="pfEq(3)">✓ En tus duelos 🎭</button>'):h};
+const _tile=P27.tile;P27.tile=function(it){const h=_tile(it);return it.id==='pf_e3'&&shopOwns(it.id)?h.replace(/<button class="shbuy (own|eq)"[^>]*>[^<]*<\/button>/,'<button class="shbuy eq" onclick="pfEq(3)">✓ En tus duelos 🎭</button>'):h};
 const _pl=plSpec;plSpec=function(){return S.me&&S.me.shop&&S.me.shop.pfpl==='pf_e15'&&shopOwns('pf_e15')?{cls:'pf-pl pf-e15',style:''}:_pl()};
 const TH={pf_e2:['#3b5bdb',oro,'59,91,219','255,215,106',228,55],pf_e4:['#c9a24a','#fff3c4','201,162,74','255,243,196',42,38]};
 const _at=applyTheme;applyTheme=function(){_at();const s=(S.me&&S.me.shop)||{},c=s.pfth&&shopOwns(s.pfth)&&TH[s.pfth];let e=document.getElementById('thm27');
@@ -1230,3 +1232,24 @@ const st=document.createElement('style');st.textContent=`
 .pfbgv.pfbg-e{position:relative!important;width:100%;min-height:110px;background:${url(200,110,f(40,32,'#f472b6',2)+f(105,22,'#22d3ee',2.6)+f(165,40,oro,2.2)+'<path fill="#0b0826" d="M0 110V75h25V60h22v25h20V55h28v35h22V68h25v20h18V58h22v52Z"/>')} bottom/cover,linear-gradient(#0b0826,#5b2470)!important}
 `;document.head.appendChild(st);
 })();
+
+/* Enero: equipar igual que en el resto de la app */
+{const _w=stkWear;stkWear=function(fit){const w=_w(fit),f=Array.isArray(fit)?fit:[];[['rey_corona','head'],['rey_capa','back'],['rey_aura','aura']].forEach(([id,k])=>{if(f.includes(id))w[k]=(w[k]||'')+STK_ART[id]});return w}}
+Object.defineProperty(window.pfArt,'suit_rey',{get:()=>`<div class="shpv pv27"><div class="m27" style="--f1:#ffd76a;--f2:#7e22ce">${stkSvg(0,true,SUITS.suit_rey.ids)}</div></div>`});
+document.addEventListener('DOMContentLoaded',()=>{
+const {PF,PF0,KEY}=window.P27;
+const puesto=()=>SUITS.suit_rey.ids.every(i=>((S.me&&S.me.fit)||[]).includes(i));
+const _eq=window.pfEq;window.pfEq=async function(n){const it=PF[n-1];if(!it||!S.me||!shopOwns(it.id))return;
+ if(it.k==='su'){await suitEq(puesto()?0:1,'suit_rey');return}
+ const s=shopS();
+ if(it.k==='th'&&s.cth){await shopSave({...s,cth:''},'No se pudo cambiar el color.');if(s.pfth===it.id)return}
+ if(it.k==='bg'&&s.cbg){await shopSave({...s,cbg:''},'No se pudo cambiar el fondo.');if(s.pfbg===it.id)return}
+ return _eq(n)};
+window.pfEqId=async function(id){const i=PF.findIndex(x=>x.id===id);if(i>=0)return window.pfEq(i+1);const it=PF0.find(x=>x.id===id);if(!it||!shopOwns(id))return;const s=shopS(),k=KEY[it.k];await shopSave({...s,[k]:s[k]===id?'':id},'No se pudo equipar.')};
+const _t=P27.tile;P27.tile=function(it){let h=_t(it);const s=shopS();if(!shopOwns(it.id))return h;
+ const usa=it.k==='su'?puesto():it.k==='th'?s.pfth===it.id&&!s.cth:it.k==='bg'?s.pfbg===it.id&&!s.cbg:null;
+ return usa===null?h:h.replace(/<button class="shbuy (own|eq)"[^>]*>[^<]*<\/button>/,`<button class="shbuy ${usa?'eq':'own'}" onclick="pfEq(${it.n})">${usa?'✓ En uso · Quitar':'Equipar'}</button>`)};
+});
+{const st=document.createElement('style');st.textContent=`
+.frw-reloj::before,.frw-brindis::before{-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));z-index:2!important;pointer-events:none}
+.pf-pl.pf-e15 .plv,.pf-pl.pf-e15 .pl-card{background:linear-gradient(160deg,#0b0826,#2a1660)!important}`;document.head.appendChild(st)}
