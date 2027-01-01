@@ -164,11 +164,13 @@ const puede=g=>!full(g)&&!(g.d==new Date().toDateString()&&g.c>=15);
 let antes=Date.now();
 setInterval(()=>{const ahora=Date.now(),paso=Math.min(ahora-antes,2000)/1000;antes=ahora;
  let chip=document.getElementById('gfchip');
- if(!S.me||S.v!='vote'||S.editId||(S.libre&&!S.duelOn)||!puede(gf())){chip?.remove();return}
+ if(!S.me||S.v!='vote'||S.editId||(S.libre&&!S.duelOn)||full(gf())){chip?.remove();return}
+ const ponlo=(clase,txt)=>{if(!chip){chip=document.createElement('div');chip.id='gfchip';document.body.appendChild(chip)}
+  const h=document.getElementById('top');chip.style.top=Math.max(8,(h?h.getBoundingClientRect().bottom:60)+8)+'px';chip.className=clase;chip.textContent=txt};
+ if(!puede(gf())){ponlo('','🎁 Ya tienes los 15 cofres de hoy');return}
  const k=clave();if(!document.hidden){tiempos[k]=Math.min(MINIMO,(tiempos[k]||0)+paso);guardaT()}
  const falta=Math.ceil(MINIMO-(tiempos[k]||0));
- if(!chip){chip=document.createElement('div');chip.id='gfchip';document.body.appendChild(chip)}
- chip.className=falta>0?'':'listo';chip.textContent=falta>0?'🎁 Cofre en '+mmss(falta):'🎁 Cofre listo: guarda tu voto'},1000);
+ ponlo(falta>0?'':'listo',falta>0?'🎁 Cofre: faltan '+mmss(falta)+' de 3:00':'🎁 Cofre listo: guarda tu voto')},1000);
 
 const push=pushVote;pushVote=async function(v){const duelo=S.duelOn,editando=S.editId,kt=S.me?clave():'';await push.apply(this,arguments);
  if(!S.me||S.last!==v||editando||S.dupNote||v.imp||(v.free&&!duelo))return;
@@ -179,7 +181,7 @@ const push=pushVote;pushVote=async function(v){const duelo=S.duelOn,editando=S.e
  if(await save({...g,d:hoy,c:c+1,n:g.n+1,k:[...g.k,k]}))gfAbrir()};
 
 const nv=navH;navH=function(){let x=nv.apply(this,arguments);if(S.v=='grafitis')x=x.replace('class="on"','class=""');
- return x+`<button class="${S.v=='grafitis'?'on':''}" onclick="go('grafitis')" aria-label="Grafitis"><span class="ni">🎨</span>Grafitis</button>`};
+ return x+`<button class="${S.v=='grafitis'?'on':''}" onclick="go('grafitis')" aria-label="Grafitis"><span class="ni">🎨</span><span class="nl">Grafitis</span></button>`};
 const vt=vitrinaH;vitrinaH=function(){const h=vt.apply(this,arguments);return h&&gf().claim?`<div class="card" style="text-align:center"><img src="${TROFEO}" width="110"><br><b>Maestro de los grafitis</b></div>`+h:h};
 const bz=VIEW.baul;VIEW.baul=function(){return bz.apply(this,arguments)+(S.me&&gf().claim?titulo():'')};
 
@@ -206,7 +208,7 @@ const st=document.createElement('style');st.textContent=`#nav{display:flex!impor
 .gfsale{position:absolute;left:50%;top:6%;width:52%;z-index:2;filter:drop-shadow(0 0 18px var(--luz,#fff))}
 .gfnom{position:relative;z-index:3;font-size:24px;min-height:62px}.gfsale svg{-webkit-mask:radial-gradient(closest-side,#000 82%,transparent);mask:radial-gradient(closest-side,#000 82%,transparent)}.gfn2{color:#fff;font-size:30px}
 .gfpr{width:190px}.gfq{display:flex;gap:10px}.gfq span{width:34px;height:34px;border-radius:50%;border:2px solid #6b5f8c;font-weight:900;display:flex;align-items:center;justify-content:center}.gfq .si{background:#ffc42e;border-color:#ffc42e;color:#6b3a05}.gfq .no{background:#2a2142;color:#8d83a8}
-#gfchip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 78px);z-index:60;pointer-events:none;white-space:nowrap;padding:6px 14px;border-radius:20px;background:#1d172eee;color:#fff;font-size:13px;font-weight:700;border:1px solid #6b5f8c}#gfchip.listo{background:#ffc42e;color:#3a2204;border-color:#ffc42e}
+#gfchip{position:fixed;left:50%;transform:translateX(-50%);z-index:8000;box-shadow:0 4px 14px #0008;pointer-events:none;white-space:nowrap;padding:6px 14px;border-radius:20px;background:#1d172eee;color:#fff;font-size:13px;font-weight:700;border:1px solid #6b5f8c}#gfchip.listo{background:#ffc42e;color:#3a2204;border-color:#ffc42e}
 @keyframes gfflota{50%{transform:translateY(-8px)}}@keyframes gfgira{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.gfflo,.gfray{animation:none}}
 .gf5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}.gf5 button{display:flex;flex-direction:column;min-width:0;padding:2px;border:2px solid var(--c);border-radius:10px;background:#110d22;color:#fff;overflow:hidden}.gf5 b{font-size:9px}.gf5 small{font-size:8px;opacity:.7}.gfg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gfg>div{border:2px solid;border-radius:14px;padding:6px;text-align:center;background:#1d172e;color:#fff;display:flex;flex-direction:column}.gfg small{font-size:10px}

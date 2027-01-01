@@ -2614,7 +2614,19 @@ ${all.filter(c=>c.r===rar).map(c=>{const x=get(c),n=c.n.toLowerCase(),i=`class="
 <script src="despejado.js?v=2"></script>
 <script src="viajes.js?v=2"></script>
 <script src="anio.js?v=1"></script>
-<script src="grafitis.js?v=3"></script>
+<script src="grafitis.js?v=4"></script>
+<script>
+/* El botón "Votar con tu voz" se esconde mientras está abierto el teclado de puntos */
+setInterval(function(){
+ var bs=[].slice.call(document.querySelectorAll('button'));
+ function ve(b){var r=b.getBoundingClientRect();return r.height>0&&r.top<innerHeight&&r.bottom>0&&getComputedStyle(b).visibility!=='hidden'}
+ function hay(t){return bs.some(function(b){return b.textContent.trim()===t&&ve(b)})}
+ var abierto=hay('Borrar')&&hay('0');
+ bs.forEach(function(b){if(b.textContent.indexOf('Votar con tu voz')<0)return;
+  if(abierto){b.style.setProperty('display','none','important');b.dataset.tapado='1'}
+  else if(b.dataset.tapado){b.style.removeProperty('display');delete b.dataset.tapado}});
+},200);
+</script>
 </body></html>
 
 
