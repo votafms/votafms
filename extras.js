@@ -549,7 +549,7 @@ window.pfClaim=async function(n){const it=PF[n-1];if(!it||!S.me||S.pfBusy||!open
 window.pfEq=async function(n){const it=PF[n-1];if(!it||!shopOwns(it.id))return;const s=shopS(),k=KEY[it.k];await shopSave({...s,[k]:s[k]===it.id?'':it.id},'No se pudo equipar.')};
 /* --- ganadores: animación al reclamar --- */
 function pfBurst(h,p){const o=document.getElementById('pfrv');if(o)o.remove();const el=document.createElement('div');el.id='pfrv';el.className='pfrv';el.onclick=e=>{if(e.target===el)el.remove()};
- el.innerHTML=`<div class="pfrvin"><div class="pfrvh">${h}</div><div class="mu">${p}</div><button class="btn" onclick="document.getElementById('pfrv').remove()">Genial</button></div>`+Array.from({length:22},(_,i)=>`<i class="pfsp" style="left:${(i*37)%100}%;animation-delay:${(i%7)*.15}s">${['✨','🎉','❄️','🎄'][i%4]}</i>`).join('');document.body.appendChild(el)}
+ el.innerHTML=`<div class="pfrvin"><div class="pfrvh">${h}</div><div class="mu">${p}</div><button class="btn" onclick="document.getElementById('pfrv').remove()">Genial</button></div>`+Array.from({length:22},(_,i)=>`<i class="pfsp" style="left:${(i*37)%100}%;animation-delay:${(i%7)*.15}s">${['✨','🎉','🎆','🥂'][i%4]}</i>`).join('');document.body.appendChild(el)}
 function pfReveal(it){const o=document.getElementById('pfrv');if(o)o.remove();const el=document.createElement('div');el.id='pfrv';el.className='pfrv pr-'+it.r;el.onclick=e=>{if(e.target===el)el.remove()};
  el.innerHTML=`<div class="pfrvin"><div class="pfrvk">${RN[it.r]}</div><div class="pfa xa${it.n} big"><span>${it.ic}</span></div><div class="pfrvh">${it.nm}</div><div class="mu">${it.tp} · ${it.ds}</div><div class="pfrvb"><button class="btn" onclick="document.getElementById('pfrv').remove();pfEq(${it.n})">Equipar ahora</button>${it.k==='fx'?`<button class="btn s" onclick="shopFx('${it.id}')">Probar</button>`:''}<button class="btn s" onclick="document.getElementById('pfrv').remove()">Cerrar</button></div></div>`+Array.from({length:it.r==='leg'?36:it.r==='epi'?24:14},(_,i)=>`<i class="pfsp" style="left:${(i*29)%100}%;animation-delay:${(i%9)*.12}s">${it.r==='leg'?['✨','🎊','🌟'][i%3]:['✨','❄️'][i%2]}</i>`).join('');
  document.body.appendChild(el);try{SFX.notif()}catch(e){}if(it.r==='leg'||it.r==='epi')try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}}
@@ -612,7 +612,7 @@ const _ph=profileHead;profileHead=function(u,isMe,uid){const h=_ph(u,isMe,uid);t
 /* --- caja animada en Ligas (arriba de todo) --- */
 function pfBox(){if(!live())return '';const p=ps(),L=lvl();try{setTimeout(pfSyncLv,0)}catch(e){}
  const sub=p?`Nivel ${effLv()}/${N} · ${votes()} batallas votadas`:'Temporada Nueva Era · ¡Desbloquéalo!';
- return `<button class="pfbox" onclick="go('pase')" aria-label="Abrir el pase de batalla">${window.pfReloj.replace("<svg ","<svg class=\"pfsv\" ")}<span class="pftx"><em>${p?(p.t===2?'PASE COMPLETO':'PASE BÁSICO'):'NUEVO · DICIEMBRE'}</em><b>PASE DE BATALLA</b><span>${sub}</span><span class="pfbar"><i style="width:${Math.round(L*100/N)}%"></i></span></span><span class="pfgo">›</span></button>`}
+ return `<button class="pfbox" onclick="go('pase')" aria-label="Abrir el pase de batalla">${window.pfReloj.replace("<svg ","<svg class=\"pfsv\" ")}<span class="pftx"><em>${p?(p.t===2?'PASE COMPLETO':'PASE BÁSICO'):'NUEVO · ENERO'}</em><b>PASE DE BATALLA</b><span>${sub}</span><span class="pfbar"><i style="width:${Math.round(L*100/N)}%"></i></span></span><span class="pfgo">›</span></button>`}
 {const _h=VIEW.home;VIEW.home=function(){const h=_h();try{return pfBox()+bzBox()+h}catch(e){return h}}}
 /* --- pantalla del pase --- */
 const pfEnd=()=>{const c=lp();if(c&&c.e)return c.e;const d=new Date();return new Date(d.getFullYear(),d.getMonth()+1,1).getTime()};
@@ -1173,3 +1173,60 @@ function impManual(){const I=S.imp;if(!I||I.busy)return;impFillGrid({a:[],b:[]})
 .fp-b button{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.08);color:var(--tx);border:1px solid color-mix(in srgb,var(--ac) 55%,transparent)}
 .fp.min{width:auto;max-width:80vw;border-radius:999px}.fp.min .fp-h{border-bottom:0}
 `;document.head.appendChild(st)}
+
+
+/* Enero 2027: vistas previas y equipar */
+(()=>{
+const oro='#ffd76a';
+const box=h=>`<div class="shpv pv27">${h}</div>`;
+Object.defineProperties(window.pfArt,{
+reloj:{get:()=>box(avFr(S.me||{u:'T'},'lg','reloj'))},
+brindis:{get:()=>box(avFr(S.me||{u:'T'},'lg','brindis'))},
+suit_rey:{get:()=>box(`<div class="m27">${stkSvg(30,true,SUITS.suit_rey.ids)}</div>`)}});
+Object.assign(window.pfArt,{
+pf_e3:box(['🥂','🔥','🎆'].map((e,i)=>`<span class="rx27" style="animation-delay:${i*.25}s">${e}</span>`).join('')),
+pf_e5:box('<div class="bb27"><i>〰️🎊〰️</i>¡Feliz 2027!</div>'),
+pf_e9:box('<div class="nm27">Tu nombre<span class="ins27"></span></div>'),
+pf_e15:box('<div class="pf-pl pf-e15" style="width:100%;border-radius:14px"><div class="plv"><div class="plvh"><span>Medianoche 2027</span></div><div class="plvb"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="plvt"><b></b><b></b></div></div></div>')});
+document.addEventListener('DOMContentLoaded',()=>{
+const _eq=window.pfEq;window.pfEq=async function(n){const it=PF[n-1];if(!it||!S.me||!shopOwns(it.id))return;
+ if(it.k==='rx'){const s=shopS(),t=Date.now();if(!(s.rx||{}).fz_copa)await shopSave({...s,rx:{...s.rx,fz_copa:t,fz_fuego:t,fz_27:t}},'No se pudieron dar las reacciones.');return}
+ if(shopS()[KEY[it.k]]!==it.id){if(it.k==='th'&&S.me.tema)await setTema('co');if(it.k==='pl'&&S.me.pl)await setPl('')}
+ return _eq(n)};
+const _tile=pfTile;pfTile=function(it){const h=_tile(it);return it.id==='pf_e3'&&shopOwns(it.id)?h.replace(/<button class="shbuy (own|eq)"[^>]*>[^<]*<\/button>/,'<button class="shbuy eq" onclick="pfEq(3)">✓ En tus duelos 🎭</button>'):h};
+const _pl=plSpec;plSpec=function(){return S.me&&S.me.shop&&S.me.shop.pfpl==='pf_e15'&&shopOwns('pf_e15')?{cls:'pf-pl pf-e15',style:''}:_pl()};
+const TH={pf_e2:['#3b5bdb',oro,'59,91,219','255,215,106',228,55],pf_e4:['#c9a24a','#fff3c4','201,162,74','255,243,196',42,38]};
+const _at=applyTheme;applyTheme=function(){_at();const s=(S.me&&S.me.shop)||{},c=s.pfth&&shopOwns(s.pfth)&&TH[s.pfth];let e=document.getElementById('thm27');
+ if(!c){if(e)e.remove();return}
+ if(!e){e=document.createElement('style');e.id='thm27'}
+ const h=(l)=>`hsl(${c[4]},${c[5]}%,${l}%)`;
+ const css=`:root{--ac:${c[0]};--ac2:${c[1]};--acr:${c[2]};--acr2:${c[3]};--bd:rgba(${c[2]},.28);--bg:${h(10)};--bg2:${h(14)};--cd:${h(18)};--cd2:${h(23)};--navbg:${h(8)}}`;
+ if(e.textContent!==css)e.textContent=css;
+ if(document.head.lastElementChild!==e)document.head.appendChild(e)};
+applyTheme();
+});
+const a=(v,d)=>`<animate attributeName="opacity" values="${v}" dur="${d}s" repeatCount="indefinite"/>`;
+const f=(x,y,c,d)=>`<g transform="translate(${x} ${y})"><g stroke="${c}" stroke-width="3" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(r=>`<path d="M0-6V-16" transform="rotate(${r})"/>`).join('')}<animateTransform attributeName="transform" type="scale" values=".2;1.2;.2" dur="${d}s" repeatCount="indefinite"/>${a('0;1;0',d)}</g></g>`;
+const url=(w,h,b)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${b}</svg>`)}")`;
+const head=url(300,70,f(30,38,'#f472b6',2)+f(270,32,'#22d3ee',2.6)+f(215,22,'#a78bfa',2.3));
+const st=document.createElement('style');st.textContent=`
+.pv27{display:flex;align-items:center;justify-content:center;gap:8px;overflow:hidden}
+.m27 svg{width:110px;height:120px;display:block}
+.rx27{font-size:30px;animation:j27 1s ease-in-out infinite alternate}@keyframes j27{to{transform:translateY(-8px) scale(1.15)}}
+.bb27{position:relative;background:#4c1d95;color:#fff;border:2px solid ${oro};border-radius:14px;padding:12px;font-weight:800;font-size:13px}.bb27 i{position:absolute;top:-11px;right:4px;font-style:normal;font-size:12px;animation:j27 1s infinite alternate}
+.nm27{font-weight:900;font-size:16px;color:#fff}
+.frw-reloj,.frw-brindis{position:relative;display:inline-block;margin:12px;border-radius:50%}
+.frw-reloj>*,.frw-brindis>*{position:relative;z-index:1;border-radius:50%;display:grid;place-items:center}
+.frw-reloj::before{content:'';position:absolute;inset:-9px;border-radius:50%;background:repeating-conic-gradient(${oro} 0 6deg,#12103a 6deg 30deg);animation:g27 8s linear infinite}
+.frw-reloj::after{content:'🕛';position:absolute;top:-18px;left:50%;transform:translateX(-50%);z-index:2;font-size:18px}
+.frw-brindis::before{content:'';position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(${oro},#fff8d6,#b8860b,${oro},#fff8d6,#b8860b,${oro});animation:g27 4s linear infinite}
+.frw-brindis::after{content:'🥂';position:absolute;right:-12px;bottom:-8px;z-index:2;font-size:24px;animation:j27 .8s ease-in-out infinite alternate}
+@keyframes g27{to{transform:rotate(360deg)}}
+.pf-pl.pf-e15{--tx:#fff;--mu:#c9c2f0}
+.pf-pl.pf-e15::before{content:none!important}
+.pf-pl.pf-e15 .plvh,.pf-pl.pf-e15 .pl-head{background:${head} center/cover,linear-gradient(135deg,#0b0826,#4c1d95)!important;color:${oro}!important;min-height:66px;display:flex;align-items:flex-end;border-bottom:2px solid ${oro}}
+.pf-pl.pf-e15 .plvb i,.pf-pl.pf-e15 .plvt b{background:linear-gradient(110deg,#2a1660 35%,${oro} 50%,#2a1660 65%) 0/300% 100%!important;border:1px solid ${oro}!important;animation:br27 2.4s linear infinite}
+@keyframes br27{from{background-position:100% 0}to{background-position:0 0}}
+.pfbgv.pfbg-e{position:relative!important;width:100%;min-height:110px;background:${url(200,110,f(40,32,'#f472b6',2)+f(105,22,'#22d3ee',2.6)+f(165,40,oro,2.2)+'<path fill="#0b0826" d="M0 110V75h25V60h22v25h20V55h28v35h22V68h25v20h18V58h22v52Z"/>')} bottom/cover,linear-gradient(#0b0826,#5b2470)!important}
+`;document.head.appendChild(st);
+})();
