@@ -61,7 +61,7 @@ const colr=l=>l.i==='in'?'#FACC15':l.c;
 const sz=rd=>rd.p.reduce((s,p)=>s+p.c+3,0);
 const fmt=v=>v==null?'':String(v).replace('.',',');
 const fmtKey=v=>String(v).replace('.',',');
-const pubShop=s=>{if(!s||typeof s!=='object')return null;const c=Array.isArray(s.vitc)?s.vitc:[],al={};c.forEach(id=>{if(id&&s.alb&&s.alb[id])al[id]=s.alb[id]});return {v:s.v,bonus:+s.bonus||0,spent:+s.spent||0,own:Array.isArray(s.own)?s.own:[],frame:s.frame||'',title:s.title||'',bn:s.bn||'',banner:s.banner||'',entrada:s.entrada||'',ng:s.ng||'',vit:s.vit||'',vitc:c,alb:al}};
+const pubShop=s=>{if(!s||typeof s!=='object')return null;const c=Array.isArray(s.vitc)?s.vitc:[],al={};c.forEach(id=>{if(id&&s.alb&&s.alb[id])al[id]=s.alb[id]});return {v:s.v,bonus:+s.bonus||0,spent:+s.spent||0,own:Array.isArray(s.own)?s.own:[],frame:s.frame||'',title:s.title||'',bn:s.bn||'',banner:s.banner||'',entrada:s.entrada||'',ng:s.ng||'',ins:s.ins||'',vit:s.vit||'',vitc:c,alb:al}};
 const pub=d=>({hist:d.hist||null,rend:d.rend||null,u:d.u||'',p:d.p||'',m:d.m||'',a:d.a||'',joined:d.joined||'',foto:d.foto||'',tema:d.tema||'',dz:d.dz||'',st:d.st||null,fit:Array.isArray(d.fit)?d.fit:[],stkShow:!!d.stkShow,sv:(d.shop&&typeof d.shop==='object'&&d.shop.v>=2)?1:0,shop:pubShop(d.shop),pz:(d.shop&&typeof d.shop==='object'&&d.shop.pass&&d.shop.pass.t)?{m:d.shop.pass.m,t:d.shop.pass.t,lv:+d.shop.pass.lv||0,o:(Array.isArray(d.shop.pass.o)?d.shop.pass.o:[]).filter(x=>x&&x.m&&x.t).map(x=>({m:x.m,t:x.t,lv:+x.lv||0}))}:null});
 const today=()=>new Date().toLocaleDateString('es');
 
@@ -288,7 +288,7 @@ function dzRefundPatch(prof){const sh=prof&&prof.shop&&typeof prof.shop==='objec
  return pt}
 function dzMigrate(uid,prof){const pt=dzRefundPatch(prof);if(!pt)return null;try{B.updateUser(uid,pt).catch(()=>{})}catch(e){}return pt}
 function shopMigrate(uid,prof){if(prof&&prof.shop&&typeof prof.shop==='object'&&prof.shop.v>=2)return null;const pt=shopPatch(prof);try{B.updateUser(uid,pt).catch(()=>{})}catch(e){}return pt}
-const FRAME_IDS=['gold','purple','neon','fire','rainbow','crown','holo'];
+const FRAME_IDS=['reloj','brindis','gold','purple','neon','fire','rainbow','crown','holo'];
 const TT_TIER={estricto:'com',ojo:'com',duelista:'com',racha:'rar',leyenda:'epi',rey:'leg'};
 const TITLES={estricto:{t:'Jurado estricto',ic:'⚖️'},duelista:{t:'Duelista',ic:'⚔️'},ojo:{t:'Ojo de águila',ic:'🦅'},racha:{t:'Racha infernal',ic:'🔥'},leyenda:{t:'Leyenda',ic:'👑'},rey:{t:'Rey del freestyle',ic:'🎤'}};
 const SHOP_TABS=[['all','Todo'],['suit','⭐ Limitado'],['boost','⚡ Boost'],['frame','Marcos'],['title','Títulos'],['fx','Efectos'],['color','Colores'],['pack','Planillas'],['extra','Extras']];

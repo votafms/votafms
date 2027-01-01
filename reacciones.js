@@ -4,6 +4,9 @@
 const PR={com:['Común','#aab4c4',300],rar:['Rara','#2f8cff',600],epi:['Épica','#c45bff',1200],leg:['Legendaria','#ffc83d',2500]};
 /* id, nombre, rareza, piel, ropa, ojos, boca, sonido, partículas */
 const L=[
+['fz_copa','Brindis','com','#fcd9b6','#b45309','fino','risa','fiesta','🥂'],
+['fz_fuego','¡Boom!','com','#fcd9b6','#7e22ce','fino','risa','fiesta','🎆'],
+['fz_27','Feliz 27','com','#fcd9b6','#0369a1','fino','risa','fiesta','🎉'],
 ['dios','El Dios del Freestyle','leg','#fde047','#a16207','fino','risa','fiesta','👑✨🎉'],
 ['don','Don Punchline','rar','#e0a979','#7f1d1d','gafas','risa','risa','😂💥'],
 ['flow','Flowcito','com','#22d3ee','#7c3aed','normal','risa','hola','👋🎵'],
@@ -87,7 +90,7 @@ function mostrar(id,quien){const c=L.find(x=>x[0]===id);if(!c)return;const lado=
 let off=[],espera=0,aviso='';
 const ref=()=>FB.fm.doc(FB.db,'cartas','reacciones');
 async function cargar(){try{const s=await FB.fm.getDoc(ref()),n=(s.exists()&&s.data().off)||[];if(String(n)!==String(off)){off=n;R()}}catch(e){}}
-const mias=()=>(S.me&&shopS().rx)||{},activas=()=>L.filter(c=>!off.includes(c[0]));
+const mias=()=>(S.me&&shopS().rx)||{},activas=()=>L.filter(c=>!off.includes(c[0])&&(c[0].slice(0,3)!=='fz_'||mias()[c[0]]));
 let mudo=false;try{mudo=localStorage.getItem('rx_mudo')==='1'}catch(e){}
 /* ---- duelo: cada cambio de la sala pasa por duLog ---- */
 let sala='',vistas={};
