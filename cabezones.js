@@ -103,7 +103,7 @@ function cabezonesV(){
  if(!S.me)return `<div class="hero"><span class="kicker">Cabezones</span><h1>Tu vitrina de MCs</h1><p>Crea una cuenta y vota batallas para coleccionarlos.</p></div>`;
  cargar();const all=lista(),v=votados(),n=all.filter(c=>v.has(c.k)).length,pc=all.length?Math.round(n*100/all.length):0;
  const chip=(k,t)=>`<button class="${filtro===k?'on':''}" onclick="cbzF('${k}')">${t}</button>`;
- return `<div class="cbz-hero"><h1>CABEZONES</h1><p>Vota una batalla de un MC (5 min mínimo) y es tuyo. Tócalo para ver su maestría.</p>${TIT?`<p>🏅 ${esc(TIT)}</p>`:''}<button class="cbz-help" onclick="cbzTour()">¿Cómo funciona?</button> <button class="cbz-help" onclick="mzBaul()">🎁 Mi baúl</button><br><b>${n}<small>/${all.length}</small></b><div class="cbz-bar"><i style="width:${pc}%"></i></div></div>
+ return `<div class="cbz-hero"><h1>CABEZONES</h1><p>Vota una batalla de un MC (5 min mínimo) y es tuyo. Tócalo para ver su maestría.</p>${TIT?`<p>🏅 ${esc(TIT)}</p>`:''}<button class="cbz-help" onclick="cbzTour()">¿Cómo funciona?</button><br><b>${n}<small>/${all.length}</small></b><div class="cbz-bar"><i style="width:${pc}%"></i></div></div>
  <div class="alch">${chip('all','Todos')}${chip('si','Los míos')}${chip('no','Me faltan')}</div>
  <input class="alq" placeholder="Buscar MC…" value="${esc(q)}" oninput="cbzQ(this.value)">
  <div class="cbz-grid" id="cbzgrid">${S.myVotes?grid():'<p class="mu">Cargando tus votos…</p>'}</div>`}
@@ -165,7 +165,7 @@ function enganchar(){
  const vit=(html,id)=>html.replace('nxvit vit_oro','nxvit '+id);
  if(typeof profileHead==='function'){const o=profileHead;profileHead=function(u,isMe,uid){const id=!isMe&&mzId(u&&u.shop&&u.shop.vit);return id?vit(o.call(this,{...u,shop:{...u.shop,vit:'vit_oro'}},isMe,uid),id):o.apply(this,arguments)}}
  if(window.nxVitMe){const o=window.nxVitMe;window.nxVitMe=()=>{const x=S.me&&S.me.shop,id=mzId(x&&x.vit);if(!id)return o();const v=x.vit;x.vit='vit_oro';try{return vit(o(),id)}finally{x.vit=v}}}}
-function registrar(){if(!FB)return;const nuevos=lista().filter(c=>!reg.has(c.k));if(!nuevos.length)return;let css=hoja?'':'@keyframes mzaro{50%{box-shadow:0 0 0 3px var(--a),0 0 0 6px #fde047,0 0 18px 6px var(--a)}}';
+function registrar(){return;/* ya no hay recompensas */if(!FB)return;const nuevos=lista().filter(c=>!reg.has(c.k));if(!nuevos.length)return;let css=hoja?'':'@keyframes mzaro{50%{box-shadow:0 0 0 3px var(--a),0 0 0 6px #fde047,0 0 18px 6px var(--a)}}';
  nuevos.forEach(c=>{reg.add(c.k);const id='mz_'+c.k,l=L.find(x=>x.i===c.lg)||{},a=ROPA[rasgos(c.k).c]||'#1d4ed8',b=l.c||'#6d28d9';
   TITLES[id]={t:'Maestro de '+c.n,ic:'🏅'};TT_TIER[id]='leg';
   css+=`.cb.mzb.${id}{background:linear-gradient(135deg,${a},#0b1026 60%,${b})!important;color:#fff!important;border:2px solid #fde047!important;border-radius:18px 4px 18px 4px!important;box-shadow:0 0 12px ${a}!important}.cb.mzb.${id}::before{content:"⭐ "}.cb.mzb.${id} *{color:#fff!important}.nxvit.${id}{border:3px solid #fde047;background:linear-gradient(160deg,${a},#0b1026 60%,${b});box-shadow:0 0 20px ${a}}.bn-${id}{background:radial-gradient(circle at 85% 20%,#fde04788,transparent 35%),repeating-linear-gradient(115deg,transparent 0 22px,#ffffff14 22px 26px),linear-gradient(135deg,${a},#0b1026 55%,${b})!important}.bn-${id}::after{content:${JSON.stringify(c.n.toUpperCase().replace(/[<>]/g,''))};position:absolute;right:12px;bottom:6px;font-weight:900;font-size:28px;color:#ffffff55;pointer-events:none}`});
@@ -174,12 +174,14 @@ function registrar(){if(!FB)return;const nuevos=lista().filter(c=>!reg.has(c.k))
  enganchar();
  if(typeof bnOf==='function'){const o=bnOf;bnOf=u=>{const x=u&&u.shop;return x&&x.v>=2&&String(x.bn).startsWith('mz_')?'bn-'+x.bn:o(u)}}}
 /* si bajas de nivel, se quita */
-function revisar(){const x=S.me&&S.me.shop;if(!x||!S.myVotes)return;const q={};[['bub',1],['bn',4],['vit',8],['title',10]].forEach(([f,n])=>{const id=String(x[f]||'');if(id.startsWith('mz_')&&nivel(id.slice(3))<n)q[f]=''});if(String(x.frame||'').startsWith('mz_'))q.frame='';if(Object.keys(q).length)shopSave({...x,...q})}
+function revisar(){const x=S.me&&S.me.shop;if(!x)return;const q={};['bub','bn','vit','title','frame'].forEach(f=>{if(String(x[f]||'').startsWith('mz_'))q[f]=''});if(Object.keys(q).length)shopSave({...x,...q})}
 const ref=()=>FB.fm.doc(FB.db,'users',S.me.uid);
 let sync='';
 async function mzGuardar(extra){try{await FB.fm.setDoc(ref(),extra,{merge:true})}catch(e){console.error(e)}}
 async function cargarPerfil(){if(!S.me||perfil===S.me.uid||!FB||!FB.db)return;const u=perfil=S.me.uid;KEEP=[];CL=[];TIT=SK=PL=TB=RX=FK=FS=F0='';sync='';
- try{const d=await FB.fm.getDoc(ref()),x=d.exists()?d.data():{};KEEP=x.cbz||[];CL=x.cbzC||[];TIT=x.cbzT||'';SK=x.cbzS||'';PL=x.cbzP||'';TB=x.cbzTb||'';FK=x.cbzF||'';FS=x.cbzFs||'';F0=x.cbzF0||'';RX=x.cbzR||'';sync=u;if(S.v==='cabezones')R()}catch(e){perfil=''}}
+ try{const d=await FB.fm.getDoc(ref()),x=d.exists()?d.data():{};KEEP=x.cbz||[];FK=x.cbzF||'';FS=x.cbzFs||'';F0=x.cbzF0||'';sync=u;
+  /* quien usaba un cabezón como foto recupera la suya */
+  if(FK&&FS===firma(S.me.foto))ponerFoto(FK,true);if(S.v==='cabezones')R()}catch(e){perfil=''}}
 function conservar(){if(!S.me||sync!==S.me.uid||!S.myVotes)return;const t=[...votados()];if(t.length>KEEP.length){KEEP=t;mzGuardar({cbz:t})}}
 /* tiempo en la batalla */
 const tk=b=>'cbz_t_'+S.me.uid+'_'+par(b.a,b.b);
@@ -201,7 +203,7 @@ function envio(){let k='';try{k=localStorage.getItem('cbz_fx_'+S.me.uid)}catch(e
 const PREMIO={0:['💬','Burbuja'],1:['🔥','Reacciones'],6:['📊','Tabla'],7:['🏆','Vitrina'],2:['📸','Foto de perfil'],3:['🚩','Banner'],4:['🎛️','Controles'],5:['📋','Planilla'],8:['🎆','Animación de envío'],9:['🏅','Título']};
 let SK='',PL='',TB='',RX='',estilo=null;
 /* controles y planilla con los colores del MC */
-function pintar(){if(!S.me){if(estilo)estilo.textContent='';return}let css='';
+function pintar(){return;/* ya no hay recompensas */if(!S.me){if(estilo)estilo.textContent='';return}let css='';
  const col=k=>{const c=lista().find(x=>x.k===k),l=c&&L.find(x=>x.i===c.lg)||{};return c&&{n:c.n.replace(/["\\<>]/g,''),a:ROPA[rasgos(k).c]||'#1d4ed8',b:l.c||'#6d28d9'}};
  const q=SK&&S.myVotes&&nivel(SK)>=5&&col(SK),p=PL&&S.myVotes&&nivel(PL)>=6&&col(PL),R0='html:root body ';
  const t=TB&&S.myVotes&&nivel(TB)>=7&&col(TB);
@@ -259,7 +261,7 @@ window.mzBaul=()=>{if(!S.me)return;registrar();document.querySelectorAll('.mz-ba
  el.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u){b.disabled=true;await usar(+b.dataset.u,b.dataset.m);const y=el.scrollTop;pintarBaul();el.scrollTop=y}else{el.remove();if(!document.querySelector('.mz-full'))R()}};
  pintarBaul();document.body.appendChild(el)};
 /* premios de maestría dentro del Baúl principal */
-window.mzMain=()=>{if(!S.me)return '';registrar();cargar();mzOrdenCss();
+window.mzMain=()=>{return '';registrar();cargar();mzOrdenCss();
  const g=lista().map(c=>({c,l:[9,8,7,6,5,4,3,2,1,0].filter(i=>reclamado(c.k,i))})).filter(x=>x.l.length).sort((a,b)=>b.l.length-a.l.length||a.c.n.localeCompare(b.c.n,'es'));
  return g.map(({c,l},p)=>{const usa=l.filter(i=>enUso(i,c.k)).length,ab=c.k in mzAb?mzAb[c.k]:(g.length<3||!p);
   return `<details class="mzg"${ab?' open':''} ontoggle="mzAbrir('${c.k}',this.open)"><summary><span class="mzg-av">${cabeza(c.k)}</span><span class="mzg-t"><b>${esc(c.n)}</b><small>${l.length} de 10 premios${usa?` · ${usa} en uso`:''}</small><u><i style="width:${l.length*10}%"></i></u></span><em>▾</em></summary><div class="mzg-g">${l.map(i=>{const on=enUso(i,c.k);return `<div class="mzg-c${on?' on':''}" style="--rr:${rar(i)[1]};--a:#1d4ed8;--b:#6d28d9"><div class="mzg-n"><span>Nivel ${i+1}</span>${tag(i)}</div><div class="mz-prev">${vista(i,c)}</div><b>${PREMIO[i][0]} ${PREMIO[i][1]}</b><button class="btn" onclick="mzPoner(${i},'${c.k}')">${on?'✓ En uso · Quitar':'Usar'}</button></div>`}).join('')}</div></details>`}).join('')};
@@ -335,10 +337,8 @@ function ficha(k){registrar();const c=lista().find(x=>x.k===k);if(!c)return;cons
  el.innerHTML=`<div class="mz-in"><button class="mz-x" data-x>✕ Volver</button>
  <section class="mz-top"><div class="mz-hero">${muneco(c,tengo,0)}</div><small>MAESTRÍA DE ${esc(c.n.toUpperCase())}</small><div class="mz-emb">${emblema(lv-1,130)}</div><h2 style="color:${r[1]}">${r[0]}</h2><p>Nivel ${lv} de 10</p>
  <div class="mz-bar"><i style="width:${pct}%"></i></div><p>${sig?`${n} de ${sig} batallas · faltan ${sig-n} para ser <b>${RANGOS[lv][0]}</b>`:'¡Maestría completa!'}</p>
- <div class="mz-stats"><div><b>${n}</b>votadas</div><div><b>${N||'–'}</b>existen</div><div><b>${lv}</b>premios</div></div></section>
- ${[...Array(lv).keys()].filter(i=>!reclamado(k,i)).length>1?`<button class="mz-b" data-all style="margin-top:12px">Reclamar todo</button>`:''}
- <div class="mz-ruta">${RANGOS.map((x,i)=>`<div class="${i<lv?'hecho':''}" style="--r:${x[1]}">${emblema(i,66)}${x[0]}<small>${m[i]}</small></div>`).join('')}</div>
- ${NIV.map(carta).join('')}</div>`;
+ <div class="mz-stats"><div><b>${n}</b>votadas</div><div><b>${N||'–'}</b>existen</div><div><b>${lv}/10</b>rango</div></div></section>
+ <div class="mz-ruta">${RANGOS.map((x,i)=>`<div class="${i<lv?'hecho':''}" style="--r:${x[1]}">${emblema(i,66)}${x[0]}<small>${m[i]}</small></div>`).join('')}</div></div>`;
  el.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
   if('x'in b.dataset){el.remove();R();return}
   if('baul'in b.dataset){mzBaul();return}
@@ -346,19 +346,36 @@ function ficha(k){registrar();const c=lista().find(x=>x.k===k);if(!c)return;cons
   if(await reclamar(k,todo?[...Array(lv).keys()]:[+b.dataset.c])){const y=el.scrollTop;el.remove();ficha(k);document.querySelector('.mz-full').scrollTop=y}else b.disabled=false};
  document.body.appendChild(el)}
 document.addEventListener&&document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#cbzgrid [data-k]');if(t&&S.me)ficha(t.dataset.k)});
+/* tras votar: rango y barra de cada MC de la batalla */
+function progreso(ks,lvAntes,antes,nota){const tengo=votados(),filas=ks.map((k,i)=>{const c=lista().find(x=>x.k===k);if(!c)return '';
+  const n=votosDe(k),m=metas(k),lv=m.filter(x=>n>=x).length,sig=m[lv],r=RANGOS[lv-1]||['Sin rango','#9ca3af'],pct=sig?Math.min(100,n*100/sig):100,nuevo=tengo.has(k)&&antes&&!antes.has(k);
+  const aviso=nuevo?`🔓 ¡Desbloqueaste la maestría de ${esc(c.n)}!`:lv>lvAntes[i]?`⬆️ ¡Subiste a ${r[0]}!`:'';
+  return `<div class="pg-mc" style="--r:${r[1]}">${aviso?`<div class="pg-av">${aviso}</div>`:''}<div class="pg-top"><span class="pg-cara">${cabeza(k)}</span><span class="pg-n"><b>${esc(c.n)}</b><small>${r[0]} · nivel ${lv} de 10</small></span>${emblema(lv-1,52)}</div><div class="pg-bar"><i style="width:${pct}%"></i></div><small>${sig?`${n} de ${sig} batallas · ${sig-n===1?'falta 1':'faltan '+(sig-n)} para ${RANGOS[lv][0]}`:'¡Maestría completa!'}</small></div>`}).join('');
+ if(!filas)return;document.querySelectorAll('.pg-ov').forEach(x=>x.remove());
+ const el=document.createElement('div');el.className='pg-ov';el.innerHTML=`<div class="pg-caja"><h2>Tu maestría</h2>${nota?`<p class="pg-nota">${nota}</p>`:''}${filas}<button class="btn">Seguir</button></div>`;
+ el.querySelector('button').onclick=()=>el.remove();document.body.appendChild(el)}
+{const st=document.createElement('style');st.textContent=`.pg-ov{position:fixed;inset:0;z-index:9600;display:flex;align-items:flex-end;justify-content:center;background:#000a}
+.pg-caja{box-sizing:border-box;width:100%;max-width:460px;max-height:92%;overflow:auto;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;border:2px solid #fde047;border-bottom:0;background:linear-gradient(165deg,#2a1c5c,#0a0718 70%);box-shadow:0 0 40px #a78bfa88;color:#fff;animation:pgSube .4s cubic-bezier(.2,1.2,.4,1)}
+.pg-caja h2{margin:0 0 10px;text-align:center;color:#fde047}.pg-nota{margin:0 0 10px;text-align:center;font-size:12px;color:#fca5a5}
+.pg-mc{margin-bottom:10px;padding:10px;border-radius:16px;border:2px solid var(--r);background:#ffffff0d;box-shadow:0 0 14px color-mix(in srgb,var(--r) 45%,transparent)}
+.pg-av{margin-bottom:8px;text-align:center;font-weight:900;color:#fde047}.pg-top{display:flex;align-items:center;gap:10px}
+.pg-cara{flex:0 0 54px;height:54px;border-radius:50%;overflow:hidden;border:2px solid var(--r)}.pg-cara svg{width:100%;height:100%;display:block}
+.pg-n{flex:1;min-width:0;display:flex;flex-direction:column}.pg-n b{font-size:17px}.pg-n small{color:var(--r);font-weight:800}
+.pg-bar{height:12px;margin:8px 0 5px;border-radius:99px;overflow:hidden;background:#ffffff1f}.pg-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--r),#fff);animation:pgLlena .9s ease-out}
+.pg-mc>small{font-size:12px;color:#cbd5e1}.pg-caja .btn{width:100%;margin:4px 0 0}
+@keyframes pgSube{from{transform:translateY(100%)}}@keyframes pgLlena{from{width:0}}`;document.head.appendChild(st)}
 function preparar(v){const t=seg({a:v.a,b:v.b});return t>=MIN?1:0}
 async function alGuardar(orig,args,v,nuevo){if(!S.me)return orig.apply(B,args);
  const c=preparar(v);if(c)v.mz=1;else if(nuevo)v.mz=0;
  let prev=null;try{prev=(await B.votesOfUser(S.me.uid)).slice()}catch(e){}
  const antes=prev&&new Set([...KEEP,...votados(prev)]),ks=[...votados([{a:v.a,b:v.b,j:v.j}])],lv=prev?ks.map(k=>nivel(k,prev)):[];
  await orig.apply(B,args);
- try{if(!c){if(nuevo)mzAviso('Voto guardado. No cuenta para cabezón: faltaban '+mmss(MIN-seg(v)));return}
+ try{if(!c){if(nuevo&&prev){S.myVotes=(await B.votesOfUser(S.me.uid)).slice();progreso(ks,lv,antes,'Este voto no cuenta: faltaban '+mmss(MIN-seg(v))+' en la batalla.')}return}
   localStorage.removeItem(tk(v));if(!prev)return;
   S.myVotes=(await B.votesOfUser(S.me.uid)).slice();
-  const nuevos=lista().filter(x=>ks.includes(x.k)&&!antes.has(x.k));
+
   if(nuevos.length){localStorage.setItem('cbz_visto_'+S.me.uid,'1');setTimeout(()=>celebrar(nuevos),600)}
-  ks.forEach((k,i)=>{const x=lista().find(y=>y.k===k),n=nivel(k);if(x&&n>lv[i]){for(let p=lv[i];p<n;p++)avisoTop(k,p);for(let p=lv[i];p<n;p++)if(PREMIO[p])setTimeout(()=>premio(k,p),700)}});
-  conservar();envio()}catch(e){console.error(e)}}
+  conservar();progreso(ks,lv,antes,'')}catch(e){console.error(e)}}
 const _add=B.addVote,_up=B.updateVote;
 B.addVote=function(v){return alGuardar(_add,[v],v,true)};
 if(_up)B.updateVote=function(id,v){return alGuardar(_up,[id,v],v,false)};
