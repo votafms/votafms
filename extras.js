@@ -646,6 +646,17 @@ VIEW.pase=function(){const back=`<button class="back" onclick="go('home')">‹ L
 .pfside{flex:0 0 110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;border-radius:18px;border:2px solid #f5c542;background:linear-gradient(160deg,#7c1d2e,#3b0f1a);color:#fff;padding:10px}.pfsi{font-size:38px}.pfside b{font:900 14px/1.1 Impact,'Arial Black',sans-serif;color:#fde047}.pfside span{font-size:11px;color:#fde7c8}
 .pftm{margin:6px 0 10px;padding:7px 10px;border-radius:10px;background:rgba(0,0,0,.35);font-size:13px;color:#fde7c8}.pftm b{color:#fde047;font-variant-numeric:tabular-nums}.pfbd{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:5px;background:#fff;color:#111;font:800 9px/1.3 inherit;letter-spacing:.06em;vertical-align:middle}
 .pfbgv{position:relative;width:100%;height:84px;border-radius:12px;overflow:hidden;opacity:.9}.pfbgv.pfbg1{background-color:#3b0f1a}.pfbgv.pfbg2{background-color:#78350f}`;document.head.appendChild(st)}
+/* --- Reclamar todo el pase de una vez (un solo guardado) --- */
+const pfPend=()=>PF.slice(0,N).map((it,i)=>({it,n:i+1})).filter(x=>x.it&&open(x.n)&&!shopOwns(x.it.id));
+window.pfClaimAll=async function(){if(!S.me||S.pfBusy||!live())return;const l=pfPend();if(!l.length)return;S.pfBusy=true;
+ const s=shopS(),al={...albOwn()},ids=[];
+ for(const {it} of l){if(it.k==='al'){const c=ALB.find(x=>x.id===(it.card||'cl19_teorema'));if(!c)continue;al[c.id]=(al[c.id]||0)+1}ids.push(it.id)}
+ const extra={};if(ids.includes('pf_e3')&&!(s.rx||{}).fz_copa){const t=Date.now();extra.rx={...s.rx,fz_copa:t,fz_fuego:t,fz_27:t}}
+ const ok=await shopSave({...s,...extra,own:[...(Array.isArray(s.own)?s.own:[]),...ids],alb:al},'No se pudieron reclamar los premios.');
+ S.pfBusy=false;if(ok){R()}};
+{const v=VIEW.pase;VIEW.pase=function(){const h=v.apply(this,arguments),k=S.me&&live()?pfPend().length:0;if(!k)return h;
+ const b=`<button class="btn" style="width:100%;margin:0 0 10px" onclick="pfClaimAll()">🎁 Reclamar todo (${k})</button>`;
+ return h.includes('<div class="pftrk')?h.replace('<div class="pftrk',b+'<div class="pftrk'):h+b}}
 /* --- BAÚL: todo lo que has comprado o ganado, por apartados --- */
 const BZ_G=['suit','frame','title','fx','color','pack','card','extra','bg'],BZ_N={suit:'👕 Trajes',frame:'🖼️ Marcos',title:'🏷️ Títulos',fx:'✨ Efectos',color:'🎨 Colores',pack:'📋 Planillas',card:'🪪 Tarjetas',extra:'💎 Extras',bg:'🌸 Fondos animados'},BZ_R=['leg','epi','rar','com'],BZ_RN={leg:'Legendario',epi:'Épico',rar:'Raro',com:'Común'};window.BZ_G=BZ_G;window.BZ_N=BZ_N;window.BZ_R=BZ_R;window.BZ_RN=BZ_RN;
 function pfBzCard(it,i){const eq=shopS()[KEY[it.k]]===it.id;return `<div class="shi own" style="--i:${i}"><span class="shrar r-${it.r}">${RN[it.r]}</span><span class="shtag">Tuyo</span>${pfPv(it)}<div class="shbd"><b>${it.nm}</b>${eq?`<button class="shbuy eq" onclick="pfEqId('${it.id}')">✓ En uso · Quitar</button>`:`<button class="shbuy own" onclick="pfEqId('${it.id}')">Equipar</button>`}</div></div>`}
@@ -1279,14 +1290,3 @@ const _v=cartasAdminV0;cartasAdminV0=function(){const h=_v();if(!(window.pfLive&
 });
 {const st=document.createElement('style');st.textContent=`.pfalc .shpv{display:flex;justify-content:center;align-items:center}.pfalc .shpv .alk{width:224px!important;flex:none;zoom:.6;aspect-ratio:auto;height:auto}.pfalc .shpv .alk-ph{flex:none;height:auto;aspect-ratio:1/1;background-size:cover;background-position:center 20%}.pfalc .shpv .alk-nm b{font-size:19px!important}.pfalc .shrar{display:none}`;document.head.appendChild(st)}
 
-/* --- Reclamar todo el pase de una vez (un solo guardado) --- */
-const pfPend=()=>PF.slice(0,N).map((it,i)=>({it,n:i+1})).filter(x=>x.it&&open(x.n)&&!shopOwns(x.it.id));
-window.pfClaimAll=async function(){if(!S.me||S.pfBusy||!live())return;const l=pfPend();if(!l.length)return;S.pfBusy=true;
- const s=shopS(),al={...albOwn()},ids=[];
- for(const {it} of l){if(it.k==='al'){const c=ALB.find(x=>x.id===(it.card||'cl19_teorema'));if(!c)continue;al[c.id]=(al[c.id]||0)+1}ids.push(it.id)}
- const extra={};if(ids.includes('pf_e3')&&!(s.rx||{}).fz_copa){const t=Date.now();extra.rx={...s.rx,fz_copa:t,fz_fuego:t,fz_27:t}}
- const ok=await shopSave({...s,...extra,own:[...(Array.isArray(s.own)?s.own:[]),...ids],alb:al},'No se pudieron reclamar los premios.');
- S.pfBusy=false;if(ok){R()}};
-{const v=VIEW.pase;VIEW.pase=function(){const h=v.apply(this,arguments),k=S.me&&live()?pfPend().length:0;if(!k)return h;
- const b=`<button class="btn" style="width:100%;margin:0 0 10px" onclick="pfClaimAll()">🎁 Reclamar todo (${k})</button>`;
- return h.includes('<div class="pftrk')?h.replace('<div class="pftrk',b+'<div class="pftrk'):h+b}}
