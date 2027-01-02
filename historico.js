@@ -60,6 +60,13 @@ ${T}.stbl{outline:0!important;box-shadow:none!important;background:none!importan
 ${T}.sth{background:color-mix(in srgb,var(--hc) 60%,#0e0f16)!important;color:#fff!important;border-bottom:2px solid var(--hc)!important}
 ${T}.std{background:color-mix(in srgb,var(--hc) 17%,#11121a)!important;color:#fff!important;border-bottom:1px solid color-mix(in srgb,var(--hc) 55%,transparent)!important;box-shadow:none!important;text-shadow:none!important}
 ${T}.std.tp3:not(.n){color:color-mix(in srgb,var(--hc) 45%,#fff)!important}`;
+/* y las tablas personales igual, salvo que haya puesta una piel de la tienda */
+const P='html:not(.tbl_hielo):not(.tbl_neon):not(.tbl_oro) body .card[style*="--ac:"] ';
+css.textContent+=`
+${P}.stbl{outline:2px solid var(--ac)!important;outline-offset:2px;border-radius:10px;box-shadow:0 0 22px color-mix(in srgb,var(--ac) 55%,transparent)!important}
+${P}.sth{background:color-mix(in srgb,var(--ac) 60%,#0e0f16)!important;color:#fff!important;border-bottom:2px solid var(--ac)!important}
+${P}.std{background:color-mix(in srgb,var(--ac) 17%,#11121a)!important;color:#fff!important;border-bottom:1px solid color-mix(in srgb,var(--ac) 55%,transparent)!important;text-shadow:none!important}
+${P}.std.tp3:not(.n){color:color-mix(in srgb,var(--ac) 45%,#fff)!important}`;
 document.head.appendChild(css);
 /* El guía presenta las tablas una sola vez a cada cuenta, después del aviso de las horas */
 let visto=false;

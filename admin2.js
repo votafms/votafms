@@ -25,6 +25,11 @@ window.a2Ultra=()=>{const on=!leer();try{localStorage.setItem(UK,on?'1':'0');
  if(on)localStorage.setItem(UK+'_antes',JSON.stringify([!!(window.VCFG||{}).noAnim,(window.VCFG||{}).perf]));
  else{const a=JSON.parse(localStorage.getItem(UK+'_antes')||'[false,null]');window.vcfgSet('noAnim',a[0]);window.vcfgSet('perf',a[1])}}catch(e){}aplicar();R()};
 aplicar();
+/* video más pequeño: YouTube suele bajar la calidad según el tamaño, y el equipo dibuja menos */
+{const st=document.createElement('style');st.textContent=`
+html.ultra body:not(.vfs-on) .video:not(.vfs){width:100%!important;max-width:400px!important;margin-left:auto!important;margin-right:auto!important;box-shadow:none!important}
+html.ultra *{box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important}
+html.ultra body::before,html.ultra body::after{display:none!important}`;document.head.appendChild(st)}
 
 /* ===== Quién usa cada apartado (cuenta desde que se publique esto) ===== */
 const N={op:'Opiniones',fu:'Fundas',sk:'Cabezones y skins',es:'Cartas especiales',cu:'Cuidar',rx:'Reacciones',ci:'Circo',cl:'Clanes'};
