@@ -7,20 +7,21 @@ async function todos(nombre){const f=FB.fm,out=[];let ult=null;
  for(;;){const q=[f.orderBy(f.documentId()),f.limit(2000)];if(ult)q.push(f.startAfter(ult));
   const s=await f.getDocs(f.query(f.collection(FB.db,nombre),...q));out.push(...s.docs);if(s.docs.length<2000)return out;ult=s.docs[s.docs.length-1]}}
 /* Aproximado: dos votos con menos de 45 min entre sí son la misma visita; cada visita suma además 15 min */
-function horasDe(votos,nombres){const T={};votos.forEach(v=>{if(v.uid&&nombres[v.uid]&&v.ts>0)(T[v.uid]=T[v.uid]||[]).push(+v.ts)});
- return Object.entries(T).map(([u,l])=>{l.sort((a,b)=>a-b);let m=15;for(let i=1;i<l.length;i++){const d=(l[i]-l[i-1])/6e4;m+=d<=45?d:15}return [nombres[u],m]}).sort((a,b)=>b[1]-a[1])}
+function horasDe(votos,nombres,reales){const T={};votos.forEach(v=>{if(v.uid&&nombres[v.uid])(T[v.uid]=T[v.uid]||[]).push(+v.ts)});
+ Object.keys(reales).forEach(u=>T[u]=T[u]||[]);
+ return Object.entries(T).map(([u,l])=>[nombres[u],u in reales?reales[u]:minutosVotos(l)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])}
 const hm=m=>Math.floor(m/60)+' h '+Math.round(m%60)%60+' min';
 const paso=t=>{cargando=t;R()};
 window.estCargar=async()=>{if(!isAdmin()||cargando)return;error='';
  try{const f=FB.fm;paso('Leyendo usuarios…');
-  const nombres={},cartas=[],grafitis=[];
-  (await todos('users')).forEach(d=>{const x=d.data(),n=x.u||'Usuario',c=Object.keys((x.shop&&x.shop.esp)||{}).length;nombres[d.id]=n;if(c)cartas.push([n,c]);
+  const nombres={},cartas=[],grafitis=[],reales={};
+  (await todos('users')).forEach(d=>{const x=d.data(),n=x.u||'Usuario',c=Object.keys((x.shop&&x.shop.esp)||{}).length;nombres[d.id]=n;const t=x.shop&&x.shop.hr;if(t&&t.b!=null)reales[d.id]=t.b+(t.m||0);if(c)cartas.push([n,c]);
    /* cada grafiti se guarda como [repetidos, vendidos] */
    const g=Object.values((x.shop&&x.shop.gf&&x.shop.gf.o)||{});if(g.length)grafitis.push([n,g.length,g.reduce((s,y)=>s+(y[0]||0),0)])});
   paso('Leyendo votos…');
   const votos=(await todos('votes')).map(d=>d.data());
   const ids=[...new Set(votos.filter(v=>!v.free&&v.a&&v.b).map(v=>encodeURIComponent(bkey(v))))];
-  const ops={},horas=horasDe(votos,nombres);
+  const ops={},horas=horasDe(votos,nombres,reales);
   for(let i=0;i<ids.length;i+=25){paso('Leyendo opiniones… '+i+'/'+ids.length);
    (await Promise.all(ids.slice(i,i+25).map(id=>f.getDocs(f.collection(FB.db,'opiniones',id,'c'))))).forEach(s=>s.docs.forEach(d=>{const o=ops[d.id]||(ops[d.id]=[nombres[d.id]||d.data().n||'Usuario',0]);o[1]++}))}
   const orden=(a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'es');

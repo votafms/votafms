@@ -71,7 +71,7 @@ function paso(a,n){if(!ov)return;const k=a.k[n];if(!k){marca(a.id);return aparta
 /* mira en qué apartado estás: si es la primera vez, sale la explicación de ese apartado */
 /* gala: obligatorio una vez por cuenta, te lleva a la Sala de Trofeos */
 const GALA={id:'gala26',t:'VotaFMS Awards 2026',obligatorio:1,k:[['¡Llegó la gala de VotaFMS! Te traje a la Sala de Trofeos para que la conozcas.'],['Hay 12 trofeos. Debajo de cada uno están sus nominados, y el ganador aparece ahí cuando se entrega.'],['Si ganas uno, verás la celebración en tu pantalla y quedará en la vitrina de tu baúl. Puedes volver aquí con el botón 🏆 de la barra de abajo.']]};
-setInterval(()=>{if(typeof S==='undefined'||!S.me||document.getElementById('tutbox')||document.getElementById('waov')||document.getElementById('premov'))return;
+setInterval(()=>{if(window.hrGuia||typeof S==='undefined'||!S.me||document.getElementById('tutbox')||document.getElementById('waov')||document.getElementById('premov'))return;
  if(ov){if(actual===GALA&&S.v!=='sala')go('sala');return}
  if(S.me.shop&&!S.duelOn&&window.salaAbrir&&!vistas().includes(GALA.id)){ov=document.createElement('div');ov.className='gu';ov.id='galaov';document.body.appendChild(ov);salaAbrir();cola=[GALA];apartado();return}
  if(S.v!==vista){vista=S.v;intentado.clear();return} /* un instante para que cargue la pantalla */

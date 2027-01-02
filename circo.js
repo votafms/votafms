@@ -126,7 +126,7 @@ window.ciStats=async()=>{if(!isAdmin())return;const o=document.createElement('di
   l.sort((a,b)=>b.n-a.n);o.innerHTML=cierra+`<h2>🎪 ${l.length} ${l.length===1?'persona ha girado':'personas han girado'}</h2><p>${l.reduce((t,x)=>t+x.n,0)} giros en total</p>`+l.map((x,i)=>`<p style="display:flex;justify-content:space-between;border-bottom:1px solid #fff3;padding-bottom:8px"><span>${i+1}. ${x.u}${x.yo?' (tú)':''}</span><b>${x.n} ${x.n===1?'giro':'giros'}</b></p>`).join('')}
  catch(e){o.innerHTML=cierra+'No se pudo cargar la lista: '+(e.code||e.message)}};
 /* bienvenida la primera vez y recordatorio cada día */
-function saluda(){if(!activo()||!S.me||estado().usados>=GIROS||n()===9||document.querySelector('.ci-ov'))return;
+function saluda(){if(!activo()||!S.me||estado().usados>=GIROS||n()===9||!((S.me.shop||{}).hr||{}).v||document.querySelector('.ci-ov,.gu'))return;
  const clave=(prueba()?'circo-prueba:':'circo-saludo:')+S.me.uid,marca=new Date().toDateString();let v=null;try{v=JSON.parse(localStorage.getItem(clave))}catch(e){}
  if(v===marca)return;
  const pasos=v===null?['🎪 ¡NUEVO EVENTO!<br>El Circo del Freestyle',`¡La carpa abre ${DIAS} días! Hay 9 premios en mi caja. Cada giro cuesta ${PRECIO} monedas.`]:[`🤡 ¡Hola otra vez! Hoy tienes ${GIROS-estado().usados} giros disponibles.`];

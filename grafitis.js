@@ -192,6 +192,7 @@ const GUIA=`<svg class="gu-p" viewBox="0 0 100 140" aria-label="El Dios del Free
 <path d="M30 45Q46 46 46 58Q31 58 30 45ZM70 45Q54 46 54 58Q69 58 70 45Z" fill="none" stroke="#160f12" stroke-width="2.5" stroke-linejoin="round"/><path class="gu-m" d="M40 64H60Q50 78 40 64Z" fill="#7f1d1d" stroke="#160f12" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
 const habla=(txt,si,no,fin)=>{const d=document.createElement('div');d.className='gu';d.style.pointerEvents='auto';d.innerHTML=`<div class="gu-b">${GUIA}<div class="gu-t"><b style="color:#ffc83d">El Dios del Freestyle</b><p>${txt}</p><button>${si}</button>${no?`<button class="gu-x">${no}</button>`:''}</div></div>`;document.body.appendChild(d);
  const[a,b]=d.querySelectorAll('button');a.onclick=()=>{d.remove();fin(1)};if(b)b.onclick=()=>{d.remove();fin(0)}};
+window.guHabla=habla;
 let guiando=false;setInterval(()=>{if(guiando||abriendo||!S.me||!S.me.shop||S.v!='home'||gf().tut||document.querySelector('.gu,.gfov,#tutbox,#waov,#premov'))return;guiando=true;
  habla('¡Nuevo apartado: grafitis! Te llevo a verlo.','Ir a Grafitis','Saltar tutorial',ir=>{save({...gf(),tut:1});if(!ir)return;go('grafitis');
   habla('Vota en ligas o duelos, quédate al menos 3 minutos en la votación y gana cofres, hasta 15 al día. Tienes 4 toques para subirlos de estrella. Junta las 150 latas y serás Maestro de los grafitis.','Entendido','',()=>{})})},1500);
